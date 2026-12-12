@@ -150,6 +150,25 @@ Nach der Reparatur des Uhrwerks (oder früher, falls du das Turmschloss aufgesch
 - Hält man dabei den Revolver gezogen, zielt Voss auf sie. Clara zählt im Finale, wie oft das passiert ist.
 - Schießen ist nur am Turmschloss und im vierten Ende möglich. Die verbrauchte Munition taucht im Epilog wieder auf.
 
+## Zusätzliche Details (Auswahl, ohne Einfluss auf die Rätsel)
+
+Mehr als 40 Gegenstände lassen sich untersuchen. Die Epilog-Statistik zählt sie. Einige erzählen Geschichte weiter:
+
+| Ort | Fund | Bedeutung |
+|---|---|---|
+| Halle, Schwarzes Brett | Strafarbeit für Voss, neuer Zettel in roter Tinte | Voss fehlte am Abend des Brandes; Clara erwartet ihn |
+| Halle, Trophäenvitrine | Ruderfoto mit Kesslers Hand auf Voss' Schulter | „Der Junge, der alles tut, was man ihm sagt“ |
+| Arbeitszimmer, Papierkorb / Kalender | Briefentwurf an die Polizei, Kalender bis 26. Juni | Morgenstern wollte aussagen und wurde daran gehindert |
+| Bibliothek, Katze | Halsband „Tintenfleck – gehört Marta K.“ | Jemand versorgt das Haus seit zwölf Jahren |
+| Speisesaal, Servierwagen | Kesslers Siegelring mit Karte „Der Nachtisch, Hagen“ | Clara spielt mit dir |
+| Innenhof | Offenes Grab mit Datum 22.12.1931, trockene Puppe „Clara“ | Der Tod kommt heute Nacht; jemand war eben hier |
+| Kapelle, Kaplan | Beichtbuch: Clara fragt nach einem „nicht freiwilligen Opfer“ | Brosch ahnte es und schwieg |
+| Krypta, Nischenwand | Schild „HAGEN VOSS · 1900 – ______“, Siegelzeichen am Boden | Okkulte Saat: das Zeichen entspricht den sieben Mulden des Tores |
+| Uhrturm, oberste Ebene | Brenners Skelett: „SIE HAT DIE TÜR ABGESCHLOSSEN. ICH LÄUTE.“ | Clara hat Brenner eingeschlossen |
+| Labor | Wachsfigur mit vernähtem Mund, Versuchsprotokoll Nr. 41 | Claras Übungsstiche; der „achte Stern“ (kosmische Saat) |
+| Observatorium | Claras Skizzenbuch, Kreidezeichnung „Er zählt“ | Der achte Stern; Clara war einmal ein fröhliches Kind |
+| Kohlenkeller | Trophäengläser (sechs, ein siebtes Etikett „K.“, ein achtes „H. V.“) | Clara sammelt Andenken |
+
 ## Tagebuchseiten (12)
 
 | Seite | Fundort |

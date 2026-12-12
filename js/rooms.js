@@ -190,7 +190,7 @@
         { t: 'plant', x: 1, y: 15, dead: true }, { t: 'plant', x: 22, y: 15, dead: true },
         { t: 'bust', x: 6, y: 15, v: 1, act: async () => { await say('Eine Marmorbüste des Aristoteles. Um ihren Hals ist ein Strick geknotet.'); } },
         drops(4.6, 4.3, 2), drops(7.5, 6, 1), drops(11.4, 7, 3), drops(15.6, 6.4, 4), drops(18.4, 4.3, 10),
-        tube(16.7, 2, -2),
+        tube(14.3, 2, -2),
         { id: 'portal', t: 'hot', x: 11, y: 16, hw: 2, hh: 1, act: async () => { await RH.showDoc('portal'); } },
         { t: 'bloodtext', x: 9.6, y: 13.2, bw: 92, bh: 24, text: 'DU HAST|ES GETRAGEN', show: () => !!F().h_writing }
       ],

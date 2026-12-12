@@ -43,6 +43,12 @@ Der Prolog bleibt bodenständig und mehrdeutig: Spuk oder Wahn. Ab Akte II soll 
 - Die **drei Jungen** im Innenhof zählen bis drei. Später zählt jemand weiter.
 - Claras Lektionen waren nicht ihre eigene Idee. Sie hat in Vaters Unterlagen ein Muster gefunden und ist ihm gefolgt, ohne zu wissen, wozu es dient.
 
+### Bereits im Prolog gesät (durch Raumschmuck)
+- Das **Siegelzeichen** (sieben Kreise, Siebeneck) liegt in Krypta und Sanktum auf dem Boden.
+- Der **achte Stern** neben der Leier: Versuchsprotokoll Nr. 41, Kreidezeichnung im Observatorium, Claras Skizzenbuch.
+- Die **Nischenwand**: „Dem Himmel gegeben“, Jahre mit schrumpfenden Abständen, leere Nische für H. Voss.
+- Das **offene Grab** mit dem Datum 22.12.1931.
+
 ### Ton
 - Nie alles zeigen, eher Lücken, Maßstab und falsche Geometrie: Räume, die innen größer sind als außen, Sterne, die nicht stimmen.
 - Der kosmische Horror kommt **schrittweise** dazu und bleibt an die Ermittlungsarbeit gebunden: Akten, Zeugen, Tatorte.

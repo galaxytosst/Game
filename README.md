@@ -49,6 +49,7 @@ Auf Touch-Geräten erscheinen ein virtuelles Steuerkreuz und Aktionstasten.
 - **Hinweissystem:** Eine Stimme aus den alten Sprachrohren in den Wänden gibt zu jedem offenen Problem gestufte Hinweise: erst einen kleinen Wink, auf Wunsch einen deutlicheren, zuletzt die Lösung. Wem die Stimme gehört und warum sie dir hilft, klärt sich am Ende.
 - **Sammelobjekte:** 12 Tagebuchseiten. Die ersten stammen aus dem Jahr 1919, die späteren nicht. Wer alle findet, versteht die letzte Wendung vollständig.
 - **Horror-Ebene:** Flüstern aus den Sprachrohren, Schritte hinter dir, die stehen bleiben, wenn du stehen bleibst, Atmen in der Dunkelheit, eine Spieluhr ohne Spieluhr, Blutschrift, die vorher nicht da war, ein Toter, der plötzlich zur Tür sieht, drei barfüßige Jungen zwischen den Gräbern und kurze Schockbilder. Ob Spuk oder Wahn, bleibt offen. Die Schockbilder lassen sich in den Einstellungen abschalten.
+- **Lebendige Räume:** Über 40 untersuchbare Details (zählt der Epilog mit): Gemälde und Kinderzeichnungen, Schach, Tee, der noch warm ist, ein Kaplan, der im Gebet verhungert ist, ein Skelett im Uhrturm mit Kratzspuren, Nischen in der Krypta, ein Siegelzeichen auf dem Boden, Trophäengläser, ein verhängter Spiegel – und kleine Lichtblicke wie die Katze Tintenfleck, Mäuse, Frösche, Motten um Kerzen und tropfendes Wasser.
 - **Taschenlampe und Revolver:** Die Lampe folgt der Maus. Manchmal erfasst ihr Lichtkegel etwas, das nicht da sein sollte. Der Revolver kann gezogen werden und hat an einigen Stellen Folgen.
 - **Überfall im Uhrturm:** Etwa zur Mitte des Spiels greift dich ein Mann des Ordens an. In Zeitlupe entscheidest du: schießen, nicht schießen – oder zu langsam sein. Jeder Ausgang schaltet andere Story-Teile frei; wer zu langsam ist, wacht verwundet in einem Kohlenkeller auf und muss fliehen.
 - **Fünf Enden**, je nach deinem Urteil in der letzten Szene, mehrere davon sehr dunkel. Im Finale steht ein Menschenleben auf dem Spiel, und die Täterin kann gewinnen. Das fünfte Ende gibt es nur, wenn du den Angreifer im Turm nicht erschossen hast. Jedes Ende enthält Hinweise auf zukünftige Fälle.
@@ -62,7 +63,8 @@ Wer feststeckt und auch Corvus nicht fragen will, findet in [`LOESUNG.md`](LOESU
 | `js/core.js` | Grundgerüst: Skalierung, Eingabe, Szenen-Stapel, Spielschleife, Überblendungen |
 | `js/font.js` | eigene Bitmap-Schrift mit Umlauten |
 | `js/gfx.js` | Farbpalette, Zeichenhilfen, Boden- und Wandtexturen |
-| `js/art.js`, `js/art2.js`, `js/art3.js` | alle Möbel und Objekte als prozedurale Pixelgrafik (art3: Leichen, Blutspuren, Gestalt, Sprachrohre) |
+| `js/art.js` bis `js/art4.js` | alle Möbel und Objekte als prozedurale Pixelgrafik (art3: Leichen, Blutspuren, Gestalt; art4: Gemälde, Katze, Zeichen, Kaplan u. a.) |
+| `js/decor.js` | Raumschmuck, zusätzliche Dokumente, Tierwelt (Mäuse, Frösche, Motten) |
 | `js/sprites.js` | Spielfigur, Siegel, Gegenstandssymbole, Porträts |
 | `js/audio.js` | Musik- und Klangsynthese (Web Audio API) |
 | `js/ui.js` | Dialoge, Auswahl, Dokumente, Inventar, Journal, Hinweise, Menüs, Touch |

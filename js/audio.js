@@ -236,6 +236,19 @@
           this.tone(1480, t, 1.6, 0.07, 'sine'); this.tone(1568, t, 1.6, 0.07, 'sine'); this.tone(1661, t + 0.05, 1.4, 0.05, 'triangle');
           this.tone(46, t, 1.8, 0.3, 'sine', 40);
           break;
+        case 'drip':
+          this.tone(1500 + Math.random() * 500, t, 0.09, 0.05, 'sine', 700);
+          break;
+        case 'purr':
+          this.noiseBurst(t, 1.6, 0.1, 'lowpass', 170, 90, 1.2, S);
+          this.noiseBurst(t + 0.2, 1.4, 0.07, 'lowpass', 130, 80, 1.2, S);
+          break;
+        case 'meow':
+          this.tone(520, t, 0.45, 0.05, 'triangle', 780); this.tone(780, t + 0.2, 0.35, 0.04, 'triangle', 480);
+          break;
+        case 'squeak':
+          this.tone(3400, t, 0.06, 0.04, 'square', 2600); this.tone(2800, t + 0.08, 0.05, 0.03, 'square', 2200);
+          break;
         case 'whisper':
           for (let k = 0; k < 9; k++) this.noiseBurst(t + k * 0.13 + Math.random() * 0.06, 0.07 + Math.random() * 0.05, 0.05, 'bandpass', 2200 + Math.random() * 1800, null, 5, S);
           break;

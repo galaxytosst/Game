@@ -424,11 +424,12 @@
           ['Uhrzeit im Kolleg', RH.clockText()],
           ['Hinweise der Stimme', String(S.hintsUsed)],
           ['Tagebuchseiten', S.diary.length + ' / 12'],
-          ['Siegel', RH.sealCount() + ' / 7']
+          ['Siegel', RH.sealCount() + ' / 7'],
+          ['Entdeckte Details', RH.detailCount().n + ' / ' + RH.detailCount().total]
         ];
         rows.forEach(([a, b], i) => { F.draw(c, a, 104, 74 + i * 14, P.p2); F.draw(c, b, 296, 74 + i * 14, P.p4, { align: 'right' }); });
         const seen = ['A', 'B', 'C', 'D', 'E'].filter(k => RH.settings['ending' + k] || k === S.f.ending).length;
-        F.draw(c, F.wrap('Enden entdeckt: ' + seen + ' / 5.' + (S.diary.length < 12 ? ' Nicht alle Tagebuchseiten wurden gefunden.' : ''), 196).join('\n'), W / 2, 146, P.s4, { align: 'center', lh: 10 });
+        F.draw(c, F.wrap('Enden entdeckt: ' + seen + ' / 5.' + (S.diary.length < 12 ? ' Nicht alle Tagebuchseiten wurden gefunden.' : ''), 196).join('\n'), W / 2, 160, P.s4, { align: 'center', lh: 10 });
         F.draw(c, '[E] Abspann', W / 2, H - 16, P.s4, { align: 'center' });
       } else {
         RH.CREDITS.forEach(([a, b], i) => {

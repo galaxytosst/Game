@@ -45,6 +45,7 @@
       this.parts = [];
       this.prints = [];
       this.splashes = [];
+      this.crit = null;
       this.player.x = px; this.player.y = py;
       if (dir !== undefined) this.player.dir = dir;
       this.player.moving = false;
@@ -246,6 +247,7 @@
         if (this.flickerT > 0) this.flickerT -= dt;
       }
       if (RH.horror) RH.horror.update(this, dt, canAct);
+      if (RH.critters) RH.critters.update(this, dt, canAct);
       if (this.cutsceneWalk) this.stepCutsceneWalk(dt);
       // Animation
       if (pl.moving) {
@@ -653,6 +655,7 @@
       const rp = this.ravenPos();
       if (rp) list.push({ y: rp.y + 0.5, raven: rp });
       if (this.extraSprites) for (const e of this.extraSprites) list.push(e);
+      if (RH.critters) RH.critters.collect(this, list);
       list.sort((a, b) => a.y - b.y);
       for (const e of list) {
         if (e.o) this.drawObj(c, e.o, X, Y);
@@ -681,6 +684,7 @@
       }
       c.globalAlpha = 1;
       c.globalCompositeOperation = 'source-over';
+      if (RH.critters) RH.critters.moths(c, this, X, Y);
       // Partikel
       for (const p of this.parts) {
         const x = Math.round(p.x - X), y = Math.round(p.y - Y);

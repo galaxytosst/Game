@@ -72,6 +72,7 @@
           } },
         { id: 'bell', x: 80, y: LEVEL_Y[3] - 30, w: 64, h: 60,
           act: async () => { await RH.say(RH.S.f.gearsSolved ? 'Die große Glocke. Auf ihrem Rand steht: »VOCO VIVOS · PLANGO MORTUOS« – Ich rufe die Lebenden, ich beklage die Toten.' : 'Eine riesige, grün angelaufene Glocke. Ihr Klöppel ist mit dem Uhrwerk unter dir verbunden.'); } },
+        { id: 'brenner', x: 182, y: LEVEL_Y[3], w: 24, h: 18, act: async () => { await RH.TOWER_EXTRA.brenner(); } },
         { id: 'page', x: 28, y: LEVEL_Y[3], w: 18, h: 30, show: () => !RH.S.diary.includes('d7'),
           act: async () => { await RH.findDiary('d7', 'Auf einem Balken klemmt ein Tagebuchblatt, vom Wind halb hinausgeweht.'); } }
       ];
@@ -424,6 +425,7 @@
       };
       door(18, LEVEL_Y[0], false); door(PW - 40, LEVEL_Y[1], false);
       if (!S.f.towerGalerie) { G.rect(c, PW - 44 - X, LEVEL_Y[1] - 18 - Y, 30, 3, P.s3); G.hl(c, PW - 44 - X, LEVEL_Y[1] - 18 - Y, 30, P.s5); }
+      RH.drawBrenner(c, 184 - X, LEVEL_Y[3] - Y);
       // Kiste, Tafel, Tagebuchseite
       G.rect(c, 120 - X, LEVEL_Y[0] - 18 - Y, 22, 18, P.w2); G.frame(c, 120 - X, LEVEL_Y[0] - 18 - Y, 22, 18, P.w0); G.line(c, 121 - X, LEVEL_Y[0] - 17 - Y, 141 - X, LEVEL_Y[0] - 1 - Y, P.w1);
       G.rect(c, 52 - X, LEVEL_Y[1] - 22 - Y, 18, 14, P.w1); G.rect(c, 53 - X, LEVEL_Y[1] - 21 - Y, 16, 12, P.p3); G.vl(c, 60 - X, LEVEL_Y[1] - 8 - Y, 8, P.w1);
