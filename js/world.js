@@ -204,9 +204,12 @@
         if (RH.held('right')) mx += 1;
         if (RH.held('up')) my -= 1;
         if (RH.held('down')) my += 1;
+        const tied = this.def.tiedFlag && !RH.S.f[this.def.tiedFlag];
+        if (tied && (mx || my)) { if (!this.tiedMsgT || this.tiedMsgT <= 0) { this.tiedMsgT = 3; RH.toast('Deine Hände sind gefesselt.'); } mx = 0; my = 0; }
+        if (this.tiedMsgT > 0) this.tiedMsgT -= dt;
         if (mx || my) {
           const len = Math.hypot(mx, my);
-          const sp = (RH.held('run') ? 105 : 68) * (RH.S && RH.S.f.gunDrawn ? 0.82 : 1) * dt;
+          const sp = (RH.held('run') && !RH.S.f.wounded ? 105 : 68) * (RH.S.f.gunDrawn ? 0.82 : 1) * (RH.S.f.wounded ? 0.78 : 1) * dt;
           const vx = mx / len * sp, vy = my / len * sp;
           if (Math.abs(mx) > 0 && (Math.abs(mx) >= Math.abs(my) || !my)) pl.dir = mx < 0 ? 1 : 2;
           if (my && !mx) pl.dir = my < 0 ? 3 : 0;
@@ -251,6 +254,7 @@
           pl.stepT = RH.held('run') ? 0.24 : 0.33;
           RH.audio.sfx('step', this.floorSound());
           if (this.floorType() === 'snow') this.prints.push({ x: pl.x + (pl.frame % 2 ? -2 : 2), y: pl.y - 1, t: 0, dir: pl.dir });
+          if (RH.S.f.wounded && Math.random() < 0.45) this.prints.push({ x: pl.x + (Math.random() * 6 - 3), y: pl.y - 1 + Math.random() * 2, t: 0, blood: true });
           if (this.prints.length > 120) this.prints.shift();
         }
       } else { pl.frame = 0; pl.ft = 0.1; pl.stepT = 0.05; }
@@ -629,10 +633,10 @@
       c.drawImage(this.bg, -X, -Y);
       // Fußspuren im Schnee
       for (const p of this.prints) {
-        const a = Math.max(0, 0.45 - p.t / 90);
+        const a = p.blood ? Math.max(0, 0.85 - p.t / 240) : Math.max(0, 0.45 - p.t / 90);
         if (a <= 0) continue;
         c.globalAlpha = a;
-        G.rect(c, Math.round(p.x - X), Math.round(p.y - Y), 2, 1, P.n0);
+        G.rect(c, Math.round(p.x - X), Math.round(p.y - Y), 2, 1, p.blood ? '#5a1218' : P.n0);
       }
       c.globalAlpha = 1;
       // Ebenen

@@ -87,7 +87,10 @@
     zahnrad: { name: 'Großes Zahnrad', desc: 'Ein schweres Messingzahnrad, frisch geölt. Auf der Nabe eingeritzt: »Turm«.' },
     fotoplatte: { name: 'Fotoplatte', desc: 'Eine belichtete Glasplatte aus der Kamera des Teleskops. Sie muss in der Dunkelkammer entwickelt werden.' },
     fotografie: { name: 'Entwickelte Platte', desc: 'Ein Negativ des Nachthimmels – Sterne erscheinen als dunkle Punkte.', use: () => RH.puzzle('photo'), useLabel: 'Ansehen [E]' },
-    liber: { name: 'Liber Veritatis', desc: 'Das Buch der Wahrheit. Schwer, angesengt, voller Namen.' }
+    liber: { name: 'Liber Veritatis', desc: 'Das Buch der Wahrheit. Schwer, angesengt, voller Namen.' },
+    ordensring: { name: 'Ordensring', desc: 'Ein Siegelring mit einer stilisierten Feder. Innen eingraviert: »S. – Hamburg«. Er gehörte dem Mann aus dem Turm.', doc: 'aufraeumer_liste' },
+    visitenkarte: { name: 'Visitenkarte', desc: 'Schweres Büttenpapier, an einer Ecke blutig. Der Mann aus dem Turm hat sie verloren.', doc: 'visitenkarte' },
+    brechstange: { name: 'Brechstange', desc: 'Ein schweres Brecheisen aus Brenners Werkzeugschrank, an der Spitze verrostet.' }
   };
   RH.ARTS.forEach(a => { RH.ITEMS['siegel_' + a] = { name: 'Siegel der ' + RH.ART_NAMES[a], desc: 'Buchstabe: ' + RH.SEAL_LETTER[a] }; });
 
@@ -209,6 +212,26 @@
     'Ausführung: {H. Voss, Primaner}, trug auf Anweisung des Magisters zwei Kanister Petroleum in den Ostflügel.\n' +
     'Ergebnis: Ostflügel zerstört. C. Wendt, I. Brenner tot. Das Buch gilt als verbrannt.\n\n' +
     'Gez. A. Kessler, Magister.' };
+  D.aufraeumer_liste = { title: 'Notizbuch des Mannes aus dem Turm', text:
+    'Ein schmales schwarzes Notizbuch. Auf der ersten Seite ein Stempel: eine Feder in einem Kreis.\n\n' +
+    '»Auftrag S., 19.12.1931. Rabenhorst bereinigen.\n\n' +
+    '– Das Buch sicherstellen. Unversehrt.\n– Die Wendt: {beseitigen}.\n– A. Kessler: {beseitigen}, falls er redet. (Erledigt sich wohl von selbst.)\n– Kommissar {H. Voss}: {beseitigen}. Weiß zu viel, auch wenn er es nicht weiß.\n\n' +
+    'Treffpunkt danach: Hamburg, Speicherstadt, Block O. Kennwort: Stille.«\n\n' +
+    'Dein Name. In derselben ordentlichen Handschrift wie die anderen.' };
+  D.visitenkarte = { title: 'Visitenkarte', text:
+    'Schweres Büttenpapier, an einer Ecke mit Blut verschmiert. Geprägt, nicht gedruckt:\n\n          {Senator Dr. Konrad Seelhorst}\n          Hamburg · Harvestehuder Weg\n\n' +
+    'Auf der Rückseite, mit Bleistift: »Rabenhorst. Das Buch. Keine Zeugen.«\n\n' +
+    'S. – Seelhorst. Ein Hamburger Senator. Ein Mann, den man nicht verhaftet. Nicht ohne Beweise.' };
+  D.clara_notiz = { title: 'Zettel neben dir', text:
+    'In runder, sorgfältiger Schrift:\n\n»Sie bluten. Ich habe die Wunde verbunden, so gut ich es kann. Bleiben Sie hier unten, bis es vorbei ist.\n\n' +
+    'Der Mann aus dem Turm gehört zu S. Er sucht uns beide.\n\n' +
+    'Den Revolver behalte ich. Sie würden nur jemanden erschießen.\n\n– C.«' };
+  D.kellerwand = { title: 'Die Wand', text:
+    'Die ganze Wand ist bedeckt. Zeitungsausschnitte über die Lehrmeister-Morde, sorgfältig ausgeschnitten. Fotos der sechs Opfer, jedes mit einem Kreuz. Ein Grundriss von Rabenhorst. Rote Fäden.\n\n' +
+    'In der Mitte: {Fotos von dir}. Vor dem Präsidium am Alexanderplatz. In der Straßenbahn. Vor deiner Wohnung, nachts, durch das Fenster.\n\n' +
+    'Darunter ein Zeitungsfoto eines Mannes mit grauem Bart bei einer Senatssitzung in Hamburg. Sein Gesicht ist mit einem Fragezeichen übermalt. Daneben nur: {»S.?«}\n\n' +
+    'Zwölf Jahre. Sie hat zwölf Jahre hier unten gelebt.' };
+  D.kreide_keller = { title: 'Kreide an der Kellertür', text: 'Brenners krakelige Schrift, verblasst:\n\n»Winter 1919 bestellt:\n{Kohle} 7 Zentner\n{Holz} 3 Ster\n{Koks} 9 Sack\n\nWerkzeugschrank – Zahlen wie auf dem Schild.«' };
   D.drohung = { title: 'Zettel in der Tasche des Toten', text:
     'In Kesslers Westentasche, mehrfach gefaltet, ein Telegramm vom 19. Dezember 1931:\n\n»RABENHORST IST NUR DAS ERSTE HAUS STOP DIE BRUDERSCHAFT IN HAMBURG PRAG UND WIEN WEISS BESCHEID STOP SCHWEIGEN SIE WEITER STOP – S.«\n\nWer ist {S.}?' };
 
@@ -309,6 +332,11 @@
         () => RH.sealCount() < 7 ? 'Du hast erst ' + RH.sealCount() + ' von 7 Siegeln. Kraa. Im Journal siehst du, welche noch fehlen.' : 'Alle Siegel gehören in die sieben Vertiefungen. Aber in welcher Reihenfolge?',
         'Die Tafel über dem Kamin in der Halle nennt die Ordnung der Künste: erst das Trivium, dann das Quadrivium.',
         'Grammatica, Dialectica, Rhetorica, Arithmetica, Musica, Geometria, Astronomia – die Buchstaben ergeben {VERITAS}.'] },
+    { id: 'keller', title: 'Raus aus dem Keller', when: () => RH.S.room === 'keller' && !RH.S.f.escapedCellar,
+      tiers: [
+        () => !RH.S.f.ropesCut ? 'Kraa … du bist gefesselt. Neben dir glitzert etwas auf dem Boden. Glas?' : !RH.has('taschenlampe') ? 'Deine Lampe muss hier irgendwo liegen. Taste dich zur Treppe vor.' : !RH.has('brechstange') ? 'Brenners Werkzeugschrank hat ein Zahlenschloss. An der Kellertür steht mit Kreide, was er bestellt hat. Und auf dem Schrank steht die Reihenfolge.' : 'Die Kohlenrutsche führt nach draußen. Die Luke klemmt – dafür ist die Brechstange.',
+        'Der Schrank trägt das Schild »Kohle – Holz – Koks«. Die Kreide an der Tür nennt die Mengen.',
+        'Der Code ist {739}: Kohle 7, Holz 3, Koks 9. Mit der Brechstange öffnest du die Luke der Kohlenrutsche.'] },
     { id: 'wohin', title: 'Wo geht es weiter?', when: () => {
       const F = f();
       return F.readLetter && F.clockSolved && !RH.HINTS.some(h => h.id !== 'wohin' && h.id !== 'kerzen' && h.id !== 'blatt' && h.id !== 'brief' && h.when());

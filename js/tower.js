@@ -120,6 +120,70 @@
       RH.S.f.observatoryOpen = true;
       RH.saveGame();
       await RH.say('Die Kette, die vom Uhrwerk durch die Wand läuft … sie führt in Richtung Galerie. Zur eisernen Tür des Observatoriums?');
+      if (!RH.S.f.ambush) this.startAmbush();
+    }
+
+    /* ------------------------------------------------------ Der Überfall */
+    startAmbush() {
+      if (this.ambush || RH.S.f.ambush) return;
+      const p = this.p;
+      const ly = p.y;
+      const fromLeft = p.x > 112;
+      this.ambush = {
+        t: 0, x: fromLeft ? 30 : PW - 30, y: ly, dirSign: fromLeft ? 1 : -1, beat: 0, misses: 0,
+        limit: RH.S.f.gunDrawn ? 4.2 : 5.2, done: null, intro: 1.6
+      };
+      this.flickerT = 1.6;
+      RH.audio.sfx('sting'); RH.audio.music('silence');
+      RH.toast('Jemand ist im Turm!');
+    }
+    followCam(dt) {
+      const goal = U.clamp(this.p.y - 130, 0, PH - H);
+      this.cam.y += (goal - this.cam.y) * (1 - Math.pow(0.002, dt));
+    }
+    updateAmbush(dt, top) {
+      const A = this.ambush, p = this.p, S = RH.S;
+      if (this.flickerT > 0) this.flickerT -= dt;
+      p.moving = false;
+      if (!top) return;
+      // Zielen (Maus oder Blickrichtung mit Pfeiltasten)
+      const m = RH.input.mouse;
+      let tgt = p.dir === 1 ? Math.PI : 0;
+      if (RH.input.lastDevice === 'mouse' && m.x >= 0) { tgt = Math.atan2(m.y + this.cam.y - (p.y - 12), m.x + this.cam.x - p.x); p.dir = Math.cos(tgt) < 0 ? 1 : 2; }
+      if (RH.hit('left')) p.dir = 1; if (RH.hit('right')) p.dir = 2;
+      if (this.aim === undefined) { this.aim = tgt; this.aimV = 0; }
+      let d = tgt - this.aim; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
+      this.aimV += (d * 90 - this.aimV * 14) * dt; this.aim += this.aimV * dt;
+      if (RH.hit('torch')) RH.toggleTorch();
+      // Einführung: Lampe flackert, Gestalt taucht auf
+      if (A.intro > 0) { A.intro -= dt; return; }
+      A.t += dt;
+      // Zeitlupe: der Angreifer kommt langsam näher
+      const dist = Math.abs(A.x - p.x);
+      if (dist > 16) A.x += A.dirSign * 15 * dt;
+      A.beat -= dt;
+      if (A.beat <= 0) { A.beat = Math.max(0.32, 0.7 - A.t * 0.08); RH.audio.sfx('step', 'carpet'); RH.audio.sfx('tick'); }
+      if (RH.hit('gun')) { if (!S.f.gunDrawn) RH.toggleGun(); else this.ambushShoot(); }
+      else if (m.clicked) { if (S.f.gunDrawn) this.ambushShoot(); else RH.toast('Revolver ziehen! {[R]}'); }
+      else if (RH.hit('act')) this.ambushResolve('spared');
+      if (!A.done && A.t > A.limit) this.ambushResolve('stabbed');
+    }
+    ambushShoot() {
+      const A = this.ambush, p = this.p, S = RH.S;
+      if ((S.f.bullets === undefined ? 6 : S.f.bullets) <= 0) { RH.audio.sfx('click'); RH.toast('Klick. Die Trommel ist leer.'); return; }
+      RH.audio.sfx('shot'); RH.shake(4, 0.3); this.flash = 0.5;
+      S.f.bullets = (S.f.bullets === undefined ? 6 : S.f.bullets) - 1;
+      const a = Math.atan2((A.y - 14) - (p.y - 12), A.x - p.x);
+      let da = a - this.aim; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
+      if (Math.abs(da) < 0.4) this.ambushResolve('shot');
+      else { A.misses++; RH.toast(A.misses === 1 ? 'Daneben! Ziel mit der Lampe auf ihn!' : 'Daneben!'); }
+    }
+    ambushResolve(outcome) {
+      const A = this.ambush;
+      if (A.done) return;
+      A.done = outcome;
+      RH.S.f.ambush = outcome;
+      RH.run(() => RH.CS.ambushOutcome(this, outcome));
     }
 
     tile(tx, ty) { if (tx < 0 || ty < 0 || tx >= MW || ty >= MH) return '#'; return MAP[ty][tx]; }
@@ -137,6 +201,8 @@
       for (const s of this.snow) { s.y += s.v * dt; s.x -= s.v * 0.18 * dt; if (s.y > H) { s.y = -8; s.x = Math.random() * (W + 60); } if (s.x < 0) s.x += W; }
       this.flash = Math.max(0, this.flash - dt * 3.2); this.flashT -= dt;
       if (this.flashT <= 0) { this.flashT = 8 + Math.random() * 14; this.flash = 1; setTimeout(() => { if (RH.scenes.indexOf(this) >= 0) RH.audio.sfx('rumble'); }, 600 + Math.random() * 1200); }
+      if (this.ambush && !this.ambush.done) { this.updateAmbush(dt, top); this.followCam(dt); return; }
+      if (top && !RH.locked() && !S.f.ambush && !this.ambush && !p.climb && (S.f.gearsSolved || (S.f.shotLock && p.y <= LEVEL_Y[1] + 2))) { this.startAmbush(); return; }
       const can = top && !RH.locked();
       p.moving = false;
       if (can) {
@@ -368,6 +434,13 @@
       const fr = p.climb ? RH.playerFrame(3, p.moving ? p.frame : 0) : RH.playerFrame(p.dir === 1 ? 1 : 2, p.moving ? p.frame : 0);
       c.drawImage(fr, Math.round(p.x - 8 - X), Math.round(p.y - 24 - Y));
       if (!p.climb) RH.drawHeld(c, p.x - X, p.y - Y, this.aim || 0, p.moving ? p.frame : 0);
+      const A = this.ambush;
+      if (A && A.intro <= 0.6 && !A.gone) {
+        const fy = A.fall ? A.fall : 0;
+        if (A.dead && fy >= LEVEL_Y[0] - A.y) { /* liegt unten */ }
+        else c.drawImage(RH.attackerFrame(A.dirSign > 0 ? 2 : 1, Math.floor(this.t * 3) % 2 ? 1 : 0), Math.round(A.x - 8 - X), Math.round(A.y - 24 + fy - Y));
+      }
+      if (S.f.ambush === 'shot') RH.drawFallen(c, 150 - X, LEVEL_Y[0] - Y);
       // Licht
       this.renderLights(c, X, Y);
       // Schnee draußen (vor dem Himmel, nicht im Turm)
@@ -378,6 +451,14 @@
       }
       RH.postFX(c, this.t, this.flash);
       c.drawImage(RH.vignette(), 0, 0);
+      if (this.ambush && !this.ambush.done && this.ambush.intro <= 0) {
+        const A = this.ambush, k = Math.min(1, A.t / A.limit);
+        c.globalAlpha = 0.12 + 0.18 * k * (0.6 + 0.4 * Math.sin(this.t * 12)); G.rect(c, 0, 0, W, H, '#6a0a10'); c.globalAlpha = 1;
+        RH.ui.panel(c, 40, H - 34, W - 80, 26);
+        const msg = RH.S.f.gunDrawn ? '{Klick} / {[R]}: schießen   ·   {[E]}: »Polizei! Messer weg!«' : '{[R]}: Revolver ziehen   ·   {[E]}: »Polizei! Messer weg!«';
+        F.draw(c, msg, W / 2, H - 29, P.p4, { align: 'center', hl: P.y3 });
+        G.rect(c, 50, H - 15, (W - 100) * (1 - k), 2, '#b03a3a');
+      }
       // Interaktionshinweis
       if (this.target && !RH.locked() && RH.top() === this) {
         const o = this.target;
@@ -410,6 +491,7 @@
         { x: this.p.x, y: this.p.y - 12, r: 34, c: [235, 225, 200], i: 0.25 },
         { x: 112, y: 2 * TS + 20, r: 60, c: [110, 130, 200], i: 0.3 }
       ];
+      if (this.ambush && !this.ambush.gone && this.ambush.intro <= 0.6) lights.push({ x: this.ambush.x, y: this.ambush.y - 14 + (this.ambush.fall || 0), r: 34, c: [170, 130, 130], i: 0.38 });
       for (const l of lights) {
         const x = (l.x - X) / 2, y = (l.y - Y) / 2, rr = l.r / 2;
         if (y < -rr || y > this.light.height + rr) continue;
@@ -417,7 +499,7 @@
         g.addColorStop(0, 'rgba(' + l.c.join(',') + ',' + l.i + ')'); g.addColorStop(0.5, 'rgba(' + l.c.join(',') + ',' + (l.i * 0.4) + ')'); g.addColorStop(1, 'rgba(' + l.c.join(',') + ',0)');
         lc.fillStyle = g; lc.fillRect(x - rr, y - rr, rr * 2, rr * 2);
       }
-      if (RH.torchOn()) { const a = (this.aim || 0) + Math.sin(this.t * 1.3) * 0.025 + (this.p.moving ? Math.sin(this.t * 9.5) * 0.05 : 0); RH.drawTorch(lc, (this.p.x + Math.cos(a) * 5 - X) / 2, (this.p.y - 11 - Y) / 2, a, this.t, 0.5, this.p.moving); }
+      if (RH.torchOn() && !(this.flickerT > 0 && Math.random() < 0.6)) { const a = (this.aim || 0) + Math.sin(this.t * 1.3) * 0.025 + (this.p.moving ? Math.sin(this.t * 9.5) * 0.05 : 0); RH.drawTorch(lc, (this.p.x + Math.cos(a) * 5 - X) / 2, (this.p.y - 11 - Y) / 2, a, this.t, 0.5, this.p.moving); }
       // Außen nicht abdunkeln
       lc.globalCompositeOperation = 'source-over';
       lc.fillStyle = 'rgb(200,200,220)';

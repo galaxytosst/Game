@@ -134,6 +134,53 @@
     }
   });
 
+  // Matratze (Claras Versteck)
+  def('mattress', {
+    w: 36, h: 16, foot: [0, 6, 36, 10], key: () => 'mattress',
+    draw(c) {
+      G.shadow(c, 18, 15, 18, 2, 0.4);
+      G.rect(c, 0, 5, 36, 10, '#5a5446'); G.hl(c, 0, 5, 36, '#7a7462'); G.rect(c, 1, 13, 34, 2, '#3a3428');
+      for (let x = 4; x < 34; x += 6) G.px(c, x, 9, '#3a3428');
+      G.rect(c, 2, 6, 9, 6, '#8a8676'); G.hl(c, 2, 6, 9, '#a8a492');
+      G.rect(c, 14, 7, 20, 7, '#4a3a4a'); G.hl(c, 14, 7, 20, '#6a5a6a');
+      G.rect(c, 26, 3, 6, 4, '#d8d0b8'); G.hl(c, 27, 4, 4, '#4a4a4a');
+    }
+  });
+  // Kohlenrutsche mit Luke (Wand)
+  def('chute', {
+    w: 28, h: 34, layer: 'wall', foot: null, key: o => 'chute' + (o.open ? 1 : 0),
+    draw(c, o) {
+      G.rect(c, 2, 0, 24, 8, o.open ? '#5a6472' : '#2a2420'); G.frame(c, 2, 0, 24, 8, '#4a3a2a');
+      if (!o.open) { G.hl(c, 4, 4, 20, '#6a4a2a'); G.rect(c, 12, 2, 4, 4, '#7a3a20'); }
+      for (let y = 8; y < 34; y++) { const w = 18 + Math.round((y - 8) * 0.3); G.rect(c, 14 - w / 2, y, w, 1, y % 4 ? '#3a3028' : '#2a221c'); }
+      for (let i = 0; i < 14; i++) G.px(c, 6 + (i * 7) % 18, 24 + (i * 5) % 10, '#121014');
+      G.vl(c, 4, 8, 26, '#5a4a3a'); G.vl(c, 23, 8, 26, '#5a4a3a');
+    }
+  });
+  // Angreifer: dunkle Silhouette auf Basis der Spielerfigur, mit Messer
+  const atk = {};
+  RH.attackerFrame = function (dir, frame) {
+    const k = dir + '_' + frame;
+    if (atk[k]) return atk[k];
+    const c = U.makeCanvas(16, 25), x = c.x;
+    x.drawImage(RH.playerFrame(dir, frame), 0, 0);
+    x.globalCompositeOperation = 'source-atop';
+    x.fillStyle = 'rgba(14,12,18,0.82)'; x.fillRect(0, 0, 16, 25);
+    x.globalCompositeOperation = 'source-over';
+    if (dir !== 3) { G.px(x, dir === 1 ? 5 : dir === 2 ? 10 : 6, 7, '#8a2a2a'); if (dir === 0) G.px(x, 9, 7, '#8a2a2a'); }
+    const kx = dir === 1 ? 1 : 14;
+    G.vl(x, kx, 13, 5, '#c8ccd8'); G.px(x, kx, 18, '#3a3a40');
+    atk[k] = c;
+    return c;
+  };
+  // liegende Leiche (Seitenansicht im Turm)
+  RH.drawFallen = function (c, x, y) {
+    G.ellipse(c, x + 2, y - 1, 13, 2, '#3a0c10');
+    G.rect(c, x - 10, y - 4, 18, 4, '#1a1820'); G.rect(c, x + 8, y - 5, 5, 4, '#9a7a6a'); G.px(c, x + 12, y - 3, '#3a0c10');
+    G.rect(c, x - 14, y - 3, 5, 2, '#121014'); G.rect(c, x + 2, y - 7, 6, 2, '#121014');
+    G.px(c, x - 4, y - 1, '#c8ccd8'); G.px(c, x - 3, y - 1, '#c8ccd8');
+  };
+
   // Tatortfoto / Pinnwand (Wand)
   def('photowall', {
     w: 30, h: 22, layer: 'wall', foot: null, key: () => 'photowall',

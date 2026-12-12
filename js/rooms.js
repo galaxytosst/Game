@@ -700,6 +700,68 @@
     };
   }
 
+  /* ================================================================ KELLER */
+  RH.artDef('shard', { w: 16, h: 16, layer: 'floor', foot: null, anim: true,
+    draw(c, o, t) { if (F().ropesCut) return; G.px(c, 6, 9, '#3a5a3a'); G.px(c, 7, 9, '#5a8a5a'); G.px(c, 9, 10, '#3a5a3a'); G.line(c, 4, 11, 8, 8, '#2a4a2a'); if (Math.sin(t * 3) > 0.6) G.px(c, 7, 8, '#e0f0e0'); } });
+  RH.artDef('torchfloor', { w: 16, h: 10, layer: 'floor', foot: null, key: () => 'torchfloor',
+    draw(c) { G.rect(c, 3, 4, 8, 3, '#6a6a76'); G.hl(c, 3, 4, 8, '#9a9aa6'); G.rect(c, 11, 3, 3, 5, '#8a8a96'); G.vl(c, 14, 3, 5, '#fff0c0'); },
+    light: () => [{ x: 15, y: 5, r: 26, c: [255, 230, 180], i: 0.5 }] });
+  {
+    const m = mkMap(16, 12, 3, 's');
+    R.keller = {
+      name: 'Kohlenkeller', map: fin(m), floors: { s: 'stone' }, wall: 'brick', music: 'crypt', underground: true,
+      ambient: [38, 34, 44], tiedFlag: 'ropesCut',
+      beams: [{ x: 2.6, y: 1, len: 7, w: 1.1, skew: 0.8, i: 0.22 }],
+      lights: [{ x: 3.2, y: 2.2, r: 40, c: [110, 130, 170], i: 0.35 }],
+      exits: [],
+      objs: [
+        { id: 'scherbe', t: 'shard', x: 3.4, y: 8.2, show: () => !F().ropesCut,
+          act: async () => {
+            await say('Mit den Fingerspitzen erreichst du eine zerbrochene Weinflasche. Du drehst die Scherbe in der Hand und säbelst am Strick, bis er nachgibt.');
+            RH.audio.sfx('paper');
+            F().ropesCut = true;
+            await say('Frei. Jede Bewegung brennt in deiner Seite.');
+          } },
+        { id: 'notiz', t: 'crate', x: 1.2, y: 8.4, act: async () => { await RH.showDoc('clara_notiz'); F().readClaraNote = true; } },
+        { t: 'mattress', x: 1, y: 10.6, act: async () => { await say('Eine dünne Matratze, eine Decke, ein Kissen. Daneben ein Spiegel, mit einem Tuch verhängt. Hier hat jemand gewohnt. Lange.'); } },
+        { id: 'wand', t: 'photowall', x: 5.3, y: 3, oy: -10, act: async () => { await RH.showDoc('kellerwand'); F().sawCellarWall = true; } },
+        tube(3.8, 3, -6),
+        { id: 'lampe', t: 'torchfloor', x: 9.2, y: 9.3, show: () => !RH.has('taschenlampe'),
+          act: async () => { RH.give('taschenlampe'); F().torchOff = false; await say('Deine Taschenlampe. Das Glas ist gesprungen, aber sie brennt noch. Jemand hat sie dir hingelegt, damit du sie findest.'); } },
+        { id: 'tuer', t: 'door2', x: 7, y: 3, style: 'iron',
+          act: async () => {
+            RH.audio.sfx('locked');
+            await say('Eine Eisentür, von außen verriegelt. Über dir, durch die Decke: Schritte. Schwere, langsame Schritte. Nicht ihre.');
+            await say('Auf der Innenseite der Tür steht etwas in Kreide.');
+            await RH.showDoc('kreide_keller');
+          } },
+        { id: 'schrank', t: 'cabinet', x: 10, y: 5,
+          act: async () => {
+            if (RH.has('brechstange')) { await say('Der Werkzeugschrank ist leer bis auf rostige Nägel.'); return; }
+            await say('Ein Werkzeugschrank. Auf dem Emailleschild: »{Kohle – Holz – Koks}«. Ein dreistelliges Zahlenschloss.');
+            const ok = await RH.puzzle('lock', { key: 'lockKeller', answer: '739', title: 'Werkzeugschrank', skin: 'iron', note: 'Kohle – Holz – Koks', okText: 'Das Schloss springt auf.' });
+            if (ok) { RH.give('brechstange'); await say('Darin: eine schwere {Brechstange}.'); }
+          } },
+        { id: 'rutsche', t: 'chute', x: 12.6, y: 3, sync: o => { o.open = !!F().escapedCellar; },
+          act: async (o, w) => {
+            if (!RH.has('brechstange')) { await say('Die Kohlenrutsche. Oben eine Luke, durch deren Ritzen Regenwasser tropft. Sie ist mit einem rostigen Riegel verkeilt. Mit bloßen Händen keine Chance.'); return; }
+            await say('Du setzt die Brechstange an. Einmal. Zweimal. Der Riegel bricht mit einem Knall, und kaltes Regenwasser stürzt dir entgegen.');
+            RH.audio.sfx('stone'); RH.shake(2, 0.5);
+            F().escapedCellar = true;
+            RH.take('brechstange');
+            await say('Du kriechst die Rutsche hinauf, Kohlenstaub im Mund, die Hand auf die Wunde gepresst.');
+            w.go('innenhof', 6.5, 18, 3);
+            await RH.wait(1.2);
+            await say('Draußen. Regen. Der Innenhof, neben dem Holzschuppen. Du lebst.');
+            await RH.corvus('Kraa. Da bist du ja wieder. Du blutest, Hagen.');
+          } },
+        { t: 'jarshelf', x: 13.6, y: 9, act: async () => { await say('Ein Weinregal. Die meisten Flaschen sind leer. Eine fehlt.'); } },
+        { t: 'crate', x: 14, y: 10.6 }, { t: 'crate', x: 6, y: 10.6 },
+        { t: 'blooddrops', x: 3, y: 7, seed: 11 }, { t: 'blooddrops', x: 5.5, y: 5.2, seed: 12 }, { t: 'blooddrops', x: 7.4, y: 4.2, seed: 13 }
+      ]
+    };
+  }
+
   /* =============================================================== GALERIE */
   {
     const m = mkMap(26, 10, 3, 'p');

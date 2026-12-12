@@ -49,7 +49,8 @@ Auf Touch-Geräten erscheinen ein virtuelles Steuerkreuz und Aktionstasten.
 - **Hinweissystem:** Ein Rabe, der eigentlich nicht sprechen dürfte, gibt zu jedem offenen Problem gestufte Hinweise: erst einen kleinen Wink, auf Wunsch einen deutlicheren, zuletzt die Lösung. Wer oder was wirklich spricht, klärt sich am Ende.
 - **Sammelobjekte:** 12 Tagebuchseiten. Die ersten stammen aus dem Jahr 1919, die späteren nicht. Wer alle findet, versteht die letzte Wendung vollständig.
 - **Taschenlampe und Revolver:** Die Lampe folgt der Maus. Manchmal erfasst ihr Lichtkegel etwas, das nicht da sein sollte. Der Revolver kann gezogen werden und hat an einigen Stellen Folgen.
-- **Vier Enden**, je nach deinem Urteil in der letzten Szene, zwei davon sehr dunkel. Jedes Ende enthält Hinweise auf zukünftige Fälle.
+- **Überfall im Uhrturm:** Etwa zur Mitte des Spiels greift dich ein Mann des Ordens an. In Zeitlupe entscheidest du: schießen, nicht schießen – oder zu langsam sein. Jeder Ausgang schaltet andere Story-Teile frei; wer zu langsam ist, wacht verwundet in einem Kohlenkeller auf und muss fliehen.
+- **Fünf Enden**, je nach deinem Urteil in der letzten Szene, mehrere davon sehr dunkel. Das fünfte gibt es nur, wenn dir im Turm jemand das Leben gerettet hat. Jedes Ende enthält Hinweise auf zukünftige Fälle.
 
 Wer feststeckt und auch Corvus nicht fragen will, findet in [`LOESUNG.md`](LOESUNG.md) eine vollständige Lösung. **Achtung, Spoiler!**
 

@@ -108,6 +108,76 @@
     RH.saveGame();
   };
 
+  /* ------------------------------------------------- Überfall im Uhrturm */
+  CS.ambushOutcome = async function (tw, outcome) {
+    const A = tw.ambush, f = RH.S.f, p = tw.p;
+    if (outcome === 'shot') {
+      A.dead = true;
+      await RH.wait(0.3);
+      for (let i = 0; i < 40; i++) { A.fall = (i / 40) ** 2 * (RH.TOWER_LEVEL_Y[0] - A.y); A.x += A.dirSign * -0.6; await RH.wait(1 / 60); }
+      A.gone = true;
+      RH.audio.sfx('slam'); RH.shake(3, 0.4);
+      await RH.wait(0.8);
+      await RH.say('Der Mann kippt rückwärts über die Kante der Plattform. Ein dumpfer Aufprall, tief unten. Dann nur noch das Ticken des Uhrwerks.');
+      await voss('…');
+      await RH.say('Du kletterst hinunter. Er liegt neben dem Pendel, das Messer noch in der Hand. Ein Fremder. Mitte vierzig. Ein Siegelring mit einer Feder.');
+      RH.give('ordensring');
+      await RH.showDoc('aufraeumer_liste');
+      await voss('Mein Name. Auf seiner Liste. Gleich unter Clara.');
+      if (f.metCorvus) await RH.corvus('Kraa. Jetzt hast du auch jemanden getötet, Hagen. Wie fühlt es sich an?');
+      p.x = 150 + 18; p.y = RH.TOWER_LEVEL_Y[0]; p.climb = false;
+      tw.ambush = null;
+    } else if (outcome === 'spared') {
+      await voss('Polizei! Messer weg! Sofort!');
+      await RH.say('Er zögert keinen Herzschlag. Er stürzt auf dich zu, das Messer tief, auf Höhe der Rippen –');
+      RH.audio.sfx('flutter'); await RH.wait(0.2); RH.audio.sfx('caw'); RH.shake(2, 0.5);
+      await RH.say('– und aus der Dunkelheit fällt ein schwarzer Schatten über ihn her. Flügel, Krallen, ein Schrei. Der Rabe hackt nach seinen Augen.');
+      await RH.say('Der Mann taumelt, schlägt um sich, schreit. Dann wirft er sich durch das Turmfenster hinaus aufs Dach. Glas splittert. Regen weht herein.');
+      A.gone = true;
+      await RH.wait(0.6);
+      await RH.say('Auf den Dielen, wo er stand, liegt eine Karte. Sie ist an einer Ecke blutig.');
+      RH.give('visitenkarte');
+      await RH.showDoc('visitenkarte');
+      await RH.say('Aus einem Rohr in der Turmwand, ganz leise, fast zu leise: ein Pfiff. Der Rabe fliegt darauf zu und verschwindet in der Dunkelheit.');
+      await voss('Jemand hat den Vogel gerufen. Jemand hat mir gerade das Leben gerettet.');
+      tw.ambush = null;
+    } else {
+      // zu langsam: Messerstich, Ohnmacht, Erwachen im Keller
+      A.x = p.x - A.dirSign * 10;
+      RH.audio.sfx('slam'); RH.shake(6, 0.5);
+      tw.flash = 0.9;
+      await RH.wait(0.4);
+      await RH.say('Er ist schneller als du. Ein Stoß, ein brennender Schmerz unter den Rippen. Du spürst, wie es warm wird an deiner Seite.');
+      await RH.say('Die Lampe fällt dir aus der Hand. Sie rollt über die Dielen, der Lichtkegel kreist über die Wände –');
+      f.wounded = true; f.gunDrawn = false;
+      await RH.fade(1, 2.2, '#2a0006');
+      await RH.wait(0.6);
+      await RH.say('…Schritte. Jemand zieht dich. Eine Stimme, ganz nah an deinem Ohr: »Nicht sterben, Hagen. Nicht heute.«');
+      await RH.wait(0.4);
+      RH.take('revolver'); f.revolverTaken = true;
+      RH.take('taschenlampe');
+      RH.advanceClock(40);
+      tw.ambush = null;
+      RH.pop(tw);
+      const w = RH.world;
+      if (RH.scenes.indexOf(w) < 0) RH.push(w);
+      w.load('keller', 3 * TS, 9 * TS - 2, 0);
+      RH.fadeColor = '#000';
+      RH.saveGame();
+      await RH.wait(0.8);
+      await RH.fade(0, 2.5);
+      await RH.say('Kälte. Steinboden unter deiner Wange. Der Geruch von Kohle und feuchtem Mauerwerk.');
+      await RH.say('Deine Seite ist verbunden, mit Stoffstreifen, sorgfältig verknotet. Deine Hände sind an ein Rohr gefesselt.');
+      await RH.say('»Nicht bewegen. Sie haben viel Blut verloren.«', { who: 'Stimme aus dem Rohr' });
+      await RH.say('Die Stimme kommt aus einem Sprachrohr in der Wand. Und sie klingt genau wie die des Raben.');
+      await voss('Wer sind Sie? Zeigen Sie sich!');
+      await RH.say('Keine Antwort. Nur ein Luftzug aus dem Rohr. Dann Stille.');
+      RH.saveGame();
+    }
+    if (outcome !== 'stabbed') RH.audio.music('tower');
+    RH.saveGame();
+  };
+
   /* -------------------------------------------------- Konfrontation & Wahl */
   CS.confront = async function () {
     const f = RH.S.f, w = RH.world;
@@ -132,6 +202,14 @@
     if (f.shadowAimed) await RH.say('»' + (f.shadowAimed === 1 ? 'Einmal' : f.shadowAimed === 2 ? 'Zweimal' : 'Dreimal') + ' haben Sie heute Nacht auf mich gezielt, Hagen. Und nie abgedrückt. Ich wollte wissen, ob Sie es tun.«', { who: 'Clara Wendt' });
     else if (f.shadowSeen) await RH.say('»Sie haben mich gesehen heute Nacht. Im Licht Ihrer Lampe. Und Sie dachten, Sie träumen.«', { who: 'Clara Wendt' });
     if (f.shotLock) await RH.say('»Sie haben Brenners Schloss zerschossen. Er hat es angebracht, damit ich mich im Turm verstecken konnte. Ich habe den Schuss gehört und gewusst: Sie sind immer noch Kesslers Junge.«', { who: 'Clara Wendt' });
+    if (f.ambush === 'shot') await RH.say('»Sie haben ihn erschossen. Den Mann von S. Ich habe es gehört.« Sie lächelt nicht. »Jetzt wird S. Sie nie mehr gehen lassen. Willkommen auf der Liste, Hagen.«', { who: 'Clara Wendt' });
+    else if (f.ambush === 'spared') await RH.say('»Der Rabe hat Ihnen das Leben gerettet? Raben tun so etwas nicht von selbst. Ich habe ihn zwölf Jahre lang gefüttert. Er kommt, wenn ich pfeife.« Eine Pause. »Ich habe Ihnen heute das Leben gerettet. So wie Sie mir 1919. Jetzt sind wir quitt.«', { who: 'Clara Wendt' });
+    else if (f.ambush === 'stabbed') await RH.say('»Ich habe Sie aus dem Turm getragen. Sie sind schwerer als damals.« Ihre Stimme bricht kaum merklich. »So wie Sie mich aus dem Feuer. Jetzt sind wir quitt.«', { who: 'Clara Wendt' });
+    if (f.revolverTaken) {
+      await RH.say('Sie schiebt etwas durch die Gitterstäbe. Es schlittert über den Steinboden bis vor deine Füße. Dein Revolver.', { who: '' });
+      await RH.say('»Ich habe ihn Ihnen weggenommen, damit Sie niemanden erschießen. Jetzt gebe ich ihn zurück. Damit Sie es können, wenn Sie wollen.«', { who: 'Clara Wendt' });
+      RH.give('revolver', true); f.revolverTaken = false;
+    }
     await RH.say('»Falk, Lind, Krell, Weyde, Asch, Holm. Und heute Abend Kessler. Sie saßen beim Essen, während ich brannte.«', { who: 'Clara Wendt' });
     await RH.say('»Es fehlt nur noch eine Kunst, Hagen. {Dialectica.} Die Kunst des Urteils. Wahr oder falsch. Schuldig oder nicht.«', { who: 'Clara Wendt' });
     await RH.say('»Das ist die siebte Lektion. Ich erteile sie nicht. Sie erteilen sie. Urteilen Sie – über mich, über das Buch. Über sich.«', { who: 'Clara Wendt' });
@@ -141,9 +219,11 @@
       'Das Buch verbrennen.',
       'Den Revolver ziehen.'
     ];
+    const keys = ['A', 'B', 'C', 'D'];
+    if (f.ambush === 'spared' || f.ambush === 'stabbed') { opts.push('»Wir sind quitt. Dann jagen wir S. – zusammen.«'); keys.push('E'); }
     const i = await RH.choose('Urteilen Sie, Kommissar.', opts, { cancel: false, who: 'Clara Wendt' });
     f.choiceMade = true;
-    f.ending = ['A', 'B', 'C', 'D'][i];
+    f.ending = keys[i];
     if (i === 0) {
       await voss('Clara Wendt, ich verhafte Sie wegen Mordes in sieben Fällen.');
       await RH.say('»Gut.« Sie lächelt, und die Narbe spannt sich. »Dann wird es ein Gericht geben. Und jeder wird hören, was in diesem Buch steht. Auch Ihr Name, Hagen.«', { who: 'Clara Wendt' });
@@ -158,6 +238,12 @@
       await RH.say('Du hältst das Buch über die Kerzen. Das alte Papier fängt sofort Feuer. Die Namen der Jungen von 1871 verbrennen. Dein Name verbrennt.');
       await RH.say('»Dann sind Sie wie er.« Ihre Stimme ist ganz ruhig. »Ich hatte gehofft, Sie wären es nicht.«', { who: 'Clara Wendt' });
       RH.audio.sfx('ignite');
+    } else if (f.ending === 'E') {
+      await voss('Sie haben mir das Leben gerettet. Ich Ihnen. Wir sind quitt. Aber S. ist es nicht.');
+      await RH.say('Lange sagt sie nichts. Dann zieht sie an einer Kette, und das Fallgitter hebt sich ein Stück.', { who: '' });
+      await RH.say('»Sie wissen, was Sie da sagen? Sie werden kein Polizist mehr sein. Sie werden sein wie ich.«', { who: 'Clara Wendt' });
+      await voss('Ich war schon einmal wie Kessler. Das hier ist besser.');
+      RH.give('liber', true);
     } else {
       await RH.say('Der Revolver liegt schwer in deiner Hand. Clara sieht ihn an, dann dich. Sie weicht nicht zurück.');
       await RH.say('»Natürlich«, sagt sie leise. »Die Stille Feder schreibt immer mit Blut.«', { who: 'Clara Wendt' });
@@ -195,7 +281,7 @@
       w.player.dir = 3;
       await RH.wait(0.8);
       await w.panTo(14 * TS, 4 * TS, 3);
-      await RH.say(f.ending === 'A' ? 'Hinter dir liegt Rabenhorst im ersten Grau der Morgendämmerung. Clara geht neben dir, die Hände gefesselt. Sie sieht sich nicht um.' : f.ending === 'D' ? 'Hinter dir liegt Rabenhorst im ersten Grau der Morgendämmerung. Unter deinem Mantel trägst du das Buch. Es ist warm, als hätte es Fieber.' : 'Hinter dir liegt Rabenhorst im ersten Grau der Morgendämmerung. Der Regen hat aufgehört. Du bist allein.');
+      await RH.say(f.ending === 'A' ? 'Hinter dir liegt Rabenhorst im ersten Grau der Morgendämmerung. Clara geht neben dir, die Hände gefesselt. Sie sieht sich nicht um.' : f.ending === 'D' ? 'Hinter dir liegt Rabenhorst im ersten Grau der Morgendämmerung. Unter deinem Mantel trägst du das Buch. Es ist warm, als hätte es Fieber.' : f.ending === 'E' ? 'Hinter dir liegt Rabenhorst im ersten Grau der Morgendämmerung. Neben dir geht Clara, die Kapuze tief im Gesicht. Keiner von euch sieht sich um. Vor euch liegt Hamburg.' : 'Hinter dir liegt Rabenhorst im ersten Grau der Morgendämmerung. Der Regen hat aufgehört. Du bist allein.');
       // Corvus fliegt ein letztes Mal
       RH.audio.sfx('caw');
       const bird = { x: 14 * TS, y: 3 * TS };
@@ -257,6 +343,17 @@
     }
   };
 
+  ENDING_TEXT.E = {
+    num: 'V', title: 'Verbündete',
+    text: [
+      'Kommissar Hagen Voss gilt seit dem 22. Dezember 1931 als vermisst. Man findet seinen Wagen an der Landstraße bei Rabenhorst, den Schlüssel steckend.',
+      'Im Januar 1932 brennt in Hamburg ein Lagerhaus in der Speicherstadt, Block O. Die Feuerwehr findet darin ein Archiv: Ordensakten, Namenslisten, Fotografien. Jemand hat sie auf den Fußboden gelegt, sorgfältig, damit sie nicht verbrennen.',
+      'Senator Dr. Konrad Seelhorst erklärt, er habe von nichts gewusst. Drei Tage später tritt er zurück.',
+      'In Prag, in Wien, in einem Dorf bei Danzig bekommen alte Männer Post. Kein Absender. Nur ein Messingsiegel mit einer Feder darauf.',
+      'Und manchmal, in sehr dunklen Nächten, sehen Zeugen zwei Gestalten im Regen. Die eine trägt einen Hut. Über ihnen kreist ein Rabe.'
+    ]
+  };
+
   class Epilogue {
     constructor() {
       this.transparent = false; this.t = 0; this.stage = 0; this.page = 0;
@@ -264,6 +361,9 @@
       this.e = ENDING_TEXT[S.f.ending || 'A'];
       this.lines = this.e.text.slice();
       if (S.diary.length >= 12) this.lines.push('{Du hast Claras letzte Seite gelesen. Du weißt jetzt, wer sie aus dem Feuer getragen hat. Es ändert nichts. Und es ändert alles.}');
+      if (S.f.ambush === 'shot') this.lines.push('Der Mann aus dem Turm wird nie identifiziert. Seinen Ring trägst du seither in der Manteltasche. Manchmal wiegt er schwerer als der Revolver.');
+      if (S.f.ambush === 'spared' && S.f.ending !== 'E') this.lines.push('Die Visitenkarte liegt in deiner Brieftasche. Seelhorst. Du hast den Namen noch niemandem gesagt. Noch nicht.');
+      if (S.f.ambush === 'stabbed') this.lines.push('Die Narbe unter deinen Rippen heilt schlecht. Bei Regen spürst du sie. In Berlin regnet es oft.');
       if (S.f.shotLock || S.f.ending === 'D') { const b = S.f.bullets === undefined ? 6 : S.f.bullets; this.lines.push('Im Präsidium fragt niemand nach der fehlenden Munition. Du zählst sie trotzdem manchmal nach, nachts, am Küchentisch. ' + (b === 5 ? 'Fünf.' : b === 4 ? 'Vier.' : b + '.') + ' Immer ' + (b === 5 ? 'fünf' : b === 4 ? 'vier' : b) + '.'); }
       this.lines.push('{ENDE DES PROLOGS}\nKommissar Voss kehrt zurück in »Akte II: Das Haus in Hamburg«.');
       this.creditsY = H + 10;
@@ -317,8 +417,8 @@
           ['Siegel', RH.sealCount() + ' / 7']
         ];
         rows.forEach(([a, b], i) => { F.draw(c, a, 104, 74 + i * 14, P.p2); F.draw(c, b, 296, 74 + i * 14, P.p4, { align: 'right' }); });
-        const seen = ['A', 'B', 'C', 'D'].filter(k => RH.settings['ending' + k] || k === S.f.ending).length;
-        F.draw(c, F.wrap('Enden entdeckt: ' + seen + ' / 4.' + (S.diary.length < 12 ? ' Nicht alle Tagebuchseiten wurden gefunden.' : ''), 196).join('\n'), W / 2, 146, P.s4, { align: 'center', lh: 10 });
+        const seen = ['A', 'B', 'C', 'D', 'E'].filter(k => RH.settings['ending' + k] || k === S.f.ending).length;
+        F.draw(c, F.wrap('Enden entdeckt: ' + seen + ' / 5.' + (S.diary.length < 12 ? ' Nicht alle Tagebuchseiten wurden gefunden.' : ''), 196).join('\n'), W / 2, 146, P.s4, { align: 'center', lh: 10 });
         F.draw(c, '[E] Abspann', W / 2, H - 16, P.s4, { align: 'center' });
       } else {
         RH.CREDITS.forEach(([a, b], i) => {

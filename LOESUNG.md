@@ -122,7 +122,26 @@ Strahl: Süden → Osten → Mittelgang nach Süden → unten nach Osten → rec
    - **Ende II – Die Wahrheit ans Licht:** Clara gehen lassen, das Buch veröffentlichen.
    - **Ende III – Asche:** das Buch verbrennen (und mit ihm deinen Namen).
    - **Ende IV – Die Stille Feder:** den Revolver ziehen.
+   - **Ende V – Verbündete:** nur wenn du den Angreifer im Turm nicht erschossen hast: gemeinsam mit Clara gegen S.
 4. Das Fallgitter hebt sich. Den Gang nach oben nehmen.
+
+## Der Überfall im Uhrturm
+
+Nach der Reparatur des Uhrwerks (oder früher, falls du das Turmschloss aufgeschossen hast) geht im Turm das Licht aus, und ein Mann des Ordens kommt mit einem Messer auf dich zu. Du hast ein paar Sekunden:
+
+| Aktion | Ausgang | Folgen |
+|---|---|---|
+| **R** (Revolver ziehen), mit der Lampe auf ihn zielen, **Klick** oder nochmals **R** | Du erschießt ihn. | Ordensring und Notizbuch mit seiner Liste (auch dein Name). Clara: „Willkommen auf der Liste.“ |
+| **E** („Polizei! Messer weg!“) | Der Rabe greift ihn an, er flieht durchs Fenster. | Visitenkarte von Senator Seelhorst („S.“). Ende V wird freigeschaltet. |
+| Nichts tun / zu langsam | Er sticht zu, du wirst ohnmächtig. | Du wachst gefesselt im **Kohlenkeller** auf, verwundet (langsamer, Blutspur). Revolver weg (Clara gibt ihn im Finale zurück). Ende V wird freigeschaltet. |
+
+### Flucht aus dem Kohlenkeller
+1. **Glasscherbe** neben dir benutzen → Fesseln durchtrennen.
+2. **Taschenlampe** liegt am Boden Richtung Mitte.
+3. Kiste: Claras Zettel. Wand: ihre Fotowand mit Bildern von dir und „S.?“.
+4. **Kellertür:** von außen verriegelt, innen Kreide: Kohle 7, Holz 3, Koks 9.
+5. **Werkzeugschrank** („Kohle – Holz – Koks“): Code **739** → **Brechstange**.
+6. **Kohlenrutsche** rechts oben aufbrechen → du kommst im Innenhof neben dem Schuppen heraus.
 
 ## Erscheinungen und Revolver
 

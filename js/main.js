@@ -177,7 +177,7 @@
         const d = RH.readSave();
         if (d) F.draw(c, 'Spielstand: ' + ((RH.ROOMS[d.room] && RH.ROOMS[d.room].name) || 'Uhrturm') + ' · ' + U.fmtTime(d.time || 0) + ' · ' + RH.ARTS.filter(x => (d.inv || []).includes('siegel_' + x)).length + '/7 Siegel', W / 2, 128, P.s4, { align: 'center', shadow: P.k0 });
       }
-      const ends = ['A', 'B', 'C', 'D'].map((k, i) => RH.settings['ending' + k] ? ['I', 'II', 'III', 'IV'][i] : '–');
+      const ends = ['A', 'B', 'C', 'D', 'E'].map((k, i) => RH.settings['ending' + k] ? ['I', 'II', 'III', 'IV', 'V'][i] : '–');
       const done = ends.some(e => e !== '–');
       F.draw(c, done ? 'Enden: ' + ends.join('  ') : '[E] wählen · [F] Vollbild', W / 2, H - 12, P.s3, { align: 'center' });
     }
