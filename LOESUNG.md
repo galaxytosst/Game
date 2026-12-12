@@ -1,0 +1,133 @@
+# Rabenhorst – Komplettlösung
+
+> **Spoiler!** Diese Datei verrät alle Rätsel. Im Spiel gibt Corvus (Taste **H**) gestufte Hinweise, ohne gleich alles zu verraten.
+
+## Übersicht der Siegel
+
+Die Reihenfolge am Tor folgt den sieben freien Künsten: zuerst das Trivium, dann das Quadrivium in der Ordnung des Boethius.
+
+| Nr. | Kunst | Buchstabe | Fundort |
+|---|---|---|---|
+| I | Grammatica | V | Bibliothek, Vitrine |
+| II | Dialectica | E | Speisesaal, Geheimfach |
+| III | Rhetorica | R | Innenhof, Rednerbüste |
+| IV | Arithmetica | I | Arbeitszimmer, Wandtresor |
+| V | Musica | T | Musikzimmer, Flügel |
+| VI | Geometria | A | Kapelle, Altar |
+| VII | Astronomia | S | Observatorium, Teleskop |
+
+Zusammen ergeben die Buchstaben **VERITAS**.
+
+## Schritt für Schritt
+
+### 1. Eingangshalle
+1. Den **Brief** auf dem runden Tisch lesen. Danach erscheint der Rabe.
+2. **Zeitungsausschnitt** lesen: Die Uhr blieb um *zehn vor drei* stehen.
+3. **Standuhr:** Zeiger auf **2:50** stellen, Pendel anstoßen → **Messingschlüssel** + Tagebuch 1.
+4. **Garderobe** → **Streichhölzer**. Damit den **Kerzenleuchter** neben dem Kamin anzünden und die Tafel lesen (Reihenfolge der Künste).
+5. Rechte Tür mit dem Messingschlüssel öffnen → Arbeitszimmer.
+
+### 2. Arbeitszimmer
+1. **Notiz auf dem Sessel** lesen: Das Schloss kennt den Namen des treuesten Gefährten.
+2. **Vogelkäfig:** Das Schild nennt **CORVUS**.
+3. **Schreibtisch:** Buchstabenschloss **CORVUS** → **Bibliotheksschlüssel** + **leeres Blatt**.
+4. **Kamin** mit den Streichhölzern anzünden und erneut benutzen: Das Blatt zeigt eine Geheimschrift aus Zitronensaft. *Die Melancholie trägt ihr Jahr unter sich, in der Mitte, versteckt unter Tinte; die Lupe liegt bei den Büchern.*
+5. **Globus** → Tagebuch 2.
+
+### 3. Bibliothek (linke Tür in der Halle)
+1. **Lesetisch** → **Lupe**.
+2. **Lesepult** lesen, dann im **Zettelkatalog** die Schublade **C** öffnen → **Chiffrierscheibe**. Der Schlüssel ist die Zahl der freien Künste: **7**.
+3. **Vitrine** ansehen: `UHJOA · TLLY · ISBA`. Scheibe (Inventar) auf **Verschiebung 7** drehen → **NACHT · MEER · BLUT**.
+4. **Regal der Grammatik:** in dieser Reihenfolge ziehen: **NOX AETERNA** (schwarz) → **MARE TENEBRARUM** (blau) → **SANGUIS ET CINIS** (rot).
+5. **Vitrine** → **Siegel der Grammatica (V)**.
+6. Regal unten rechts → Tagebuch 3. Katalogschublade **D** erklärt außerdem das magische Quadrat.
+
+### 4. Zurück ins Arbeitszimmer
+1. Kupferstich **Melencolia I** mit der Lupe ansehen. In der untersten Reihe des magischen Quadrats sind die mittleren Zahlen verdeckt. Jede Reihe ergibt 34, also lauten sie **15** und **14**: Das Jahr ist **1514**.
+2. **Porträt Morgensterns** zur Seite klappen, Tresor **1514** → **Siegel der Arithmetica (I)** + **Speisesaalschlüssel**.
+
+### 5. Speisesaal (oben links in der Halle)
+Porträts: Falk (Buch, Grammatik), Holm (Fernrohr, Astronomin), Weyde (Geige, Musiker), Krell (Rechenrahmen, Mathematikerin), Lind (Schriftrolle, Rhetor), Asch (Zirkel, Geometerin).
+
+| | West | Mitte | Ost |
+|---|---|---|---|
+| **Nord (Fenster)** | Falk | Krell | Weyde |
+| **Süd** | Asch | Holm | Lind |
+
+Glocke läuten → **Siegel der Dialectica (E)** + **Kreuzgangschlüssel**. Anrichte → Tagebuch 4.
+
+### 6. Innenhof (oben rechts in der Halle)
+1. **Rednerbüste:** **KARTE**, **ECHO**, **NAME**, **SCHWEIGEN** → **Siegel der Rhetorica (R)** + **Kapellenschlüssel**.
+2. **Holzschuppen:** Das Turmschloss trägt Claras Geburtsjahr. Ihr **Grab** (Friedhof oben links): **1901**.
+3. **Bank** → Tagebuch 5.
+4. **Turmtür** (rechts oben): Zahlenschloss **1901**.
+
+### 7. Uhrturm (Seitenansicht)
+1. Die Wartungstafel lesen. Über die Leiter rechts auf die mittlere Ebene klettern und die **Tür zur Galerie** entriegeln.
+2. Das Uhrwerk oben braucht ein großes Zahnrad aus dem Labor (später).
+
+### 8. Galerie
+1. **Claras Porträt** → Tagebuch 8.
+2. **Treppe** unten in der Mitte entriegeln: Abkürzung zur Halle.
+
+### 9. Musikzimmer
+1. **Notenständer** (»Kleine Tonkunde«): S klingt wie **Es**, H ist das deutsche H.
+2. **Flügel:** »Spiele, was vom Feuer blieb« = **ASCHE** = **A – Es – C – H – E** → **Siegel der Musica (T)** + **Laborschlüssel**.
+3. **Klavierbank** → Tagebuch 9.
+
+### 10. Labor
+1. **Werkbank** → **großes Zahnrad**. **Schrank** → Tagebuch 10.
+
+### 11. Uhrwerk im Turm
+- Großes Rad auf den Zapfen **direkt rechts neben dem Antrieb**,
+- ein kleines Rad auf den Zapfen **darüber**,
+- das mittlere Rad auf den Zapfen **schräg rechts darüber**.
+- Den Zapfen **ganz oben rechts** freilassen (sonst verklemmt sich das Werk). Der Zapfen über dem Antrieb ist eine Sackgasse.
+
+Gewicht lösen → die Glocke schlägt, das **Observatorium** öffnet sich. Auf der obersten Ebene → Tagebuch 7.
+
+### 12. Observatorium und Dunkelkammer
+1. **Teleskop:** die **Fotoplatte** aus der Kamera nehmen. Teleskopsockel → Tagebuch 11.
+2. Im Labor die **Dunkelkammer** benutzen: genau **4 Maß** abmessen:
+   8→5, 5→3, 3→8, 5→3, 8→5, 5→3 → jetzt 4 im 5er-Becher → in die Schale gießen.
+3. Die entwickelte Platte zeigt (gedreht, als Negativ) die **Leier (Lyra)** mit einem markierten hellen Stern: **Wega**. Zur Kontrolle dient der Sternatlas.
+4. **Teleskop:** Sternbild **LYRA**, Stern **WEGA** → **Siegel der Astronomia (S)**.
+
+### 13. Kapelle (Innenhof oben links)
+Jeder Spiegel dreht sich bei Benutzung um 90°. Der Mondstrahl kommt durch das linke Fenster.
+
+| Spiegel | Stellung |
+|---|---|
+| oben links | `\` |
+| oben Mitte (vor dem Altar) | `\` |
+| unten Mitte | `\` |
+| unten rechts | `/` |
+| oben rechts | `\` |
+| ganz links unten | egal (Falle) |
+
+Strahl: Süden → Osten → Mittelgang nach Süden → unten nach Osten → rechts nach Norden → oben nach Westen in den **Kristall** → **Siegel der Geometria (A)**, die Bodenplatte öffnet sich. Kirchenbank rechts Mitte → Tagebuch 6.
+
+### 14. Krypta und Sanktum
+1. **Sarkophag** rechts → Tagebuch 12.
+2. **Tor:** Siegel in der Reihenfolge I–VII einsetzen: Grammatica, Dialectica, Rhetorica, Arithmetica, Musica, Geometria, Astronomia → **VERITAS**.
+3. Im Sanktum den **Liber Veritatis** und Morgensterns letzten Brief lesen und **entscheiden**:
+   - **Ende I – Die Wahrheit ans Licht:** das Buch mitnehmen.
+   - **Ende II – Das Schweigen bewahren:** das Buch zurücklassen.
+4. **Hebel** ziehen und durch den Gang hinausgehen.
+
+## Tagebuchseiten (12)
+
+| Seite | Fundort |
+|---|---|
+| 1 | Halle, Standuhr (nach dem Öffnen) |
+| 2 | Arbeitszimmer, Globus |
+| 3 | Bibliothek, Regal unten rechts |
+| 4 | Speisesaal, Anrichte |
+| 5 | Innenhof, Bank |
+| 6 | Kapelle, rechte mittlere Kirchenbank |
+| 7 | Uhrturm, oberste Ebene links |
+| 8 | Galerie, Claras Porträt |
+| 9 | Musikzimmer, Klavierbank |
+| 10 | Labor, Schrank |
+| 11 | Observatorium, Teleskopsockel |
+| 12 | Krypta, Sarkophag rechts |

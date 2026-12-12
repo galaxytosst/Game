@@ -95,7 +95,7 @@
   const D = RH.DOCS = {};
   D.brief = { title: 'Ein Brief, versiegelt mit schwarzem Wachs', text:
     'An dich, die beste Feder, die ich je unterrichten durfte –\n\n' +
-    'wenn du diese Zeilen liest, bin ich nicht mehr. Verzeih mir, dass ich dich in dieser Winternacht nach Rabenhorst gerufen habe. Das Kolleg steht seit dem Brand leer, doch die Wahrheit, die es verbirgt, darf nicht mit mir begraben werden.\n\n' +
+    'wenn du diese Zeilen liest, bin ich nicht mehr. Verzeih mir, dass ich dich in dieser Winternacht nach Rabenhorst gerufen habe – mein Notar hatte Anweisung, das Telegramm erst nach meinem Tod abzuschicken. Das Kolleg steht seit dem Brand leer, doch die Wahrheit, die es verbirgt, darf nicht mit mir begraben werden.\n\n' +
     'Ich habe sieben Prüfungen hinterlassen, eine für jede der {sieben freien Künste}. Jede verwahrt ein Siegel. Nur wer alle sieben besitzt, öffnet das Tor in der Tiefe. Was dahinter liegt, musst du selbst beurteilen.\n\n' +
     'Das Portal wird sich hinter dir schließen – nicht aus Bosheit, sondern weil man vor der Wahrheit nicht davonlaufen soll. Beginne bei der Zeit: Die alte Uhr in der Halle steht seit jener Nacht still. {Bring sie wieder in Gang.}\n\n' +
     'Mein alter Rabe wird über dich wachen. Er weiß mehr, als er sagt.\n\n' +
@@ -238,8 +238,8 @@
     { id: 'kapelle', title: 'Das Licht in der Kapelle', when: () => f().chapelOpen && !f().mirrorsSolved,
       tiers: [
         'Das Licht fällt durch das westlichste Fenster nach unten. Jeder Spiegel lenkt es um 90 Grad ab. Dreh sie, bis der Strahl den Kristall trifft.',
-        'Der Strahl muss um die Bankreihen herum: erst nach Süden, am ersten Spiegel nach Osten, dann zwischen den Bänken hindurch nach Süden, ganz unten nach Osten und rechts außen wieder nach Norden.',
-        'Von Westen nach Osten: Der Spiegel vorn links und die beiden mittleren stehen auf »\\«, der Spiegel unten rechts auf »/«, der Spiegel oben rechts auf »\\«. Der Spiegel ganz links unten ist eine Falle.'] },
+        'Der Strahl muss um die Bankreihen herum: erst nach Süden, am ersten Spiegel nach Osten, im Mittelgang nach Süden, ganz unten nach Osten, rechts außen nach Norden und oben nach Westen zum Kristall.',
+        'Spiegel oben links, oben Mitte und unten Mitte: Spiegelfläche von links oben nach rechts unten (»\\«). Unten rechts: von links unten nach rechts oben (»/«). Oben rechts wieder »\\«. Den Spiegel ganz links unten brauchst du nicht.'] },
     { id: 'zahnrad', title: 'Das Uhrwerk im Turm', when: () => f().sawClockwork && !f().gearsSolved,
       tiers: [
         () => RH.has('zahnrad') ? 'Lies die Wartungsvorschrift im Turm. Antrieb und Zeigerwerk müssen sich beide im Uhrzeigersinn drehen.' : 'Für den untersten Zapfen fehlt ein großes Rad. Die Wartungstafel im Turm sagt, wo es ist.',
@@ -291,7 +291,7 @@
   /* ------------------------------------------------------- Abspann */
   RH.CREDITS = [
     ['RABENHORST', 'Ein Escape-Room in der Nacht der Wintersonnenwende'],
-    ['Idee, Geschichte & Rätsel', 'entworfen für dieses Repository'],
+    ['Geschichte & Rätsel', 'Sieben Prüfungen, zwölf Tagebuchseiten, zwei Enden'],
     ['Grafik', 'vollständig prozedural erzeugte Pixelkunst'],
     ['Musik & Klang', 'in Echtzeit synthetisiert mit der Web Audio API'],
     ['Zitate', 'Nihil occultum quod non revelabitur – frei nach Matthäus 10,26'],
