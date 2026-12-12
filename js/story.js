@@ -18,6 +18,20 @@
     room: 'halle', visited: [], f: {}, inv: [], docs: [], diary: [], hintTier: {}, hintsUsed: 0,
     time: 0, playing: false, clock: 22 * 60 + 30, px: 0, py: 0, dir: 3, started: Date.now()
   });
+  RH.STARTING_ITEMS = ['taschenlampe', 'revolver'];
+  RH.torchOn = () => !!(RH.S && RH.has('taschenlampe') && !RH.S.f.torchOff);
+  RH.toggleTorch = function () {
+    if (!RH.S || !RH.has('taschenlampe')) return;
+    RH.S.f.torchOff = !RH.S.f.torchOff;
+    RH.audio.sfx('click');
+    RH.toast(RH.S.f.torchOff ? 'Taschenlampe {aus}' : 'Taschenlampe {an}');
+  };
+  RH.toggleGun = function () {
+    if (!RH.S || !RH.has('revolver')) return;
+    RH.S.f.gunDrawn = !RH.S.f.gunDrawn;
+    RH.audio.sfx(RH.S.f.gunDrawn ? 'gear' : 'click');
+    RH.toast(RH.S.f.gunDrawn ? 'Revolver {gezogen}' : 'Revolver {weggesteckt}');
+  };
   RH.has = id => !!(RH.S && RH.S.inv.includes(id));
   RH.give = function (id, silent) {
     if (RH.has(id)) return;
@@ -57,6 +71,8 @@
 
   /* --------------------------------------------------------- Gegenstände */
   RH.ITEMS = {
+    taschenlampe: { name: 'Taschenlampe', desc: 'Eine vernickelte Stablampe aus dem Präsidium. Die Batterie ist nicht mehr die frischeste. Zielen mit der Maus, [L] schaltet sie an und aus.', use: () => RH.toggleTorch(), get useLabel() { return RH.S && RH.S.f.torchOff ? 'Einschalten [E]' : 'Ausschalten [E]'; } },
+    revolver: { name: 'Dienstrevolver', desc: 'Sechs Schuss, alle Kammern geladen. Du hast ihn in elf Dienstjahren zweimal abgefeuert. [R] zieht ihn oder steckt ihn weg.', use: () => RH.toggleGun(), get useLabel() { return RH.S && RH.S.f.gunDrawn ? 'Wegstecken [E]' : 'Ziehen [E]'; } },
     streichhoelzer: { name: 'Streichhölzer', desc: 'Schwedenhölzer aus dem alten Schulmantel. Die Schachtel riecht nach Petroleum.' },
     messingschluessel: { name: 'Messingschlüssel', desc: 'Ein kleiner, blank polierter Schlüssel mit eingraviertem »A« – für das Arbeitszimmer.' },
     bibliotheksschluessel: { name: 'Bibliotheksschlüssel', desc: 'Ein langer Bartschlüssel. Am Ring ein Lederanhänger: »Bibliotheca«.' },

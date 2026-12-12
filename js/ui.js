@@ -405,6 +405,7 @@
   };
   RH.openHints = async function () {
     if (!RH.S || !RH.S.f.metCorvus) { RH.toast('Noch ist niemand da, den du um Rat fragen könntest.'); return; }
+    if (RH.S.f.gunDrawn && !RH.S.f.ravenGunLine) { RH.S.f.ravenGunLine = true; RH.audio.sfx('caw'); await RH.corvus('Kraa! Nimm das Ding runter. Ich bin nur ein Vogel. Oder etwa nicht?'); }
     const act = RH.activeHints();
     RH.audio.sfx('caw');
     if (!act.length) { await RH.corvus('Kraa! Im Moment weißt du alles, was du wissen musst. Geh deinen Weg.'); return; }
@@ -507,7 +508,9 @@
           ['E / Leertaste / Enter', 'Untersuchen, benutzen, weiter'],
           ['I / Tab', 'Inventar'],
           ['J', 'Journal: Ziele, Dokumente, Tagebuch'],
-          ['H', 'Corvus um einen Hinweis bitten'],
+          ['H', 'Den Raben um einen Hinweis bitten'],
+          ['L / Maus', 'Taschenlampe an/aus / ausrichten'],
+          ['R', 'Revolver ziehen / wegstecken'],
           ['Esc', 'Zurück / Pausemenü'],
           ['F', 'Vollbild'],
           ['Maus', 'In Rätseln klicken; Objekte antippen'],

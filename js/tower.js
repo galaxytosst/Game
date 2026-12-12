@@ -144,6 +144,8 @@
         if (RH.hit('inv')) { RH.openInventory(); return; }
         if (RH.hit('journal')) { RH.openJournal(0); return; }
         if (RH.hit('hint')) { RH.run(() => RH.openHints()); return; }
+        if (RH.hit('torch')) RH.toggleTorch();
+        if (RH.hit('gun')) RH.toggleGun();
       }
       const L = can && RH.held('left'), R = can && RH.held('right'), Up = can && RH.held('up'), Dn = can && RH.held('down');
       if (p.climb) {
@@ -213,6 +215,18 @@
             }
           }
         }
+      }
+      // Lampe zielt auf den Mauszeiger (sonst Blick-/Kletterrichtung), weich nachgeführt
+      {
+        const m = RH.input.mouse;
+        let tgt = p.climb ? -Math.PI / 2 : (p.dir === 1 ? Math.PI : 0);
+        if (can && RH.input.lastDevice === 'mouse' && m.x >= 0) {
+          tgt = Math.atan2(m.y + this.cam.y - (p.y - 12), m.x + this.cam.x - p.x);
+          if (!p.climb) p.dir = Math.cos(tgt) < 0 ? 1 : 2;
+        }
+        if (this.aim === undefined) { this.aim = tgt; this.aimV = 0; }
+        let d = tgt - this.aim; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
+        this.aimV += (d * 70 - this.aimV * 13) * dt; this.aim += this.aimV * dt;
       }
       // Kamera
       if (!this.camLock) {
@@ -353,6 +367,7 @@
       const p = this.p;
       const fr = p.climb ? RH.playerFrame(3, p.moving ? p.frame : 0) : RH.playerFrame(p.dir === 1 ? 1 : 2, p.moving ? p.frame : 0);
       c.drawImage(fr, Math.round(p.x - 8 - X), Math.round(p.y - 24 - Y));
+      if (!p.climb) RH.drawHeld(c, p.x - X, p.y - Y, this.aim || 0, p.moving ? p.frame : 0);
       // Licht
       this.renderLights(c, X, Y);
       // Schnee draußen (vor dem Himmel, nicht im Turm)
@@ -402,7 +417,7 @@
         g.addColorStop(0, 'rgba(' + l.c.join(',') + ',' + l.i + ')'); g.addColorStop(0.5, 'rgba(' + l.c.join(',') + ',' + (l.i * 0.4) + ')'); g.addColorStop(1, 'rgba(' + l.c.join(',') + ',0)');
         lc.fillStyle = g; lc.fillRect(x - rr, y - rr, rr * 2, rr * 2);
       }
-      RH.drawTorch(lc, (this.p.x - X) / 2, (this.p.y - 12 - Y) / 2, this.p.climb ? 3 : (this.p.dir === 1 ? 1 : 2), this.t, 0.5);
+      if (RH.torchOn()) { const a = (this.aim || 0) + Math.sin(this.t * 1.3) * 0.025 + (this.p.moving ? Math.sin(this.t * 9.5) * 0.05 : 0); RH.drawTorch(lc, (this.p.x + Math.cos(a) * 5 - X) / 2, (this.p.y - 11 - Y) / 2, a, this.t, 0.5, this.p.moving); }
       // Außen nicht abdunkeln
       lc.globalCompositeOperation = 'source-over';
       lc.fillStyle = 'rgb(200,200,220)';

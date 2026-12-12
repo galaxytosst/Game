@@ -109,7 +109,9 @@
     journal: ['KeyJ'],
     hint: ['KeyH'],
     full: ['KeyF'],
-    run: ['ShiftLeft', 'ShiftRight']
+    run: ['ShiftLeft', 'ShiftRight'],
+    torch: ['KeyL'],
+    gun: ['KeyR']
   };
   RH.held = a => BIND[a].some(k => I.down[k]) || !!(I.virt && I.virt[a]);
   RH.hit = a => BIND[a].some(k => I.pressed[k]) || !!(I.virtPressed && I.virtPressed[a]);

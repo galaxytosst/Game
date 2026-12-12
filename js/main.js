@@ -29,6 +29,7 @@
   RH.newGame = function () {
     resetScenes();
     RH.S = RH.newState();
+    RH.S.inv = RH.STARTING_ITEMS.slice();
     RH.world = new RH.World();
     RH.push(RH.world);
     RH.CS.intro();
@@ -38,6 +39,7 @@
     if (!data) return RH.newGame();
     resetScenes();
     RH.S = Object.assign(RH.newState(), data);
+    RH.STARTING_ITEMS.slice().reverse().forEach(id => { if (!RH.S.inv.includes(id)) RH.S.inv.unshift(id); });
     RH.S.playing = true;
     RH.world = new RH.World();
     if (RH.S.room === 'turm') {
@@ -189,7 +191,7 @@
     give: (...ids) => ids.forEach(i => RH.give(i, true)),
     seals: () => RH.ARTS.forEach(a => RH.give('siegel_' + a, true)),
     flag: (k, v) => { RH.S.f[k] = v === undefined ? true : v; },
-    start: () => { resetScenes(); RH.S = RH.newState(); RH.S.playing = true; RH.S.f.readLetter = RH.S.f.metCorvus = RH.S.f.tutorialShown = true; RH.world = new RH.World(); RH.push(RH.world); RH.world.load('halle', 12 * TS, 14 * TS, 3); }
+    start: () => { resetScenes(); RH.S = RH.newState(); RH.S.inv = RH.STARTING_ITEMS.slice(); RH.S.playing = true; RH.S.f.readLetter = RH.S.f.metCorvus = RH.S.f.tutorialShown = true; RH.world = new RH.World(); RH.push(RH.world); RH.world.load('halle', 12 * TS, 14 * TS, 3); }
   };
 
   /* -------------------------------------------------------------- Start */

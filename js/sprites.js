@@ -121,6 +121,20 @@
     G.rect(c, 12, 8, 2, 2 + (bit || 0), col); G.rect(c, 14, 8, 1, 3, dark);
   }
   const ICON = {
+    taschenlampe(c) {
+      const on = RH.torchOn && RH.torchOn();
+      if (on) { c.globalAlpha = 0.35; c.fillStyle = '#fff0b8'; c.beginPath(); c.moveTo(11, 4); c.lineTo(16, 0); c.lineTo(16, 10); c.closePath(); c.fill(); c.globalAlpha = 1; }
+      G.rect(c, 2, 6, 8, 4, '#8a8a96'); G.hl(c, 2, 6, 8, '#c8c8d4'); G.hl(c, 2, 9, 8, '#4a4a54');
+      G.rect(c, 10, 4, 3, 8, '#a8a8b4'); G.vl(c, 10, 4, 8, '#d8d8e4');
+      G.vl(c, 13, 5, 6, on ? '#fff4c8' : '#5a5a66');
+      G.rect(c, 5, 5, 2, 1, P.r3);
+    },
+    revolver(c) {
+      G.rect(c, 3, 5, 11, 2, '#5a5a66'); G.hl(c, 3, 5, 11, '#8a8a96'); G.px(c, 13, 4, '#5a5a66');
+      G.rect(c, 5, 7, 5, 3, '#3a3a44'); G.circle(c, 7, 8, 1, '#6a6a76');
+      G.rect(c, 2, 8, 4, 6, '#4a3020'); G.vl(c, 2, 8, 6, '#6a4830'); G.rect(c, 2, 13, 4, 1, '#2a1a10');
+      G.px(c, 7, 11, '#3a3a44'); G.px(c, 8, 11, '#3a3a44');
+    },
     streichhoelzer(c) { G.rect(c, 2, 5, 12, 8, P.r2); G.rect(c, 2, 5, 12, 2, P.r3); G.rect(c, 4, 8, 8, 3, P.p3); G.hl(c, 5, 9, 6, P.r1); G.rect(c, 10, 2, 1, 5, P.p2); G.px(c, 10, 1, P.r4); G.rect(c, 12, 3, 1, 4, P.p2); G.px(c, 12, 2, P.r4); },
     messingschluessel(c) { key(c, P.y2, P.y4, P.y0, 1); },
     bibliotheksschluessel(c) { key(c, P.s4, P.s6, P.s1, 0); G.px(c, 5, 7, P.y3); },
@@ -142,7 +156,8 @@
   });
   RH.ICON = ICON;
   RH.itemIcon = function (id) {
-    return RH.spr('icon_' + id, 16, 16, c => { if (ICON[id]) ICON[id](c); else G.rect(c, 4, 4, 8, 8, P.r3); });
+    const key = id === 'taschenlampe' ? id + (RH.torchOn && RH.torchOn() ? 1 : 0) : id;
+    return RH.spr('icon_' + key, 16, 16, c => { if (ICON[id]) ICON[id](c); else G.rect(c, 4, 4, 8, 8, P.r3); });
   };
 
   // Rabenportrait für Dialoge (24x24)

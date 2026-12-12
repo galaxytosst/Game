@@ -28,7 +28,10 @@ Der Spielstand wird automatisch im Browser gespeichert (`localStorage`): beim Ra
 | Maus | Objekte anklicken, Rätsel bedienen (Mausrad dreht Räder) |
 | I / Tab | Inventar (Gegenstände lassen sich dort benutzen) |
 | J | Journal: Ziele, Dokumente, Tagebuch, Siegel |
-| H | Corvus, den Raben, um einen Hinweis bitten |
+| H | Den Raben um einen Hinweis bitten |
+| Maus bewegen | Taschenlampe ausrichten (die Figur dreht sich mit) |
+| L | Taschenlampe an/aus (auch über das Inventar) |
+| R | Revolver ziehen/wegstecken (auch über das Inventar) |
 | Esc | Zurück / Pausemenü (Einstellungen, Speichern) |
 | F | Vollbild |
 

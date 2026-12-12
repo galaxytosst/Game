@@ -69,7 +69,8 @@
       RH.S.time = 0;
       RH.saveGame();
       RH.toast('Gehe mit {WASD} oder den {Pfeiltasten}');
-      setTimeout(() => RH.toast('Untersuche Dinge mit {E} oder per Mausklick'), 1800);
+      setTimeout(() => RH.toast('Die Lampe folgt der {Maus} · {[L]} an/aus'), 1800);
+      setTimeout(() => RH.toast('Untersuche Dinge mit {E} oder per Mausklick · {[R]} Revolver'), 3600);
     });
   };
 
@@ -121,6 +122,7 @@
     await RH.wait(0.6);
     await RH.say('Hinter dem Fallgitter, im Kerzenschein des Gangs, steht eine Gestalt in einem langen Mantel.', { who: '' });
     await RH.say('»Was hat Kessler gesagt, Hagen? Dass es nur eine Lektion sei? Dass niemand zu Schaden kommt?«', { who: 'Die Gestalt' });
+    if (f.gunDrawn) await RH.say('»Sie halten den Revolver schon in der Hand, Hagen. Gut. Dann wird die Entscheidung ehrlicher.«', { who: 'Die Gestalt' });
     await voss('Wer sind Sie?');
     await RH.say('Die Gestalt schlägt die Kapuze zurück. Die eine Hälfte des Gesichts ist glatt und jung. Die andere ist eine einzige, glänzende Narbe.');
     await RH.say('»Sie haben mein Grab gesehen. 1901 bis 1919. Darin liegt Marta, das Küchenmädchen. Kessler hat nie nachgezählt.«', { who: 'Clara Wendt' });

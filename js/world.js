@@ -25,6 +25,7 @@
       this.target = null;
       this.denyRect = null;
       this.raven = { frame: 'idle', ft: 0, flip: false, hop: 0 };
+      this.aim = Math.PI / 2; this.aimV = 0; this.shotMsgT = 0;
     }
 
     /* =============================================================== Laden */
@@ -195,6 +196,8 @@
         if (RH.hit('inv')) { RH.audio.sfx('select'); RH.openInventory(); return; }
         if (RH.hit('journal')) { RH.audio.sfx('select'); RH.openJournal(0); return; }
         if (RH.hit('hint')) { RH.run(() => RH.openHints()); return; }
+        if (RH.hit('torch')) RH.toggleTorch();
+        if (RH.hit('gun')) RH.toggleGun();
         // Bewegung
         let mx = 0, my = 0;
         if (RH.held('left')) mx -= 1;
@@ -203,7 +206,7 @@
         if (RH.held('down')) my += 1;
         if (mx || my) {
           const len = Math.hypot(mx, my);
-          const sp = (RH.held('run') ? 105 : 68) * dt;
+          const sp = (RH.held('run') ? 105 : 68) * (RH.S && RH.S.f.gunDrawn ? 0.82 : 1) * dt;
           const vx = mx / len * sp, vy = my / len * sp;
           if (Math.abs(mx) > 0 && (Math.abs(mx) >= Math.abs(my) || !my)) pl.dir = mx < 0 ? 1 : 2;
           if (my && !mx) pl.dir = my < 0 ? 3 : 0;
@@ -212,12 +215,29 @@
           pl.moving = true;
         }
         // Interaktion
+        // Zielen mit der Maus: Blick und Lampe folgen dem Zeiger
+        const m = RH.input.mouse;
+        if (RH.input.lastDevice === 'mouse' && m.x >= 0) {
+          const a = Math.atan2(m.y + this.cam.y - (pl.y - 12), m.x + this.cam.x - pl.x);
+          this.aimTarget = a;
+          pl.dir = RH.dirFromAngle(a);
+        } else this.aimTarget = null;
         this.findTarget();
         if (RH.hit('act') && this.target) this.interact(this.target);
+        else if (RH.hit('act') && RH.S.f.gunDrawn) this.holdFire();
         else if (RH.input.mouse.clicked) this.mouseInteract();
         this.checkExits();
       } else if (!this.cutsceneWalk) {
         this.target = null;
+        this.aimTarget = null;
+      }
+      // Lampe schwenkt weich nach (gedämpfte Feder, leichtes Pendeln beim Gehen)
+      {
+        const tgt = this.aimTarget !== null && this.aimTarget !== undefined ? this.aimTarget : RH.DIR_ANGLE[pl.dir];
+        let d = tgt - this.aim; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
+        this.aimV += (d * 70 - this.aimV * 13) * dt;
+        this.aim += this.aimV * dt;
+        if (this.shotMsgT > 0) this.shotMsgT -= dt;
       }
       if (this.cutsceneWalk) this.stepCutsceneWalk(dt);
       // Animation
@@ -337,7 +357,15 @@
         }
       }
       const rp = this.ravenPos();
-      if (rp && RH.S.f.metCorvus && U.dist(wx, wy, rp.x, rp.y - 5 - rp.lift) < 12) { RH.run(() => RH.openHints()); }
+      if (rp && RH.S.f.metCorvus && U.dist(wx, wy, rp.x, rp.y - 5 - rp.lift) < 12) { RH.run(() => RH.openHints()); return; }
+      if (RH.S.f.gunDrawn) this.holdFire();
+    }
+    holdFire() {
+      if (this.shotMsgT > 0) return;
+      this.shotMsgT = 5;
+      RH.audio.sfx('click');
+      const L = ['Du zielst in die Dunkelheit. Dein Finger liegt am Abzug – und bleibt dort.', 'Sechs Patronen. Du wirst sie vielleicht noch brauchen.', 'Ein Schuss würde jeden im Haus warnen. Auch ihn.'];
+      RH.toast(L[(this.shotN = (this.shotN || 0) + 1) % L.length]);
     }
 
     checkExits() {
@@ -524,7 +552,7 @@
         lc.beginPath(); lc.moveTo(x, y); lc.lineTo(x + w, y); lc.lineTo(x + w + sk, y + len); lc.lineTo(x + sk, y + len); lc.closePath(); lc.fill();
       }
       if (this.drawLightExtra) this.drawLightExtra(lc, ox, oy);
-      if (this.player.visible && this.def.flashlight !== false) RH.drawTorch(lc, (this.player.x - this.cam.x + ox) / 2, (this.player.y - 12 - this.cam.y + oy) / 2, this.player.dir, this.t, 0.5);
+      if (this.player.visible && this.def.flashlight !== false && RH.torchOn()) RH.drawTorch(lc, (this.player.x + Math.cos(this.aim) * 5 - this.cam.x + ox) / 2, (this.player.y - 11 + Math.sin(this.aim) * 3 - this.cam.y + oy) / 2, this.aimSway(), this.t, 0.5, this.player.moving);
       c.globalCompositeOperation = 'multiply';
       c.drawImage(this.light, 0, 0, this.light.width * 2, this.light.height * 2);
       c.globalCompositeOperation = 'source-over';
@@ -546,6 +574,8 @@
     }
 
     render(c) {
+      const cur = RH.top() === this && !RH.locked() ? 'crosshair' : 'default';
+      if (RH.canvas.style.cursor !== cur) RH.canvas.style.cursor = cur;
       const sh = RH.shakeOffset();
       const X = Math.round(this.cam.x) - sh.x, Y = Math.round(this.cam.y) - sh.y;
       G.rect(c, 0, 0, W, H, this.def.outdoor ? P.s0 : P.void);
@@ -575,7 +605,10 @@
         if (e.o) this.drawObj(c, e.o, X, Y);
         else if (e.player) {
           G.shadow(c, Math.round(pl.x - X), Math.round(pl.y - Y), 5, 2, 0.35);
+          const behind = Math.sin(this.aim) < -0.35;
+          if (behind) RH.drawHeld(c, pl.x - X, pl.y - Y, this.aim, pl.moving ? pl.frame : 0);
           c.drawImage(RH.playerFrame(pl.dir, pl.moving ? pl.frame : 0), Math.round(pl.x - 8 - X), Math.round(pl.y - 24 - Y));
+          if (!behind) RH.drawHeld(c, pl.x - X, pl.y - Y, this.aim, pl.moving ? pl.frame : 0);
         } else if (e.raven) {
           const r = this.raven;
           const f = RH.ravenFrame(r.frame, r.flip);
@@ -621,6 +654,10 @@
       this.renderHud(c);
     }
 
+    aimSway() {
+      const t = this.t, mv = this.player.moving;
+      return this.aim + Math.sin(t * 1.3) * 0.025 + Math.sin(t * 3.7) * 0.012 + (mv ? Math.sin(t * 9.5) * 0.05 : 0);
+    }
     renderHud(c) {
       const S = RH.S;
       if (!S || this.noHud || RH.top() !== this) return;
@@ -645,7 +682,8 @@
       }
       if (S.time < 240 && S.f.tutorialShown && !RH.input.touch) {
         c.globalAlpha = Math.min(0.75, (240 - S.time) / 20);
-        F.draw(c, '[E] untersuchen  [I] Inventar  [J] Journal  [H] Hinweis  [Esc] Menü', 6, H - 12, P.p2, { shadow: P.k0 });
+        F.draw(c, '[E] untersuchen  [I] Inventar  [J] Journal  [H] Hinweis  [Esc] Menü', 6, H - 23, P.p2, { shadow: P.k0 });
+        F.draw(c, '[L] Lampe an/aus  [R] Revolver  Maus: Lampe ausrichten', 6, H - 12, P.p2, { shadow: P.k0 });
         c.globalAlpha = 1;
       }
     }
@@ -668,28 +706,54 @@
 (function () {
   const RH = window.RH, W = RH.W, H = RH.H, U = RH.U;
   // lc: Lichtpuffer in halber Auflösung; x, y in Pufferkoordinaten
-  RH.drawTorch = function (lc, x, y, dir, t, scale) {
+  RH.DIR_ANGLE = [Math.PI / 2, Math.PI, 0, -Math.PI / 2];
+  RH.dirFromAngle = a => { const c = Math.cos(a), s = Math.sin(a); return Math.abs(c) >= Math.abs(s) ? (c < 0 ? 1 : 2) : (s < 0 ? 3 : 0); };
+  // Taschenlampe: weicher, mehrschichtiger Lichtkegel mit hellem Fleck und Streulicht
+  // lc: Lichtpuffer in halber Auflösung; ang: Winkel in Bogenmaß
+  RH.drawTorch = function (lc, x, y, ang, t, scale, moving) {
     const sc = scale || 1;
-    const ang = [Math.PI / 2, Math.PI, 0, -Math.PI / 2][dir];
-    const len = 150 * sc, half = 0.42;
+    const breathe = 0.97 + 0.03 * Math.sin(t * 2.1) + 0.015 * Math.sin(t * 5.3);
+    const len = 160 * sc * breathe;
     // gelegentliches Flackern der Batterie
-    const fl = (Math.sin(t * 0.7) > 0.985) ? 0.35 + 0.65 * Math.abs(Math.sin(t * 40)) : 1;
-    const g = lc.createRadialGradient(x, y, 2, x, y, len);
-    g.addColorStop(0, 'rgba(255,244,214,' + (0.95 * fl) + ')');
-    g.addColorStop(0.35, 'rgba(240,228,196,' + (0.6 * fl) + ')');
-    g.addColorStop(1, 'rgba(220,210,180,0)');
+    const ph = Math.sin(t * 0.55) + Math.sin(t * 0.31);
+    const fl = ph > 1.92 ? 0.3 + 0.7 * Math.abs(Math.sin(t * 37)) : 1;
     lc.save();
     lc.globalCompositeOperation = 'lighter';
-    lc.fillStyle = g;
-    lc.beginPath(); lc.moveTo(x, y);
-    lc.arc(x, y, len, ang - half, ang + half);
-    lc.closePath(); lc.fill();
-    // heller Kern
-    const g2 = lc.createRadialGradient(x, y, 1, x, y, len * 0.6);
-    g2.addColorStop(0, 'rgba(255,250,230,' + (0.35 * fl) + ')'); g2.addColorStop(1, 'rgba(255,250,230,0)');
-    lc.fillStyle = g2;
-    lc.beginPath(); lc.moveTo(x, y); lc.arc(x, y, len * 0.6, ang - half * 0.45, ang + half * 0.45); lc.closePath(); lc.fill();
+    const cone = (half, a, l) => {
+      const g = lc.createRadialGradient(x, y, 1, x, y, l);
+      g.addColorStop(0, 'rgba(255,242,210,' + (a * fl) + ')');
+      g.addColorStop(0.45, 'rgba(240,226,192,' + (a * 0.65 * fl) + ')');
+      g.addColorStop(1, 'rgba(220,205,170,0)');
+      lc.fillStyle = g;
+      lc.beginPath(); lc.moveTo(x, y); lc.arc(x, y, l, ang - half, ang + half); lc.closePath(); lc.fill();
+    };
+    cone(0.66, 0.16, len * 0.85);   // weicher Rand
+    cone(0.5, 0.32, len);           // Hauptkegel
+    cone(0.3, 0.42, len * 1.05);    // Kern
+    // heller Fleck, wo der Strahl auftrifft
+    const hx = x + Math.cos(ang) * len * 0.42, hy = y + Math.sin(ang) * len * 0.42, hr = len * 0.26;
+    const g2 = lc.createRadialGradient(hx, hy, 0, hx, hy, hr);
+    g2.addColorStop(0, 'rgba(255,248,225,' + (0.42 * fl) + ')'); g2.addColorStop(1, 'rgba(255,248,225,0)');
+    lc.fillStyle = g2; lc.fillRect(hx - hr, hy - hr, hr * 2, hr * 2);
+    // Streulicht um die Lampe
+    const g3 = lc.createRadialGradient(x, y, 0, x, y, 16 * sc);
+    g3.addColorStop(0, 'rgba(255,240,210,' + (0.35 * fl) + ')'); g3.addColorStop(1, 'rgba(255,240,210,0)');
+    lc.fillStyle = g3; lc.fillRect(x - 16 * sc, y - 16 * sc, 32 * sc, 32 * sc);
     lc.restore();
+  };
+  // Lampe und Revolver in den Händen (Bildschirmkoordinaten, x/y = Füße)
+  RH.drawHeld = function (c, x, y, ang, frame) {
+    const S = RH.S; if (!S) return;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    const hx = x + ca * 4, hy = y - 11 + sa * 2 + (frame % 2);
+    if (RH.has('taschenlampe')) {
+      for (let i = 0; i < 4; i++) RH.G.px(c, Math.round(hx + ca * i), Math.round(hy + sa * i * 0.7), i === 3 ? (RH.torchOn() ? '#fff4c8' : '#6a6a6a') : '#4a4a52');
+    }
+    if (S.f.gunDrawn) {
+      const gx = hx - sa * 3, gy = hy + ca * 2 + 1;
+      for (let i = 0; i < 5; i++) RH.G.px(c, Math.round(gx + ca * i), Math.round(gy + sa * i * 0.7), i < 2 ? '#2a2a30' : '#5a5a66');
+      RH.G.px(c, Math.round(gx - sa), Math.round(gy + ca + 1), '#2a2a30');
+    }
   };
   const grains = [];
   function grain(i) {
