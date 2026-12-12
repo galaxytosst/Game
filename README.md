@@ -50,7 +50,7 @@ Auf Touch-Geräten erscheinen ein virtuelles Steuerkreuz und Aktionstasten.
 - **Sammelobjekte:** 12 Tagebuchseiten. Die ersten stammen aus dem Jahr 1919, die späteren nicht. Wer alle findet, versteht die letzte Wendung vollständig.
 - **Taschenlampe und Revolver:** Die Lampe folgt der Maus. Manchmal erfasst ihr Lichtkegel etwas, das nicht da sein sollte. Der Revolver kann gezogen werden und hat an einigen Stellen Folgen.
 - **Überfall im Uhrturm:** Etwa zur Mitte des Spiels greift dich ein Mann des Ordens an. In Zeitlupe entscheidest du: schießen, nicht schießen – oder zu langsam sein. Jeder Ausgang schaltet andere Story-Teile frei; wer zu langsam ist, wacht verwundet in einem Kohlenkeller auf und muss fliehen.
-- **Fünf Enden**, je nach deinem Urteil in der letzten Szene, mehrere davon sehr dunkel. Das fünfte gibt es nur, wenn dir im Turm jemand das Leben gerettet hat. Jedes Ende enthält Hinweise auf zukünftige Fälle.
+- **Fünf Enden**, je nach deinem Urteil in der letzten Szene, mehrere davon sehr dunkel. Im Finale steht ein Menschenleben auf dem Spiel, und die Täterin kann gewinnen. Das fünfte Ende gibt es nur, wenn du den Angreifer im Turm nicht erschossen hast. Jedes Ende enthält Hinweise auf zukünftige Fälle.
 
 Wer feststeckt und auch Corvus nicht fragen will, findet in [`LOESUNG.md`](LOESUNG.md) eine vollständige Lösung. **Achtung, Spoiler!**
 
@@ -70,7 +70,7 @@ Wer feststeckt und auch Corvus nicht fragen will, findet in [`LOESUNG.md`](LOESU
 | `js/puzzles.js`, `js/puzzles2.js` | Nahansichten der Rätsel |
 | `js/story.js` | Texte, Gegenstände, Tagebuch, Hinweise |
 | `js/rooms.js` | Raumkarten und alle Interaktionen |
-| `js/cutscenes.js` | Prolog, der Rabe, Konfrontation, vier Enden, Abspann |
+| `js/cutscenes.js` | Prolog, der Rabe, Überfall, Konfrontation, fünf Enden, Abspann |
 | `js/main.js` | Titelbild, Speichern/Laden, Start |
 
 Mit `index.html?debug` stehen in der Browser-Konsole Hilfsfunktionen unter `RH.dbg` bereit (z. B. `RH.dbg.start()`, `RH.dbg.goto('kapelle')`, `RH.dbg.seals()`).

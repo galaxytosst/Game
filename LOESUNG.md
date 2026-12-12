@@ -4,10 +4,11 @@
 
 ## Die Auflösung in Kürze
 
-- Der Lehrmeister ist **Clara Wendt**. Sie hat den Brand von 1919 schwer verletzt überlebt. In ihrem Grab liegt ein Küchenmädchen. Ihr Vater, Professor Morgenstern, versteckte sie zwölf Jahre lang. Seit seinem Tod im Sommer 1931 rächt sie sich am Rat des Ordens, der 1919 ihren Tod beschlossen hatte.
+- Der Lehrmeister ist **Clara Wendt**, und sie ist keine tragische Rächerin. 1919 legte sie das Feuer selbst, um ihren Tod vorzutäuschen: Das Küchenmädchen Marta schloss sie in ihrem Zimmer ein, Hausmeister Brenner sperrte sie im Turm ein. Ihren Vater Morgenstern ließ sie im Sommer 1931 ohne Herzmittel sterben, als er zur Polizei wollte. Die sechs Ratsmitglieder und Kessler tötete sie, weil es ihr gefällt.
 - Die Briefe von »E. M.« schrieb Clara. Morgenstern liegt seit Monaten tot in der Krypta.
-- Die Stimme des Raben kam aus den **Sprachrohren** in den Wänden: Es war Clara.
-- **Kommissar Voss** war 1919 Kesslers Lieblingsschüler. Er trug das Petroleum in den Ostflügel und erinnert sich nicht daran. Wer alle Tagebuchseiten findet, erfährt außerdem: Er lief danach zurück ins Feuer und trug Clara heraus.
+- Die Stimme des Raben kam aus den **Sprachrohren**: Es war Clara. Sie hat dir nicht geholfen, sondern dich benutzt. Morgenstern hatte das Buch hinter den sieben Prüfungen vor ihr versteckt; du solltest sie für sie lösen.
+- **Kommissar Voss** trug 1919 das Petroleum in den Ostflügel, aber auf einen gefälschten Zettel hin: Clara hatte Kesslers Unterschrift geübt. Wer alle Tagebuchseiten findet, erfährt außerdem: Voss trug Clara danach aus dem Feuer. Ohne ihn hätte es den Lehrmeister nie gegeben.
+- Dein Assistent **Paul Brandt** ist dir gefolgt. Seine Spuren: Dienstmarke im Innenhof, Hut in der Galerie, Notizbuch vor dem Tor in der Krypta. Im Sanktum sitzt er gefesselt in einer Lache Petroleum – Clara hält die Laterne.
 
 ## Übersicht der Siegel
 
@@ -118,11 +119,11 @@ Strahl: Süden → Osten → Mittelgang nach Süden → unten nach Osten → rec
 1. **Offener Sarkophag** rechts: Morgensterns Leiche → Tagebuch 12.
 2. **Tor:** Siegel in der Reihenfolge I–VII einsetzen: Grammatica, Dialectica, Rhetorica, Arithmetica, Musica, Geometria, Astronomia → **VERITAS**.
 3. Im Sanktum den **Liber Veritatis** lesen. Clara erscheint hinter dem Fallgitter. Danach fällst du dein **Urteil**:
-   - **Ende I – Das Urteil:** Clara festnehmen.
-   - **Ende II – Die Wahrheit ans Licht:** Clara gehen lassen, das Buch veröffentlichen.
-   - **Ende III – Asche:** das Buch verbrennen (und mit ihm deinen Namen).
-   - **Ende IV – Die Stille Feder:** den Revolver ziehen.
-   - **Ende V – Verbündete:** nur wenn du den Angreifer im Turm nicht erschossen hast: gemeinsam mit Clara gegen S.
+   - **Ende I – Feuer:** Clara festnehmen. Sie lässt die Laterne fallen; du rettest Brandt, aber er ist für immer entstellt. Clara entkommt.
+   - **Ende II – Der Handel:** Brandt gegen ihre Freiheit. Alle leben, aber das veröffentlichte Buch enthält ihren gefälschten Eintrag über dich. Du wirst entlassen.
+   - **Ende III – Asche:** das Buch verbrennen (und mit ihm deinen Namen). Clara lässt die Laterne fallen. Brandt stirbt.
+   - **Ende IV – Die Stille Feder:** den Revolver ziehen. Brandt überlebt, aber der Orden nimmt dich auf.
+   - **Ende V – Verbündete:** nur wenn du den Angreifer im Turm nicht erschossen hast. Du gehst mit Clara nach Hamburg und wirst ihr Werkzeug.
 4. Das Fallgitter hebt sich. Den Gang nach oben nehmen.
 
 ## Der Überfall im Uhrturm

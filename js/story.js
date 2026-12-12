@@ -90,6 +90,7 @@
     liber: { name: 'Liber Veritatis', desc: 'Das Buch der Wahrheit. Schwer, angesengt, voller Namen.' },
     ordensring: { name: 'Ordensring', desc: 'Ein Siegelring mit einer stilisierten Feder. Innen eingraviert: »S. – Hamburg«. Er gehörte dem Mann aus dem Turm.', doc: 'aufraeumer_liste' },
     visitenkarte: { name: 'Visitenkarte', desc: 'Schweres Büttenpapier, an einer Ecke blutig. Der Mann aus dem Turm hat sie verloren.', doc: 'visitenkarte' },
+    dienstmarke: { name: 'Dienstmarke Nr. 1417', desc: 'Eine Kriminaldienstmarke aus dem Matsch des Innenhofs. Sie gehört Paul Brandt, deinem Assistenten. Er sollte in Berlin sein.' },
     brechstange: { name: 'Brechstange', desc: 'Ein schweres Brecheisen aus Brenners Werkzeugschrank, an der Spitze verrostet.' }
   };
   RH.ARTS.forEach(a => { RH.ITEMS['siegel_' + a] = { name: 'Siegel der ' + RH.ART_NAMES[a], desc: 'Buchstabe: ' + RH.SEAL_LETTER[a] }; });
@@ -204,7 +205,7 @@
     'Auf dem Sargdeckel, mit Kreide: {Prof. Elias Morgenstern, 1858 – 1931}.\n\n' +
     'Morgenstern ist tot. Schon seit dem Sommer. Er kann die Briefe nicht geschrieben haben.\n\n' +
     'Wer ist dann {E. M.}?\n\n' +
-    'Neben dem Leichnam liegt ein Strauß Trockenblumen. Und ein Zettel: »Ich habe dich zu den anderen gelegt, Vater. Bald ist es vorbei.«' };
+    'Neben dem Leichnam liegt ein Strauß Trockenblumen. Und ein Zettel: »Du hättest nicht zur Polizei gehen sollen, Vater. Du hättest einfach weiter schweigen sollen. Das konntest du doch immer so gut.«' };
   D.liber = { title: 'Liber Veritatis – die letzten Seiten', text:
     'Winter 1871. Prüfung der Standhaftigkeit.\nJ. Albers, 16 – in den Wald geschickt. {Nicht zurückgekehrt.}\nM. Roth, 17 – auf das Turmdach. {Gestürzt.}\nH. Lenz, 15 – in die Krypta eingeschlossen. {Erfroren.}\nAufsicht: A. Kessler.\n\n' +
     '…\n\n' +
@@ -223,9 +224,14 @@
     'Auf der Rückseite, mit Bleistift: »Rabenhorst. Das Buch. Keine Zeugen.«\n\n' +
     'S. – Seelhorst. Ein Hamburger Senator. Ein Mann, den man nicht verhaftet. Nicht ohne Beweise.' };
   D.clara_notiz = { title: 'Zettel neben dir', text:
-    'In runder, sorgfältiger Schrift:\n\n»Sie bluten. Ich habe die Wunde verbunden, so gut ich es kann. Bleiben Sie hier unten, bis es vorbei ist.\n\n' +
-    'Der Mann aus dem Turm gehört zu S. Er sucht uns beide.\n\n' +
-    'Den Revolver behalte ich. Sie würden nur jemanden erschießen.\n\n– C.«' };
+    'In runder, sorgfältiger Schrift:\n\n»Sie bluten. Ich habe die Wunde verbunden. Bilden Sie sich nichts darauf ein – Sie werden noch gebraucht.\n\n' +
+    'Ruhen Sie sich aus. Dann holen Sie mir die restlichen Siegel.\n\n' +
+    'Den Revolver behalte ich vorerst. Er gefällt mir.\n\n– C.«' };
+  D.brandt_notiz = { title: 'Notizbuch von Kriminalassistent P. Brandt', text:
+    '21.12. – Voss verlässt um 19 Uhr das Präsidium, ohne Abmeldung. Er hat seit Tagen nicht geschlafen. Er spricht mit niemandem. Ich folge ihm.\n\n' +
+    '22:40 – Rabenhorst. Sein Wagen am Tor. Das Portal ist zu. Ich gehe um die Mauer herum.\n\n' +
+    '23:05 – Jemand im Hof. Eine Frau? Sie hält eine Laterne. Sie winkt mir.\n\n' +
+    'Sie lächelt –\n\nDer Rest der Seite ist leer. Am Rand ein dunkler, verwischter Fingerabdruck.' };
   D.kellerwand = { title: 'Die Wand', text:
     'Die ganze Wand ist bedeckt. Zeitungsausschnitte über die Lehrmeister-Morde, sorgfältig ausgeschnitten. Fotos der sechs Opfer, jedes mit einem Kreuz. Ein Grundriss von Rabenhorst. Rote Fäden.\n\n' +
     'In der Mitte: {Fotos von dir}. Vor dem Präsidium am Alexanderplatz. In der Straßenbahn. Vor deiner Wohnung, nachts, durch das Fenster.\n\n' +
@@ -244,12 +250,12 @@
   DI('d4', '30. Oktober 1919', 'Der Rat tagt jeden Donnerstag im Speisesaal. Falk, Lind, Krell, Weyde, Asch, Holm. Und Kessler am Kopfende.\n\nIch habe an der Tür gelauscht. Sie sprachen über mich. Kessler sagte: »Das Mädchen stellt zu viele Fragen.« Holm lachte. Weyde sagte gar nichts. Das war das Schlimmste.');
   DI('d5', '14. November 1919', 'Ich habe Mamas Briefe noch einmal gelesen. Sie schreibt von einem »E.«, der Musik und Sterne liebte und den sie nicht heiraten durfte.\n\nProfessor Morgenstern liebt die Musik und die Sterne. Ich traue mich nicht, ihn zu fragen.');
   DI('d6', '27. November 1919', 'Kessler hat mich nach der Andacht in der Kapelle abgefangen. Er stand ganz nah, ich konnte den Tabak riechen.\n\n»Neugier, Fräulein Wendt, ist eine Tugend für Katzen. Und wir wissen, wie es den Katzen ergeht.«\n\nH. stand hinter ihm und sah zu Boden.');
-  DI('d7', '20. Dezember 1919', 'Ich habe das Buch. Es lag in Kesslers Schrank. Herr Brenner hat mir geholfen, er hatte den Schlüssel.\n\nEs stehen Namen darin. So viele Namen. Nicht nur 1871. Auch 1888. 1897. 1906.\n\nMorgen bringe ich es zur Polizei. Brenner sagt, ich soll mich bis dahin im Turm verstecken.');
-  DI('d8', '21. Dezember 1919', 'Ich habe Vater das Buch gezeigt. Vor meinem Porträt in der Galerie hat er mir endlich gesagt, was ich längst ahnte.\n\n{Er ist mein Vater.}\n\nMorgen fahren wir zusammen nach Berlin, zur Polizei. Morgen ist alles vorbei. Wir haben noch so viele Jahre, habe ich gesagt.');
-  DI('d9', '4. August 1931', 'Zwölf Jahre habe ich nicht in dieses Buch geschrieben.\n\nVater ist tot. Ich habe ihn unten zu den anderen gelegt, damit er in meiner Nähe bleibt. Zwölf Jahre hat er mich versteckt, mein Gesicht verbunden, mich gefüttert wie den Raben. Er wollte, dass ich vergesse.\n\nIch habe nicht vergessen.');
-  DI('d10', '10. November 1931', 'Falk war der Erste. Er hat nicht geschrien. Er hat versucht, mir zu erklären, dass es damals »notwendig« war.\n\nIch habe ihm den Mund zugenäht. Dann war es still.\n\nEs war leichter, als ich dachte. Das macht mir Angst.');
-  DI('d11', '20. November 1931', 'Die Polizei hat einen Kommissar auf den Fall gesetzt. Ich habe seinen Namen in der Zeitung gelesen und mich setzen müssen.\n\n{Hagen Voss.}\n\nEr weiß es nicht mehr. Ich habe ihn auf dem Präsidium beobachtet. Er sieht durch die Welt hindurch wie durch Glas.\n\nEr wird kommen, wenn ich ihn rufe. Er muss.');
-  DI('d12', '21. Dezember 1931', 'Kessler ist im Haus. Ich habe ihm geschrieben, ich hätte das Buch, und er ist allein gekommen. Alte Männer sind eitel.\n\nHeute Nacht kommt H. Er wird die Siegel finden. Er war immer der Klügste.\n\nAber ich muss es aufschreiben, für den Fall, dass ich es ihm nicht sagen kann:\n\nEr hat das Petroleum getragen. Und er war es auch, der zurück in das Feuer lief und mich herausgetragen hat. Ich weiß es erst seit Vaters Tod. Er hat es in sein Notizbuch geschrieben.\n\nIch weiß nicht, ob ich ihn hassen oder ihm danken soll. Vielleicht entscheidet er das für mich.');
+  DI('d7', '20. Dezember 1919', 'Ich habe das Buch. Brenner hat mir den Schlüssel zu Kesslers Schrank besorgt. Er glaubt, ich bringe es zur Polizei. Wie rührend.\n\nIch habe einen besseren Plan. Ein Mädchen, das tot ist, kann niemand mehr bestrafen. Ich brauche nur ein Feuer. Und jemanden, der es trägt.\n\nH. tut alles, was auf einem Zettel mit Kesslers Unterschrift steht. Ich übe die Unterschrift seit drei Abenden. Sie wird gut.');
+  DI('d8', '21. Dezember 1919', 'Vater hat es mir gesagt, vor meinem Porträt in der Galerie. {Er ist mein Vater.} Er hat geweint.\n\nIch habe ihn umarmt und dabei überlegt, ob er mir nützlich sein wird. Er wird.\n\nMarta schläft ab morgen in meinem Zimmer, weil ihre Kammer zu kalt ist. Ich habe es so eingerichtet. Sie hat sich so bedankt.');
+  DI('d9', '4. August 1931', 'Zwölf Jahre habe ich nicht in dieses Buch geschrieben.\n\nVater ist tot. Er wollte im Juni zur Polizei gehen, mit allem, was er über mich weiß. Ich habe ihm sein Herzmittel nicht mehr gegeben. Es hat zwei Tage gedauert. Er hat die ganze Zeit meinen Namen gesagt.\n\nDas Buch hat er versteckt, hinter sieben Prüfungen. Er wusste, dass ich keine Geduld habe. Ich brauche jemanden, der sie hat.');
+  DI('d10', '10. November 1931', 'Falk war der Erste. Er hat versucht zu sprechen, als der Faden schon durch die Lippen ging. Ich habe zugesehen, bis er es aufgab.\n\nIch hatte geglaubt, es würde sich wie Gerechtigkeit anfühlen.\n\nEs fühlt sich besser an.');
+  DI('d11', '20. November 1931', 'Sie haben einen Kommissar auf den Fall gesetzt. {Hagen Voss.} Natürlich ihn.\n\nEr erinnert sich an nichts, sagen sie. Gut. Er wird die Siegel einsammeln, eines nach dem anderen, und mir das Tor öffnen. Er wird glauben, er ermittelt.\n\nIch werde ihm dabei helfen. Mit Vaters Rohren und Vaters Raben.');
+  DI('d12', '21. Dezember 1931', 'Kessler ist gekommen, allein. Alte Männer sind eitel. Ich habe mir Zeit gelassen.\n\nHeute Nacht kommt H. Und sein Assistent, der Junge mit den guten Augen, ist ihm gefolgt. Ich habe ihn vom Turm aus gesehen. Gut. Ein Urteil ist nur etwas wert, wenn es etwas kostet.\n\nAus Vaters Notizbuch weiß ich jetzt auch, wer mich damals aus dem Feuer getragen hat. Ich habe lange gelacht.\n\nIch hätte ihn brennen lassen.');
 
   /* ------------------------------------------------------------- Hinweise */
   const f = () => RH.S.f;

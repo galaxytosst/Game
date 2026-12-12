@@ -475,6 +475,14 @@
             if (!RH.S.diary.includes('d5')) await RH.findDiary('d5', 'Unter der Bank, in eine Wachstuchhülle gewickelt, damit der Regen es nicht aufweicht: ein Tagebuchblatt.');
             else await say('Eine nasse Bank. Von hier sieht man den Uhrturm.');
           } },
+        { id: 'marke', t: 'badge', x: 15.6, y: 16.2, show: () => !RH.has('dienstmarke'),
+          act: async () => {
+            RH.give('dienstmarke');
+            await say('Im Matsch zwischen den Pflastersteinen glänzt etwas: eine Kriminaldienstmarke. Nummer {1417}.');
+            await say('Paul Brandt. Dein Assistent.', { who: 'Voss' });
+            await say('Er sollte in Berlin sein. Du hast niemandem gesagt, wohin du fährst.', { who: 'Voss' });
+            await RH.corvus('Kraa. Noch ein Gast. Das Haus wird voll heute Nacht.');
+          } },
         { t: 'lamppost', x: 11, y: 16 }, { t: 'lamppost', x: 18, y: 16 }, { t: 'lamppost', x: 21.5, y: 8 },
         { t: 'bush', x: 26, y: 7, seed: 1 }, { t: 'bush', x: 10, y: 6, seed: 2 }, { t: 'bush', x: 20, y: 19, seed: 3 }, { t: 'bush', x: 27, y: 12, seed: 4 }
       ]
@@ -662,6 +670,7 @@
         { t: 'bones', x: 3.5, y: 12, seed: 5 },
         { t: 'blooddrops', x: 7.5, y: 5, seed: 8 }, { t: 'blooddrops', x: 6.6, y: 7, seed: 9 },
         tube(13.5, 3, -6),
+        { id: 'notizbuch', t: 'notebook', x: 9.6, y: 5.3, act: async () => { F().foundNotebook = true; await say('Vor dem Tor liegt ein kleines schwarzes Notizbuch. Brandts Notizbuch.'); await RH.showDoc('brandt_notiz'); } },
         { t: 'cobweb', x: 1, y: 4, oy: -14 }, { t: 'cobweb', x: 14, y: 4, oy: -14, flip: true }
       ]
     };
@@ -674,7 +683,17 @@
     carve(m, 5, 1, 2, 3, 'x');
     R.sanktum = {
       name: 'Sanktum', map: fin(m), floors: { r: 'crypt', x: 'crypt' }, wall: 'crypt', music: 'sanctum', underground: true,
+      onEnter: firstVisit('sanctumVisited', async w => {
+        await RH.wait(0.5);
+        await say('Kerzen. Ein Pult mit einem großen, angesengten Buch. Und an der rechten Wand –');
+        RH.audio.sfx('sting');
+        await w.panTo(8.9 * TS, 6 * TS, 1.0);
+        await say('Paul Brandt. Dein Assistent. An einen schweren Stuhl gekettet, einen Knebel im Mund. Der Boden unter ihm glänzt. Der Geruch ist unverkennbar: {Petroleum}.');
+        await say('Brandt! Halten Sie durch, ich hole Sie da raus.', { who: 'Voss' });
+        await w.releaseCam(0.8);
+      }),
       ambient: [40, 30, 30], playerLight: 56,
+      lights: [{ x: 9.2, y: 5.6, r: 46, c: [220, 160, 110], i: 0.5, flick: 1 }],
       corvus: { x: 40, y: 129, lift: 0 },
       paintBg: c => { const g = c.createLinearGradient(0, 16, 0, 64); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0.6)'); c.fillStyle = g; c.fillRect(80, 16, 32, 48); },
       exits: [
@@ -687,13 +706,19 @@
           act: async () => { if (!F().leverPulled) await say('Ein Fallgitter versperrt einen schmalen Gang. Dahinter weht kalte, frische Luft – ein Weg nach draußen!'); } },
         { id: 'hebel', t: 'lever', x: 9.5, y: 3, oy: -4, sync: o => { o.down = !!F().leverPulled; },
           act: async () => { await say(F().leverPulled ? 'Der Hebel ist umgelegt.' : 'Ein eiserner Hebel. Er ist mit einer Kette gesichert, deren Schloss auf der anderen Seite des Gitters hängt.'); } },
+        { id: 'brandt', t: 'hostage', x: 8.4, y: 6.4, show: () => !F().brandtGone,
+          act: async () => {
+            if (F().choiceMade) return;
+            await say('Brandt reißt an den Ketten, als du ihn berührst. Die Schlösser sind schwer, der Schlüssel fehlt. Seine Kleidung ist mit Petroleum getränkt.');
+            await say('Er schüttelt heftig den Kopf und starrt auf das Pult mit dem großen Buch. Dann auf das Gitter. Dann wieder auf dich.');
+          } },
         { id: 'clara', t: 'figure', x: 5.5, y: 2.4, solid: false, show: () => !!F().claraSeen && !F().leverPulled },
         { id: 'buch', t: 'bigbook', x: 5.2, y: 6, sync: o => { o.taken = !!F().choiceMade; },
           act: async () => {
             if (!F().choiceMade) { if (RH.CS && RH.CS.confront) await RH.CS.confront(); return; }
             await say('Der Liber Veritatis.');
           } },
-        { t: 'candlestand', x: 2, y: 5, lit: true }, { t: 'candlestand', x: 9, y: 5, lit: true },
+        { t: 'candlestand', x: 2, y: 5, lit: true }, { t: 'candlestand', x: 10.3, y: 4.2, lit: true },
         { t: 'skullniche', x: 1.5, y: 2 }, { t: 'skullniche', x: 3, y: 2 }, { t: 'skullniche', x: 8, y: 2 },
         { t: 'cobweb', x: 1, y: 4, oy: -14 }
       ]
@@ -807,6 +832,12 @@
         { t: 'portrait', x: 17, y: 3, oy: -12, pal: { bg: P.g2, skin: P.sk0, hair: P.s3, coat: P.w1 }, attr: 'abacus' },
         { t: 'window', x: 22, y: 3, oy: -8 },
         { t: 'plant', x: 1, y: 4 }, { t: 'plant', x: 24, y: 4 },
+        { id: 'hut', t: 'hat', x: 20.6, y: 7.3, act: async () => {
+            F().foundHat = true;
+            await say('Ein grauer Filzhut, an der Krempe zerdrückt. Im Futter die Initialen {P. B.}');
+            await say('Daneben Schleifspuren im Staub. Zwei Fersen, die über den Boden gezogen wurden. Sie führen zur Treppe nach unten.');
+            await say(RH.has('dienstmarke') ? 'Brandt. Er ist hier. Und jemand hat ihn.' : 'P. B. … Paul Brandt? Mein Assistent? Hier?', { who: 'Voss' });
+          } },
         { t: 'sofa', x: 16.5, y: 8, col: 'green' }, { t: 'armchair', x: 10, y: 8, face: 3 },
         sconce(2.3, 2), sconce(12.8, 2), sconce(21.3, 2)
       ]

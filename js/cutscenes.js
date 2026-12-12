@@ -179,79 +179,105 @@
   };
 
   /* -------------------------------------------------- Konfrontation & Wahl */
+  const clara = t => RH.say(t, { who: 'Clara Wendt' });
+  async function fireFlash() {
+    RH.audio.sfx('ignite'); RH.audio.sfx('rumble'); RH.shake(4, 1.2);
+    await RH.fade(0.75, 0.25, '#ff5a1e');
+    await RH.wait(0.25);
+    await RH.fade(0, 1.2, '#ff5a1e');
+    RH.fadeColor = '#000';
+  }
   CS.confront = async function () {
     const f = RH.S.f, w = RH.world;
     await RH.showDoc('liber');
     await RH.say('Du liest die letzte Seite ein zweites Mal. Und ein drittes Mal.');
     await voss('H. Voss, Primaner. Zwei Kanister Petroleum.');
-    await voss('Nein. Das … ich dachte, es sei Lampenöl. Für die Kapelle. Kessler hat gesagt …');
+    await voss('Kessler hat mir damals einen Zettel gegeben. Mit seiner Unterschrift. »Lampenöl für die Kapelle.« Ich habe nicht gefragt. Man fragte Kessler nicht.');
     RH.audio.sfx('portcullis'); RH.shake(1, 0.6);
     await RH.wait(0.8);
     f.claraSeen = true;
     w.player.dir = 3;
     await RH.wait(0.6);
-    await RH.say('Hinter dem Fallgitter, im Kerzenschein des Gangs, steht eine Gestalt in einem langen Mantel.', { who: '' });
-    await RH.say('»Was hat Kessler gesagt, Hagen? Dass es nur eine Lektion sei? Dass niemand zu Schaden kommt?«', { who: 'Die Gestalt' });
-    if (f.gunDrawn) await RH.say('»Sie halten den Revolver schon in der Hand, Hagen. Gut. Dann wird die Entscheidung ehrlicher.«', { who: 'Die Gestalt' });
+    await RH.say('Hinter dem Fallgitter steht eine Gestalt in einem langen Mantel. In der Hand eine brennende Sturmlaterne.', { who: '' });
+    await RH.say('»Einen Zettel. Ja. Mit seiner Unterschrift. Ich habe drei Abende lang geübt, bis sie gut genug war.«', { who: 'Die Gestalt' });
+    if (f.gunDrawn) await RH.say('»Der Revolver. Wie hübsch. Zielen Sie ruhig. Aber sehen Sie sich vorher um, Hagen.«', { who: 'Die Gestalt' });
     await voss('Wer sind Sie?');
-    await RH.say('Die Gestalt schlägt die Kapuze zurück. Die eine Hälfte des Gesichts ist glatt und jung. Die andere ist eine einzige, glänzende Narbe.');
-    await RH.say('»Sie haben mein Grab gesehen. 1901 bis 1919. Darin liegt Marta, das Küchenmädchen. Kessler hat nie nachgezählt.«', { who: 'Clara Wendt' });
-    await voss('Clara. Clara Wendt.');
-    await RH.say('»Die Stimme, die Sie heute Nacht durch das Haus geführt hat, war kein Rabe. Rabenhorst ist voller Sprachrohre. Vater ließ sie einbauen, damit er mich hören konnte, während ich mich versteckte. Zwölf Jahre lang.«', { who: 'Clara Wendt' });
+    await RH.say('Die Gestalt schlägt die Kapuze zurück. Die eine Hälfte des Gesichts ist glatt und jung. Die andere ist eine einzige, glänzende Narbe. Sie lächelt mit beiden.');
+    await clara('»Sie haben mein Grab gesehen. Darin liegt Marta, das Küchenmädchen. Ich habe ihr an jenem Abend mein Nachthemd geliehen und die Tür abgeschlossen. Sie hat sehr lange geklopft.«');
+    await voss('Clara Wendt.');
+    await clara('»Kessler hat das Feuer nicht befohlen. Ich habe es gelegt. Mit Ihren Kanistern. Rabenhorst sollte eine Tote haben und einen Schuldigen. Ich habe beides bekommen.«');
+    await clara('»Brenner wollte mich aufhalten. Ich habe ihn im Turm eingeschlossen. Er hat die Glocke geläutet, bis das Dach einstürzte. Die Leute im Dorf dachten, er schlage Alarm.«');
+    await voss('Und Ihr Vater? Morgenstern?');
+    await clara('»Wollte zur Polizei. Er hat zwei Tage gebraucht, um ohne sein Herzmittel zu sterben. Ich habe neben ihm gesessen und ihm vorgelesen.«');
+    await clara('»Die Stimme heute Nacht – das war ich. Vaters Sprachrohre, Vaters Rabe. Ich habe Sie geführt, Hagen. Von Siegel zu Siegel. Vater hat das Buch vor mir versteckt, hinter sieben Prüfungen, und mir fehlt die Geduld. Ihnen nicht. Sie sind ein so guter Hund.«');
     if (f.sawTubes) await voss('Die Rohre in den Wänden. Ich habe sie gesehen. Ich habe es nicht sehen wollen.');
-    if (f.shadowAimed) await RH.say('»' + (f.shadowAimed === 1 ? 'Einmal' : f.shadowAimed === 2 ? 'Zweimal' : 'Dreimal') + ' haben Sie heute Nacht auf mich gezielt, Hagen. Und nie abgedrückt. Ich wollte wissen, ob Sie es tun.«', { who: 'Clara Wendt' });
-    else if (f.shadowSeen) await RH.say('»Sie haben mich gesehen heute Nacht. Im Licht Ihrer Lampe. Und Sie dachten, Sie träumen.«', { who: 'Clara Wendt' });
-    if (f.shotLock) await RH.say('»Sie haben Brenners Schloss zerschossen. Er hat es angebracht, damit ich mich im Turm verstecken konnte. Ich habe den Schuss gehört und gewusst: Sie sind immer noch Kesslers Junge.«', { who: 'Clara Wendt' });
-    if (f.ambush === 'shot') await RH.say('»Sie haben ihn erschossen. Den Mann von S. Ich habe es gehört.« Sie lächelt nicht. »Jetzt wird S. Sie nie mehr gehen lassen. Willkommen auf der Liste, Hagen.«', { who: 'Clara Wendt' });
-    else if (f.ambush === 'spared') await RH.say('»Der Rabe hat Ihnen das Leben gerettet? Raben tun so etwas nicht von selbst. Ich habe ihn zwölf Jahre lang gefüttert. Er kommt, wenn ich pfeife.« Eine Pause. »Ich habe Ihnen heute das Leben gerettet. So wie Sie mir 1919. Jetzt sind wir quitt.«', { who: 'Clara Wendt' });
-    else if (f.ambush === 'stabbed') await RH.say('»Ich habe Sie aus dem Turm getragen. Sie sind schwerer als damals.« Ihre Stimme bricht kaum merklich. »So wie Sie mich aus dem Feuer. Jetzt sind wir quitt.«', { who: 'Clara Wendt' });
+    if (f.shadowAimed) await clara('»' + (f.shadowAimed === 1 ? 'Einmal' : f.shadowAimed === 2 ? 'Zweimal' : 'Dreimal') + ' haben Sie heute Nacht auf mich gezielt. Und nie abgedrückt. Das habe ich mir gemerkt.«');
+    else if (f.shadowSeen) await clara('»Sie haben mich gesehen heute Nacht. Im Licht Ihrer Lampe. Und dachten, Sie träumen. Sie träumen nicht, Hagen. Sie haben nie geträumt.«');
+    if (f.shotLock) await clara('»Sie haben Brenners Schloss zerschossen. Kesslers Junge. Erst schießen, dann denken. Ich wusste, dass Sie sich nicht geändert haben.«');
+    if (f.ambush === 'shot') await clara('»Sie haben den Mann von S. erschossen. Gut. Einer weniger, um den ich mich kümmern muss. Und jetzt haben Sie auch Blut an den Händen. Das macht uns ähnlicher.«');
+    else if (f.ambush === 'spared') await clara('»Der Rabe? Ich habe gepfiffen. Nicht Ihretwegen. Ein toter Kommissar öffnet keine Tore.«');
+    else if (f.ambush === 'stabbed') await clara('»Ich habe Sie aus dem Turm geschleift. Nicht aus Dankbarkeit. Ich brauchte Ihre Hände noch für die Siegel.«');
+    if (RH.S.diary.length >= 12) await clara('»Vater hat aufgeschrieben, wer mich 1919 aus dem Feuer getragen hat. Ich habe gelacht, als ich es las. Ich hätte Sie brennen lassen.«');
     if (f.revolverTaken) {
       await RH.say('Sie schiebt etwas durch die Gitterstäbe. Es schlittert über den Steinboden bis vor deine Füße. Dein Revolver.', { who: '' });
-      await RH.say('»Ich habe ihn Ihnen weggenommen, damit Sie niemanden erschießen. Jetzt gebe ich ihn zurück. Damit Sie es können, wenn Sie wollen.«', { who: 'Clara Wendt' });
+      await clara('»Hier. Ich will sehen, was Sie damit tun.«');
       RH.give('revolver', true); f.revolverTaken = false;
     }
-    await RH.say('»Falk, Lind, Krell, Weyde, Asch, Holm. Und heute Abend Kessler. Sie saßen beim Essen, während ich brannte.«', { who: 'Clara Wendt' });
-    await RH.say('»Es fehlt nur noch eine Kunst, Hagen. {Dialectica.} Die Kunst des Urteils. Wahr oder falsch. Schuldig oder nicht.«', { who: 'Clara Wendt' });
-    await RH.say('»Das ist die siebte Lektion. Ich erteile sie nicht. Sie erteilen sie. Urteilen Sie – über mich, über das Buch. Über sich.«', { who: 'Clara Wendt' });
+    await RH.say('Sie hebt die Laterne. Ihr Licht fällt auf den Stuhl an der Wand, auf Brandt, auf die glänzende Lache unter ihm.', { who: '' });
+    await clara('»Ihr Assistent ist Ihnen gefolgt. Treu, wie Sie damals. Er sitzt in Petroleum, Hagen. Ich halte die Laterne. Sie halten das Urteil.«');
+    await clara('»Sieben Künste, sieben Lektionen. Die sechs waren Übung. Kessler war das Vergnügen. Die siebte ist {Dialectica}, die Kunst des Urteils. Urteilen Sie, Kommissar. Und sehen Sie zu, was es kostet.«');
     const opts = [
       'Clara Wendt festnehmen.',
-      'Sie gehen lassen und das Buch veröffentlichen.',
+      'Ein Handel: Brandt gegen Ihre Freiheit. Das Buch behalte ich.',
       'Das Buch verbrennen.',
       'Den Revolver ziehen.'
     ];
     const keys = ['A', 'B', 'C', 'D'];
-    if (f.ambush === 'spared' || f.ambush === 'stabbed') { opts.push('»Wir sind quitt. Dann jagen wir S. – zusammen.«'); keys.push('E'); }
+    if (f.ambush === 'spared' || f.ambush === 'stabbed') { opts.push('»Sie brauchen mich gegen S. Lassen Sie ihn frei, dann gehe ich mit Ihnen.«'); keys.push('E'); }
     const i = await RH.choose('Urteilen Sie, Kommissar.', opts, { cancel: false, who: 'Clara Wendt' });
     f.choiceMade = true;
     f.ending = keys[i];
-    if (i === 0) {
-      await voss('Clara Wendt, ich verhafte Sie wegen Mordes in sieben Fällen.');
-      await RH.say('»Gut.« Sie lächelt, und die Narbe spannt sich. »Dann wird es ein Gericht geben. Und jeder wird hören, was in diesem Buch steht. Auch Ihr Name, Hagen.«', { who: 'Clara Wendt' });
+    if (f.ending === 'A') {
+      await voss('Clara Wendt, ich verhafte Sie wegen Mordes in zehn Fällen.');
+      await clara('»Verhaften. Durch ein Gitter. Mit einem Kopf voller Pflicht.« Sie öffnet die Finger.');
+      await RH.say('Die Laterne fällt. Sie zerschellt auf dem Boden, und das Feuer läuft wie lebendig über die Lache – zum Stuhl.');
+      await fireFlash();
+      await RH.say('Du wirfst dich auf Brandt, reißt den Stuhl um, schlägt mit dem Mantel auf die Flammen ein, schreist, ohne es zu merken. Die Ketten geben nach, als das Holz verkohlt.');
+      await RH.say('Als du aufsiehst, ist der Gang hinter dem Gitter leer. Nur ihr Lachen hallt noch nach, irgendwo weit oben.');
+      f.brandtGone = true;
       RH.give('liber', true);
-    } else if (i === 1) {
-      await voss('Gehen Sie. Bevor ich es mir anders überlege. Das Buch nehme ich mit.');
-      await RH.say('»Sie werden Ihren eigenen Namen in der Zeitung lesen.«', { who: 'Clara Wendt' });
-      await voss('Ja.');
-      await RH.say('»Dann sind Sie besser, als ich dachte.« Sie zögert. »Es gibt noch andere Häuser wie dieses. Hamburg. Prag. Wien. Wir sehen uns, Kommissar.«', { who: 'Clara Wendt' });
+    } else if (f.ending === 'B') {
+      await voss('Lassen Sie ihn gehen, und Sie gehen auch. Ich halte Sie nicht auf. Das Buch bleibt bei mir.');
+      await clara('»Ein Handel. Wie vernünftig.« Sie stellt die Laterne behutsam auf den Boden und wirft einen Schlüssel durch die Stäbe.');
+      await RH.say('Du schließt Brandts Ketten auf. Er zittert so sehr, dass er nicht stehen kann.');
+      await clara('»Behalten Sie das Buch. Veröffentlichen Sie es. Aber lesen Sie die Seite mit Ihrem Namen vorher noch einmal genau, Hagen. Die Tinte. Sehen Sie sich die Tinte an.«');
       RH.give('liber', true);
-    } else if (i === 2) {
+      f.brandtGone = true;
+    } else if (f.ending === 'C') {
       await RH.say('Du hältst das Buch über die Kerzen. Das alte Papier fängt sofort Feuer. Die Namen der Jungen von 1871 verbrennen. Dein Name verbrennt.');
-      await RH.say('»Dann sind Sie wie er.« Ihre Stimme ist ganz ruhig. »Ich hatte gehofft, Sie wären es nicht.«', { who: 'Clara Wendt' });
-      RH.audio.sfx('ignite');
+      await clara('»Sie wählen sich selbst. Wie damals.« Ihre Stimme ist ganz ruhig. »Dann wähle ich auch.«');
+      await RH.say('Die Laterne fällt.');
+      await fireFlash();
+      await RH.say('Das Feuer ist schneller als du. Du erreichst den Stuhl, du reißt an den Ketten, und dann reißt dich die Hitze zurück.');
+      await RH.say('Brandt schreit nicht lange.');
+      f.brandtGone = true;
     } else if (f.ending === 'E') {
-      await voss('Sie haben mir das Leben gerettet. Ich Ihnen. Wir sind quitt. Aber S. ist es nicht.');
-      await RH.say('Lange sagt sie nichts. Dann zieht sie an einer Kette, und das Fallgitter hebt sich ein Stück.', { who: '' });
-      await RH.say('»Sie wissen, was Sie da sagen? Sie werden kein Polizist mehr sein. Sie werden sein wie ich.«', { who: 'Clara Wendt' });
-      await voss('Ich war schon einmal wie Kessler. Das hier ist besser.');
+      await voss('Seelhorst. Hamburg. Sie wissen, wo er ist, ich weiß, wie man an ihn herankommt. Lassen Sie Brandt frei. Dann gehe ich mit Ihnen.');
+      await RH.say('Lange sagt sie nichts. Sie mustert dich wie ein Pferd, das man kaufen will. Dann wirft sie einen Schlüssel durch die Stäbe.', { who: '' });
+      await clara('»Ein Kommissar, der mir gehört. Das ist besser als jede Lektion.«');
+      await RH.say('Du schließt Brandts Ketten auf. Er packt deinen Ärmel. »Tun Sie das nicht«, flüstert er. »Herr Kommissar. Bitte.«');
       RH.give('liber', true);
+      f.brandtGone = true;
     } else {
-      await RH.say('Der Revolver liegt schwer in deiner Hand. Clara sieht ihn an, dann dich. Sie weicht nicht zurück.');
-      await RH.say('»Natürlich«, sagt sie leise. »Die Stille Feder schreibt immer mit Blut.«', { who: 'Clara Wendt' });
+      await RH.say('Der Revolver liegt schwer in deiner Hand. Clara sieht ihn an, dann dich. Sie hebt die Laterne ein wenig höher.');
+      await clara('»Natürlich«, sagt sie leise. »Die Stille Feder schreibt immer mit Blut.«');
       RH.audio.sfx('shot'); RH.shake(5, 0.5);
       f.bullets = (f.bullets === undefined ? 6 : f.bullets) - 1;
-      await RH.wait(1.2);
-      await RH.say('Der Schuss hallt endlos durch die Gewölbe. Dann ist es still. Nur der Regen, sehr weit oben.');
+      await RH.wait(1.0);
+      await RH.say('Sie fällt. Die Laterne fällt mit ihr, auf der anderen Seite des Gitters, weit genug weg von der Lache. Gerade weit genug.');
+      await RH.say('Der Schuss hallt endlos durch die Gewölbe. Dann ist es still. Nur Brandts Atem, schnell und flach, hinter seinem Knebel.');
       RH.give('liber', true);
+      f.brandtGone = true;
     }
     f.leverPulled = true;
     RH.audio.sfx('portcullis'); RH.shake(2, 1.2);
@@ -281,7 +307,14 @@
       w.player.dir = 3;
       await RH.wait(0.8);
       await w.panTo(14 * TS, 4 * TS, 3);
-      await RH.say(f.ending === 'A' ? 'Hinter dir liegt Rabenhorst im ersten Grau der Morgendämmerung. Clara geht neben dir, die Hände gefesselt. Sie sieht sich nicht um.' : f.ending === 'D' ? 'Hinter dir liegt Rabenhorst im ersten Grau der Morgendämmerung. Unter deinem Mantel trägst du das Buch. Es ist warm, als hätte es Fieber.' : f.ending === 'E' ? 'Hinter dir liegt Rabenhorst im ersten Grau der Morgendämmerung. Neben dir geht Clara, die Kapuze tief im Gesicht. Keiner von euch sieht sich um. Vor euch liegt Hamburg.' : 'Hinter dir liegt Rabenhorst im ersten Grau der Morgendämmerung. Der Regen hat aufgehört. Du bist allein.');
+      const DAWN = {
+        A: 'Brandt hängt an deiner Schulter, in deinen Mantel gewickelt. Er riecht nach verbranntem Haar. Er sagt kein Wort.',
+        B: 'Brandt geht neben dir, die Handgelenke wund. Er sieht dich nicht an. Unter deinem Arm: das Buch.',
+        C: 'Du kommst allein aus dem Gang. Deine Hände sind schwarz von Ruß. Hinter dir steigt Rauch aus dem Boden.',
+        D: 'Brandt stützt sich auf dich. Unter deinem Mantel trägst du das Buch. Es ist warm, als hätte es Fieber.',
+        E: 'Brandt bleibt am Tor zurück und sieht euch nach. Neben dir geht Clara, die Kapuze tief im Gesicht. Sie summt.'
+      };
+      await RH.say('Hinter dir liegt Rabenhorst im ersten Grau der Morgendämmerung. ' + (DAWN[f.ending] || ''));
       // Corvus fliegt ein letztes Mal
       RH.audio.sfx('caw');
       const bird = { x: 14 * TS, y: 3 * TS };
@@ -302,56 +335,55 @@
 
   const ENDING_TEXT = {
     A: {
-      num: 'I', title: 'Das Urteil',
+      num: 'I', title: 'Feuer',
       text: [
-        'Clara Wendt wird im Februar 1932 vor dem Schwurgericht Berlin angeklagt. Der Liber Veritatis liegt als Beweisstück auf dem Richtertisch.',
-        'Drei Wochen lang drucken die Zeitungen die Namen aus dem Buch. Die Stille Feder ist erledigt. Auch dein Name steht darin. Du quittierst den Dienst, bevor man dich entlässt.',
-        'Clara wird zum Tode verurteilt. Sie legt keine Berufung ein.',
-        'Am Morgen der Hinrichtung findet man sie tot in ihrer Zelle. In ihrer Hand: ein Messingsiegel, das niemand ihr gebracht haben kann. Darauf ein Buchstabe, den es in VERITAS nicht gibt.',
-        'Ein {S}.'
+        'Paul Brandt überlebt. Die Ärzte der Charité retten sein Augenlicht, nicht sein Gesicht. Die linke Hälfte wird für immer aussehen wie ihre.',
+        'Clara Wendt wird nie gefasst. Im Fluchtgang findet man nur die Scherben der Laterne, sorgfältig zu einem Kreis gelegt.',
+        'Der Liber Veritatis landet als Beweisstück im Präsidium. Drei Wochen später ist er aus der Asservatenkammer verschwunden.',
+        'Im Frühjahr bekommt Brandt einen Brief. Darin ein kleiner Handspiegel. Auf der Rückseite: »Jetzt sind wir zwei.«',
+        'Er zeigt ihn dir nicht. Du findest ihn erst, als Brandt schon nach Hamburg gefahren ist. Allein.'
       ]
     },
     B: {
-      num: 'II', title: 'Die Wahrheit ans Licht',
+      num: 'II', title: 'Der Handel',
       text: [
-        'Drei Wochen später druckt das Berliner Tageblatt Auszüge aus einem Buch, das es nicht geben dürfte. Die Namen der Jungen von 1871 stehen nach sechzig Jahren wieder in der Zeitung.',
-        'Und deiner. »Kommissar war Brandstifter von Rabenhorst« titelt die Nachtausgabe. Du wirst suspendiert. Die Akte »Lehrmeister« wird geschlossen: Täter unbekannt, flüchtig.',
-        'Im Frühjahr wird der Orden der Stillen Feder verboten. Zwei Ratsmitglieder in Hamburg erschießen sich, bevor die Polizei kommt.',
-        'Im April bekommst du einen Brief ohne Absender, abgestempelt in Wien. Darin nur eine Postkarte vom Stephansdom.',
-        'Auf der Rückseite: »{Lektion VIII.} Kommen Sie allein.«'
+        'Du hältst dein Wort. Clara hält ihres. Brandt lebt.',
+        'Drei Wochen später druckt das Berliner Tageblatt den Liber Veritatis. Die Jungen von 1871. Die Ratsmitglieder. Und auf der letzten Seite, in Kesslers Handschrift: {H. Voss, Brandstifter}.',
+        'Du hättest dir die Tinte ansehen sollen. Sie war zwölf Wochen alt, nicht zwölf Jahre. Clara hat den Eintrag erst im Herbst geschrieben. Für dich.',
+        'Brandt sagt vor dem Untersuchungsausschuss aus, du hättest die Mörderin entkommen lassen. Er sagt es leise, ohne dich anzusehen. Du wirst entlassen.',
+        'Im April eine Postkarte aus Wien, Stephansdom: »{Lektion VIII.} Diesmal ohne Sie. Danke für das Tor.«'
       ]
     },
     C: {
       num: 'III', title: 'Asche',
       text: [
-        'Du kommst im Morgengrauen allein aus dem Gang, mit Asche an den Händen. In deinem Bericht steht: Kessler, ermordet von unbekannter Hand. Der Täter entkam.',
-        'Niemand fragt nach einem Buch. Niemand fragt nach Petroleum. Im Sommer wirst du zum Kriminalrat befördert. Ein alter Herr, den du nicht kennst, gratuliert dir mit einem festen Händedruck und einem Ring am Finger.',
-        'Die Morde hören auf. Die Zeitungen vergessen den Lehrmeister.',
-        'Aber jedes Jahr am 22. Dezember liegt ein Umschlag in deinem Briefkasten. Darin ein einzelnes, verkohltes Stück Papier.',
-        'Du hebst sie alle auf. Du weißt nicht, warum.'
+        'Kriminalassistent Paul Brandt, 24 Jahre, wird am Morgen des 22. Dezember in der Krypta von Rabenhorst gefunden. Im Bericht steht: Unfall.',
+        'Du hast den Bericht geschrieben.',
+        'Niemand fragt nach einem Buch. Niemand fragt nach Petroleum. Im Sommer wirst du zum Kriminalrat befördert. Ein alter Herr mit einem Ring gratuliert dir mit festem Händedruck.',
+        'Die Morde in Berlin hören auf. In Hamburg fangen sie an.',
+        'Jedes Jahr am 22. Dezember liegt ein Umschlag in deinem Briefkasten. Darin Asche. Und eine Dienstmarke mit der Nummer {1417}.'
       ]
     },
     D: {
       num: 'IV', title: 'Die Stille Feder',
       text: [
         '»Täter bei der Festnahme erschossen«, meldet die Vossische Zeitung. Kommissar Voss wird für seinen Mut ausgezeichnet. Den Liber Veritatis erwähnt der Bericht nicht.',
-        'Eine Woche später klingelt es an deiner Tür. Ein Mann mit grauem Bart und einem Ring, den du kennst, überreicht dir eine Karte aus schwerem Büttenpapier.',
-        '»Willkommen im Orden, Bruder Voss. Sie haben bewiesen, dass Sie schweigen können. Das Buch ist bei Ihnen in guten Händen.«',
+        'Brandt hat gesehen, was im Sanktum geschah. Er hat gesehen, dass sie nur eine Laterne in der Hand hielt. Eine Woche später wird er nach Königsberg versetzt. Befördert.',
+        'Am selben Abend überreicht dir ein Mann mit grauem Bart eine Karte aus schwerem Büttenpapier: »Willkommen im Orden, Bruder Voss. Sie haben bewiesen, dass Sie schweigen können.«',
         'Unterschrieben mit einem einzigen Buchstaben: {S.}',
         'In derselben Nacht träumst du zum ersten Mal von jener Nacht im Dezember 1919. Du trägst zwei Kanister durch den Schnee. Und du lächelst.'
       ]
+    },
+    E: {
+      num: 'V', title: 'Verbündete',
+      text: [
+        'Kommissar Hagen Voss gilt seit dem 22. Dezember 1931 als vermisst. Man findet seinen Wagen an der Landstraße bei Rabenhorst, den Schlüssel steckend.',
+        'Im Februar 1932 zieht man Senator Konrad Seelhorst aus der Alster. Seine Lippen sind mit schwarzem Faden vernäht. Clara lächelt, als sie es in der Zeitung liest. Du nicht. Aber du hast ihr seine Adresse gegeben.',
+        'Prag, Wien, Danzig. Alte Männer bekommen Post. Dann bekommen sie Besuch.',
+        'Manchmal fragst du dich, wer hier wessen Schüler ist. Dann sieht sie dich an, und du weißt es.',
+        'Und in Berlin, in einer kleinen Wohnung mit einer Wand voller Fotos von dir, fängt Paul Brandt an zu suchen.'
+      ]
     }
-  };
-
-  ENDING_TEXT.E = {
-    num: 'V', title: 'Verbündete',
-    text: [
-      'Kommissar Hagen Voss gilt seit dem 22. Dezember 1931 als vermisst. Man findet seinen Wagen an der Landstraße bei Rabenhorst, den Schlüssel steckend.',
-      'Im Januar 1932 brennt in Hamburg ein Lagerhaus in der Speicherstadt, Block O. Die Feuerwehr findet darin ein Archiv: Ordensakten, Namenslisten, Fotografien. Jemand hat sie auf den Fußboden gelegt, sorgfältig, damit sie nicht verbrennen.',
-      'Senator Dr. Konrad Seelhorst erklärt, er habe von nichts gewusst. Drei Tage später tritt er zurück.',
-      'In Prag, in Wien, in einem Dorf bei Danzig bekommen alte Männer Post. Kein Absender. Nur ein Messingsiegel mit einer Feder darauf.',
-      'Und manchmal, in sehr dunklen Nächten, sehen Zeugen zwei Gestalten im Regen. Die eine trägt einen Hut. Über ihnen kreist ein Rabe.'
-    ]
   };
 
   class Epilogue {
@@ -360,7 +392,7 @@
       const S = RH.S;
       this.e = ENDING_TEXT[S.f.ending || 'A'];
       this.lines = this.e.text.slice();
-      if (S.diary.length >= 12) this.lines.push('{Du hast Claras letzte Seite gelesen. Du weißt jetzt, wer sie aus dem Feuer getragen hat. Es ändert nichts. Und es ändert alles.}');
+      if (S.diary.length >= 12) this.lines.push('{Du hast alle Seiten ihres Tagebuchs gelesen. Du warst es, der sie 1919 aus dem Feuer getragen hat. Ohne dich hätte es keinen Lehrmeister gegeben. Zehn Tote, Hagen. Zehn.}');
       if (S.f.ambush === 'shot') this.lines.push('Der Mann aus dem Turm wird nie identifiziert. Seinen Ring trägst du seither in der Manteltasche. Manchmal wiegt er schwerer als der Revolver.');
       if (S.f.ambush === 'spared' && S.f.ending !== 'E') this.lines.push('Die Visitenkarte liegt in deiner Brieftasche. Seelhorst. Du hast den Namen noch niemandem gesagt. Noch nicht.');
       if (S.f.ambush === 'stabbed') this.lines.push('Die Narbe unter deinen Rippen heilt schlecht. Bei Regen spürst du sie. In Berlin regnet es oft.');

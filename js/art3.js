@@ -103,8 +103,9 @@
       G.rect(c, 5 + sway, 4, 6, 7, '#d8c4b0'); G.rect(c, 8 + sway, 4, 3, 7, '#9a6a5a');
       G.px(c, 6 + sway, 6, P.k0); G.px(c, 9 + sway, 6, '#3a1418');
       G.hl(c, 6 + sway, 9, 3, '#6a4a44');
-      // Hände
+      // Hände mit Sturmlaterne
       G.rect(c, 3, 20, 2, 3, '#d8c4b0');
+      G.vl(c, 2, 22, 2, '#3a3a40'); G.rect(c, 0, 24, 5, 6, '#3a3a40'); G.rect(c, 1, 25, 3, 4, Math.sin(t * 13) > 0 ? '#ffc060' : '#ff9a30'); G.hl(c, 0, 30, 5, '#2a2a30');
       // Messinglicht der Siegel? schwacher Glanz
       G.px(c, 12, 22, P.y3);
     },
@@ -180,6 +181,31 @@
     G.rect(c, x - 14, y - 3, 5, 2, '#121014'); G.rect(c, x + 2, y - 7, 6, 2, '#121014');
     G.px(c, x - 4, y - 1, '#c8ccd8'); G.px(c, x - 3, y - 1, '#c8ccd8');
   };
+
+  // Kleine Fundstücke am Boden
+  def('badge', { w: 16, h: 12, layer: 'floor', foot: null, anim: true,
+    draw(c, o, t) { G.rect(c, 5, 4, 6, 5, '#8a8a6a'); G.frame(c, 5, 4, 6, 5, '#5a5a44'); G.px(c, 8, 6, '#c8c090'); if (Math.sin(t * 2.5) > 0.7) G.px(c, 6, 5, '#fff'); } });
+  def('hat', { w: 16, h: 10, layer: 'floor', foot: null, key: () => 'hat',
+    draw(c) { G.ellipse(c, 8, 7, 7, 2, '#3a3a40'); G.rect(c, 4, 3, 8, 4, '#4a4a52'); G.hl(c, 4, 5, 8, '#2a2a30'); G.hl(c, 5, 3, 6, '#5a5a62'); } });
+  def('notebook', { w: 12, h: 10, layer: 'floor', foot: null, key: () => 'nb',
+    draw(c) { G.rect(c, 2, 2, 8, 6, '#2a2a30'); G.vl(c, 2, 2, 6, '#5a1a1a'); G.hl(c, 3, 3, 6, '#3a3a44'); G.px(c, 8, 6, '#6a1a1a'); } });
+  // Geisel: an einen Stuhl gekettet, in einer Lache Petroleum
+  def('hostage', {
+    w: 24, h: 30, foot: [3, 20, 18, 10], anim: true,
+    draw(c, o, t) {
+      const jerk = Math.sin(t * 7) > 0.85 ? 1 : 0;
+      c.globalAlpha = 0.55; G.ellipse(c, 12, 27, 12, 3, '#3a3a2a'); G.ellipse(c, 10, 27, 7, 2, '#5a5a3a'); c.globalAlpha = 1;
+      G.rect(c, 5, 6, 3, 22, P.w1); G.rect(c, 16, 6, 3, 22, P.w1); G.rect(c, 5, 18, 14, 3, P.w2);
+      // Körper
+      G.rect(c, 7 + jerk, 9, 10, 10, '#4a4a56'); G.rect(c, 8 + jerk, 19, 3, 8, '#2a2a30'); G.rect(c, 13 + jerk, 19, 3, 8, '#2a2a30');
+      // Kopf mit Knebel
+      G.rect(c, 8 + jerk, 2, 8, 7, '#d8b090'); G.rect(c, 8 + jerk, 1, 8, 2, '#5a3a20');
+      G.hl(c, 8 + jerk, 6, 8, '#e8e4d8'); G.px(c, 10 + jerk, 4, P.k0); G.px(c, 13 + jerk, 4, P.k0);
+      // Ketten
+      for (let x = 6; x < 18; x += 2) { G.px(c, x, 12, '#8a8a96'); G.px(c, x + 1, 16, '#8a8a96'); }
+      G.vl(c, 6, 12, 5, '#8a8a96');
+    }
+  });
 
   // Tatortfoto / Pinnwand (Wand)
   def('photowall', {
