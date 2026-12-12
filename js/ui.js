@@ -1,6 +1,6 @@
 /* =========================================================================
    RABENHORST – Benutzeroberfläche: Dialoge, Auswahl, Dokumente, Toasts,
-   Inventar, Journal, Hinweise (Corvus), Pausemenü, Einstellungen, Touch
+   Inventar, Journal, Hinweise (die Stimme), Pausemenü, Einstellungen, Touch
    ========================================================================= */
 'use strict';
 (function () {
@@ -112,7 +112,7 @@
       UI.panel(c, bx, by, bw, bh);
       let tx = bx + 9;
       if (this.opts.portrait) {
-        const pc = this.opts.portrait === 'raven' ? RH.ravenPortrait() : this.opts.portrait;
+        const pc = this.opts.portrait === 'raven' ? RH.ravenPortrait() : this.opts.portrait === 'tube' ? RH.tubePortrait() : this.opts.portrait;
         c.drawImage(pc, bx + 7, by + 13);
         tx = bx + 41;
       }
@@ -132,7 +132,7 @@
     const pages = Array.isArray(text) ? text : [text];
     return new Promise(res => RH.push(new DialogScene(pages, opts, res)));
   };
-  RH.corvus = (text, opts) => RH.say(text, Object.assign({ who: RH.S && RH.S.f.knowsCorvus ? 'Corvus' : 'Der Rabe', portrait: 'raven' }, opts || {}));
+  RH.corvus = (text, opts) => RH.say(text, Object.assign({ who: 'Die Stimme', portrait: 'tube' }, opts || {}));
 
   /* ------------------------------------------------------------- Auswahl */
   class ChoiceScene {
@@ -366,13 +366,13 @@
         const goals = RH.activeHints();
         F.draw(c, 'Aktuelle Ziele', x + 12, y + 30, P.y3);
         let yy = y + 44;
-        if (!goals.length) F.draw(c, 'Keine offenen Aufgaben. Kraa.', x + 16, yy, P.s4);
+        if (!goals.length) F.draw(c, 'Keine offenen Aufgaben.', x + 16, yy, P.s4);
         goals.slice(0, 7).forEach(g => { F.draw(c, '· ' + g.title, x + 16, yy, P.p3); yy += 12; });
         G.hl(c, x + 10, y + h - 50, w - 20, P.y0);
         const clock = RH.clockText();
         F.draw(c, 'Nacht der Wintersonnenwende · ' + clock, x + 12, y + h - 44, P.p2);
         F.draw(c, 'Spielzeit: ' + U.fmtTime(S.time) + '    Hinweise genutzt: ' + S.hintsUsed + '    Tagebuchseiten: ' + S.diary.length + '/12', x + 12, y + h - 30, P.s4);
-        F.draw(c, '[H] Corvus um Rat fragen', x + 12, y + h - 18, P.s4);
+        F.draw(c, '[H] Die Stimme fragen', x + 12, y + h - 18, P.s4);
       } else if (this.tab === 3) {
         F.draw(c, 'Die sieben Siegel des Ordens', x + 12, y + 30, P.y3);
         RH.ARTS.forEach((a, i) => {
@@ -405,13 +405,13 @@
   };
   RH.openHints = async function () {
     if (!RH.S || !RH.S.f.metCorvus) { RH.toast('Noch ist niemand da, den du um Rat fragen könntest.'); return; }
-    if (RH.S.f.gunDrawn && !RH.S.f.ravenGunLine) { RH.S.f.ravenGunLine = true; RH.audio.sfx('caw'); await RH.corvus('Kraa! Nimm das Ding runter. Ich bin nur ein Vogel. Oder etwa nicht?'); }
+    if (RH.S.f.gunDrawn && !RH.S.f.ravenGunLine) { RH.S.f.ravenGunLine = true; RH.audio.sfx('whisper'); await RH.corvus('Nimm das Ding runter, Hagen. Auf wen willst du schießen? Ich bin in den Wänden.'); }
     const act = RH.activeHints();
-    RH.audio.sfx('caw');
-    if (!act.length) { await RH.corvus('Kraa! Im Moment weißt du alles, was du wissen musst. Geh deinen Weg.'); return; }
+    RH.audio.sfx('whisper');
+    if (!act.length) { await RH.corvus('Im Moment weißt du alles, was du wissen musst. Geh weiter, Hagen.'); return; }
     const opts = act.slice(0, 5).map(h => h.title);
     opts.push('Schon gut.');
-    const i = await RH.choose('Wobei soll ich dir helfen? Kraa.', opts, { who: RH.S.f.knowsCorvus ? 'Corvus' : 'Der Rabe' });
+    const i = await RH.choose('Wobei soll ich dir helfen?', opts, { who: 'Die Stimme' });
     if (i < 0 || i >= act.length || i === opts.length - 1) return;
     const h = act[i];
     const S = RH.S;
@@ -421,7 +421,7 @@
       if (tier >= (S.hintTier[h.id] || 0)) { S.hintTier[h.id] = tier + 1; S.hintsUsed++; }
       await RH.corvus(typeof txt === 'function' ? txt() : txt);
       if (tier >= h.tiers.length - 1) break;
-      const more = await RH.choose(tier === h.tiers.length - 2 ? 'Soll ich dir die Lösung verraten?' : 'Brauchst du einen deutlicheren Hinweis?', ['Ja, bitte.', 'Nein, danke.'], { who: 'Corvus' });
+      const more = await RH.choose(tier === h.tiers.length - 2 ? 'Soll ich dir die Lösung verraten?' : 'Brauchst du einen deutlicheren Hinweis?', ['Ja, bitte.', 'Nein, danke.'], { who: 'Die Stimme' });
       if (more !== 0) break;
       tier++;
     }
@@ -509,7 +509,7 @@
           ['E / Leertaste / Enter', 'Untersuchen, benutzen, weiter'],
           ['I / Tab', 'Inventar'],
           ['J', 'Journal: Ziele, Dokumente, Tagebuch'],
-          ['H', 'Den Raben um einen Hinweis bitten'],
+          ['H', 'Die Stimme um einen Hinweis bitten'],
           ['L / Maus', 'Taschenlampe an/aus / ausrichten'],
           ['R', 'Revolver ziehen / wegstecken'],
           ['Esc', 'Zurück / Pausemenü'],
@@ -528,7 +528,7 @@
       { label: 'Weiterspielen', action: m => RH.pop(m) },
       { label: 'Journal', action: m => { RH.pop(m); RH.openJournal(0); } },
       { label: 'Inventar', action: m => { RH.pop(m); RH.openInventory(); } },
-      { label: 'Corvus fragen (Hinweis)', action: m => { RH.pop(m); RH.run(() => RH.openHints()); } },
+      { label: 'Die Stimme fragen (Hinweis)', action: m => { RH.pop(m); RH.run(() => RH.openHints()); } },
       { label: 'Einstellungen', action: () => RH.openSettings() },
       { label: 'Steuerung', action: () => RH.openControls() },
       { label: 'Speichern & zum Titel', action: m => { RH.pop(m); RH.saveGame(); RH.toTitle(); } }

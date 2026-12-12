@@ -1,12 +1,12 @@
 # Rabenhorst – Prolog: Die siebte Lektion – Komplettlösung
 
-> **Spoiler!** Diese Datei verrät alle Rätsel und die Auflösung des Falls. Im Spiel gibt der Rabe (Taste **H**) gestufte Hinweise, ohne gleich alles zu verraten.
+> **Spoiler!** Diese Datei verrät alle Rätsel und die Auflösung des Falls. Im Spiel gibt die Stimme aus den Sprachrohren (Taste **H**) gestufte Hinweise, ohne gleich alles zu verraten.
 
 ## Die Auflösung in Kürze
 
 - Der Lehrmeister ist **Clara Wendt**, und sie ist keine tragische Rächerin. 1919 legte sie das Feuer selbst, um ihren Tod vorzutäuschen: Das Küchenmädchen Marta schloss sie in ihrem Zimmer ein, Hausmeister Brenner sperrte sie im Turm ein. Ihren Vater Morgenstern ließ sie im Sommer 1931 ohne Herzmittel sterben, als er zur Polizei wollte. Die sechs Ratsmitglieder und Kessler tötete sie, weil es ihr gefällt.
 - Die Briefe von »E. M.« schrieb Clara. Morgenstern liegt seit Monaten tot in der Krypta.
-- Die Stimme des Raben kam aus den **Sprachrohren**: Es war Clara. Sie hat dir nicht geholfen, sondern dich benutzt. Morgenstern hatte das Buch hinter den sieben Prüfungen vor ihr versteckt; du solltest sie für sie lösen.
+- Die **Stimme aus den Sprachrohren**, die dir Hinweise gibt, ist Clara. Sie hat dir nicht geholfen, sondern dich benutzt. Morgenstern hatte das Buch hinter den sieben Prüfungen vor ihr versteckt; du solltest sie für sie lösen.
 - **Kommissar Voss** trug 1919 das Petroleum in den Ostflügel, aber auf einen gefälschten Zettel hin: Clara hatte Kesslers Unterschrift geübt. Wer alle Tagebuchseiten findet, erfährt außerdem: Voss trug Clara danach aus dem Feuer. Ohne ihn hätte es den Lehrmeister nie gegeben.
 - Dein Assistent **Paul Brandt** ist dir gefolgt. Seine Spuren: Dienstmarke im Innenhof, Hut in der Galerie, Notizbuch vor dem Tor in der Krypta. Im Sanktum sitzt er gefesselt in einer Lache Petroleum – Clara hält die Laterne.
 
@@ -29,7 +29,7 @@ Zusammen ergeben die Buchstaben **VERITAS**.
 ## Schritt für Schritt
 
 ### 1. Eingangshalle
-1. Den **Brief** auf dem runden Tisch lesen. Danach erscheint der Rabe. Auf dem Tisch liegen auch die Ermittlungsakte und ein Zeitungsausschnitt.
+1. Den **Brief** auf dem runden Tisch lesen. Danach meldet sich eine Stimme aus dem Sprachrohr neben der Standuhr. Auf dem Tisch liegen auch die Ermittlungsakte und ein Zeitungsausschnitt.
 2. **Zeitungsausschnitt** lesen: Die Uhr blieb um *zehn vor drei* stehen.
 3. **Standuhr:** Zeiger auf **2:50** stellen, Pendel anstoßen → **Messingschlüssel** + Tagebuch 1.
 4. **Garderobe** (dein alter Schulmantel) → **Streichhölzer**. Damit den **Kerzenleuchter** neben dem Kamin anzünden und die Tafel lesen (Reihenfolge der Künste).
@@ -133,7 +133,7 @@ Nach der Reparatur des Uhrwerks (oder früher, falls du das Turmschloss aufgesch
 | Aktion | Ausgang | Folgen |
 |---|---|---|
 | **R** (Revolver ziehen), mit der Lampe auf ihn zielen, **Klick** oder nochmals **R** | Du erschießt ihn. | Ordensring und Notizbuch mit seiner Liste (auch dein Name). Clara: „Willkommen auf der Liste.“ |
-| **E** („Polizei! Messer weg!“) | Der Rabe greift ihn an, er flieht durchs Fenster. | Visitenkarte von Senator Seelhorst („S.“). Ende V wird freigeschaltet. |
+| **E** („Polizei! Messer weg!“) | Jemand löst oben die Kette, das Gegengewicht trifft ihn, er flieht durchs Fenster. | Visitenkarte von Senator Seelhorst („S.“). Ende V wird freigeschaltet. |
 | Nichts tun / zu langsam | Er sticht zu, du wirst ohnmächtig. | Du wachst gefesselt im **Kohlenkeller** auf, verwundet (langsamer, Blutspur). Revolver weg (Clara gibt ihn im Finale zurück). Ende V wird freigeschaltet. |
 
 ### Flucht aus dem Kohlenkeller

@@ -160,6 +160,17 @@
     return RH.spr('icon_' + key, 16, 16, c => { if (ICON[id]) ICON[id](c); else G.rect(c, 4, 4, 8, 8, P.r3); });
   };
 
+  // Sprachrohr als Porträt der Stimme (28x28)
+  RH.tubePortrait = function () {
+    return RH.spr('tubePortrait', 28, 28, c => {
+      G.rect(c, 0, 0, 28, 28, '#0c0a10');
+      G.rect(c, 12, 0, 4, 10, '#6a5226'); G.vl(c, 12, 0, 10, '#9a7a3a');
+      G.circle(c, 14, 17, 9, '#8a6a2a'); G.circle(c, 14, 17, 7, '#c4983c'); G.circle(c, 14, 17, 5, '#1a1008'); G.circle(c, 14, 17, 2, '#000');
+      G.px(c, 10, 12, '#f0d080'); G.px(c, 11, 11, '#f0d080');
+      c.globalAlpha = 0.35; G.ring(c, 14, 17, 11, '#8a8aa0'); G.ring(c, 14, 17, 13, '#5a5a70'); c.globalAlpha = 1;
+    });
+  };
+
   // Rabenportrait für Dialoge (24x24)
   RH.ravenPortrait = function () {
     return RH.spr('ravenPortrait', 28, 28, c => {

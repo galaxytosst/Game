@@ -1,6 +1,6 @@
 /* =========================================================================
    RABENHORST – Geschichte: Dokumente, Tagebuch, Gegenstände, Siegel,
-   Hinweise (Corvus), Uhrzeit, Zustands-Helfer
+   Hinweise (die Stimme), Uhrzeit, Zustands-Helfer
    ========================================================================= */
 'use strict';
 (function () {
@@ -51,9 +51,9 @@
     await RH.wait(0.3);
     await RH.say('Du hältst das {Siegel der ' + RH.ART_NAMES[art] + '} in den Händen – eine schwere Messingscheibe mit dem Zeichen der Kunst und dem eingravierten Buchstaben »{' + RH.SEAL_LETTER[art] + '}«.');
     const n = RH.sealCount();
-    if (n === 7) await RH.corvus('Kraa. Alle sieben. Das Tor in der Tiefe wartet auf dich. Und nicht nur das Tor.');
-    else if (n === 1) await RH.corvus('Kraa. Das erste Siegel. Es klebt noch Blut daran. Sechs fehlen. Im Journal [J] behältst du den Überblick.');
-    else if (n === 4) await RH.corvus('Vier. Kraa. Du wirst schneller. So wie früher.');
+    if (n === 7) await RH.corvus('Alle sieben. Das Tor in der Tiefe wartet auf dich. Und nicht nur das Tor.');
+    else if (n === 1) await RH.corvus('Das erste Siegel. Es klebt noch Blut daran. Sechs fehlen. Im Journal [J] behältst du den Überblick.');
+    else if (n === 4) await RH.corvus('Vier. Du wirst schneller. So wie früher.');
   };
   RH.findDiary = async function (id, text) {
     if (RH.S.diary.includes(id)) return;
@@ -109,7 +109,7 @@
     M: 'Morgenstern, Elias: »Über die Tonkunst der Alten« (1902); »Sterne über Rabenhorst« (1911). Ein Lesezeichen: ein getrocknetes Edelweiß.',
     O: 'Orden der Stillen Feder: Keine Einträge. Jemand hat mit Bleistift dazugeschrieben: »Natürlich nicht.« – Daneben ein Kürzel: »S.«',
     S: 'Stille Feder – siehe O. Sprachrohre, Einbau 1919: Rechnung an Prof. Morgenstern. »Für alle Räume einschließlich der Krypta.«',
-    R: 'Rhetorica ad Herennium. – Rabenkunde: »Corvus corax, der Kolkrabe, kann menschliche Laute nachahmen.«',
+    R: 'Rhetorica ad Herennium.',
     T: 'Tonkunde, kleine. Standort: {Musikzimmer}. – Teleskopbau für Liebhaber (1907).',
     V: 'Liber Veritatis – {Signatur gelöscht}. Vermerk in roter Tinte: »Entfernt auf Anordnung des Magisters, Winter 1871.«',
     W: 'Wendt, Clara – Leserkarte. Ausgeliehen: Atlas Coelestis; Kleine Tonkunde; Ovid. Letzter Eintrag: 21. Dezember 1919. Darunter, mit frischer Tinte: {»zurückgegeben, 21. Dezember 1931«}.'
@@ -149,7 +149,7 @@
   D.portal = { title: 'Eingeritzt in das Portal', text: 'Unter dem Türklopfer, tief in das Holz geschnitten:\n\n»{NIHIL OCCULTUM QUOD NON REVELABITUR}«\n\nNichts ist verborgen, das nicht offenbar werden wird.\n\nDie Schnitte sind frisch. Holzspäne liegen noch auf der Schwelle.' };
   D.notiz_sessel = { title: 'Zettel auf dem Lesesessel', text:
     'Ein Zettel in Morgensterns zittriger Altersschrift, datiert Juni 1931:\n\n»Die Schreibtischlade hat ein Buchstabenschloss bekommen. Das Wort ist der {Name meines treuesten Gefährten}.\n\nSie fragt jede Nacht, ob ich es ihnen erzählen werde. Ich weiß es nicht mehr. Ich bin müde.«\n\n– E. M.' };
-  D.kaefig = { title: 'Messingschild am Vogelkäfig', text: '{CORVUS}\n\nTreuer Wächter dieses Hauses\nseit dem Winter 1911\n\nDie Käfigtür steht offen. Am Boden: Federn, getrocknetes Fleisch – und eine frische Schale Wasser. Jemand versorgt den Vogel.' };
+  D.kaefig = { title: 'Messingschild am Vogelkäfig', text: '{CORVUS}\n\nTreuer Wächter dieses Hauses\nseit dem Winter 1911\n\nDer Käfig ist verschlossen. Auf seinem Boden liegt ein toter Rabe, vertrocknet, die Federn grau vor Staub. Die Futterschale ist leer. Daneben, säuberlich aufgereiht: sieben ausgerissene Schwanzfedern.' };
   D.leeres_blatt = { title: 'Ein leeres Blatt', text: 'Das Papier scheint unbeschrieben. Doch es ist leicht gewellt, als wäre es einmal feucht gewesen, und es riecht schwach nach {Zitrone}.\n\nEin alter Trick, den jeder Schuljunge kennt. Das Blatt braucht {Wärme}.' };
   D.zitronenbrief = { title: 'Das erwärmte Blatt', ink: P.w2, text:
     'In der Hitze erscheinen bräunliche Buchstaben – Geheimtinte aus Zitronensaft:\n\n' +
@@ -255,14 +255,14 @@
   DI('d8', '21. Dezember 1919', 'Vater hat es mir gesagt, vor meinem Porträt in der Galerie. {Er ist mein Vater.} Er hat geweint.\n\nIch habe ihn umarmt und dabei überlegt, ob er mir nützlich sein wird. Er wird.\n\nMarta schläft ab morgen in meinem Zimmer, weil ihre Kammer zu kalt ist. Ich habe es so eingerichtet. Sie hat sich so bedankt.');
   DI('d9', '4. August 1931', 'Zwölf Jahre habe ich nicht in dieses Buch geschrieben.\n\nVater ist tot. Er wollte im Juni zur Polizei gehen, mit allem, was er über mich weiß. Ich habe ihm sein Herzmittel nicht mehr gegeben. Es hat zwei Tage gedauert. Er hat die ganze Zeit meinen Namen gesagt.\n\nDas Buch hat er versteckt, hinter sieben Prüfungen. Er wusste, dass ich keine Geduld habe. Ich brauche jemanden, der sie hat.');
   DI('d10', '10. November 1931', 'Falk war der Erste. Er hat versucht zu sprechen, als der Faden schon durch die Lippen ging. Ich habe zugesehen, bis er es aufgab.\n\nIch hatte geglaubt, es würde sich wie Gerechtigkeit anfühlen.\n\nEs fühlt sich besser an.');
-  DI('d11', '20. November 1931', 'Sie haben einen Kommissar auf den Fall gesetzt. {Hagen Voss.} Natürlich ihn.\n\nEr erinnert sich an nichts, sagen sie. Gut. Er wird die Siegel einsammeln, eines nach dem anderen, und mir das Tor öffnen. Er wird glauben, er ermittelt.\n\nIch werde ihm dabei helfen. Mit Vaters Rohren und Vaters Raben.');
+  DI('d11', '20. November 1931', 'Sie haben einen Kommissar auf den Fall gesetzt. {Hagen Voss.} Natürlich ihn.\n\nEr erinnert sich an nichts, sagen sie. Gut. Er wird die Siegel einsammeln, eines nach dem anderen, und mir das Tor öffnen. Er wird glauben, er ermittelt.\n\nIch werde ihm dabei helfen. Mit Vaters Rohren.');
   DI('d12', '21. Dezember 1931', 'Kessler ist gekommen, allein. Alte Männer sind eitel. Ich habe mir Zeit gelassen.\n\nHeute Nacht kommt H. Und sein Assistent, der Junge mit den guten Augen, ist ihm gefolgt. Ich habe ihn vom Turm aus gesehen. Gut. Ein Urteil ist nur etwas wert, wenn es etwas kostet.\n\nAus Vaters Notizbuch weiß ich jetzt auch, wer mich damals aus dem Feuer getragen hat. Ich habe lange gelacht.\n\nIch hätte ihn brennen lassen.');
 
   /* ------------------------------------------------------------- Hinweise */
   const f = () => RH.S.f;
   RH.HINTS = [
     { id: 'brief', title: 'Was ist das hier überhaupt?', when: () => !f().readLetter,
-      tiers: ['Kraa. Auf dem runden Tisch in der Halle liegt ein Brief. Lies ihn.', 'Geh zum kleinen runden Tisch mitten in der Halle und drücke [E].'] },
+      tiers: ['Auf dem runden Tisch in der Halle liegt ein Brief. Lies ihn.', 'Geh zum kleinen runden Tisch mitten in der Halle und drücke [E].'] },
     { id: 'uhr', title: 'Die Standuhr in der Halle', when: () => f().readLetter && !f().clockSolved,
       tiers: [
         'Der Brief sagt: Beginne bei der Zeit. Auf welche Stunde soll die Uhr wohl zeigen? Die Uhr selbst verrät es dir.',
@@ -336,12 +336,12 @@
         'Stelle {LYRA} und {WEGA} ein und richte das Fernrohr aus.'] },
     { id: 'tor', title: 'Das Tor in der Krypta', when: () => f().cryptVisited && !f().doorOpen,
       tiers: [
-        () => RH.sealCount() < 7 ? 'Du hast erst ' + RH.sealCount() + ' von 7 Siegeln. Kraa. Im Journal siehst du, welche noch fehlen.' : 'Alle Siegel gehören in die sieben Vertiefungen. Aber in welcher Reihenfolge?',
+        () => RH.sealCount() < 7 ? 'Du hast erst ' + RH.sealCount() + ' von 7 Siegeln. Im Journal siehst du, welche noch fehlen.' : 'Alle Siegel gehören in die sieben Vertiefungen. Aber in welcher Reihenfolge?',
         'Die Tafel über dem Kamin in der Halle nennt die Ordnung der Künste: erst das Trivium, dann das Quadrivium.',
         'Grammatica, Dialectica, Rhetorica, Arithmetica, Musica, Geometria, Astronomia – die Buchstaben ergeben {VERITAS}.'] },
     { id: 'keller', title: 'Raus aus dem Keller', when: () => RH.S.room === 'keller' && !RH.S.f.escapedCellar,
       tiers: [
-        () => !RH.S.f.ropesCut ? 'Kraa … du bist gefesselt. Neben dir glitzert etwas auf dem Boden. Glas?' : !RH.has('taschenlampe') ? 'Deine Lampe muss hier irgendwo liegen. Taste dich zur Treppe vor.' : !RH.has('brechstange') ? 'Brenners Werkzeugschrank hat ein Zahlenschloss. An der Kellertür steht mit Kreide, was er bestellt hat. Und auf dem Schrank steht die Reihenfolge.' : 'Die Kohlenrutsche führt nach draußen. Die Luke klemmt – dafür ist die Brechstange.',
+        () => !RH.S.f.ropesCut ? 'Du bist gefesselt. Neben dir glitzert etwas auf dem Boden. Glas?' : !RH.has('taschenlampe') ? 'Deine Lampe muss hier irgendwo liegen. Taste dich zur Treppe vor.' : !RH.has('brechstange') ? 'Brenners Werkzeugschrank hat ein Zahlenschloss. An der Kellertür steht mit Kreide, was er bestellt hat. Und auf dem Schrank steht die Reihenfolge.' : 'Die Kohlenrutsche führt nach draußen. Die Luke klemmt – dafür ist die Brechstange.',
         'Der Schrank trägt das Schild »Kohle – Holz – Koks«. Die Kreide an der Tür nennt die Mengen.',
         'Der Code ist {739}: Kohle 7, Holz 3, Koks 9. Mit der Brechstange öffnest du die Luke der Kohlenrutsche.'] },
     { id: 'wohin', title: 'Wo geht es weiter?', when: () => {

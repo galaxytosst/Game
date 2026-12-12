@@ -148,9 +148,7 @@
         G.rect(c, x, y, 5, 8, w.lit ? (i === 9 ? '#c8402c' : '#c8a060') : '#12141a');
         if (w.lit) { c.globalAlpha = 0.18; G.circle(c, x + 2, y + 4, 8, '#ffb060'); c.globalAlpha = 1; }
       });
-      // Rabe
-      const fr = Math.floor(t * 8) % 2 ? 'fly1' : 'fly2';
-      c.drawImage(RH.ravenFrame(fr, false), Math.round(this.bird.x), Math.round(this.bird.y));
+
       c.globalAlpha = 0.45; for (const s of this.snow) G.line(c, s.x, s.y, s.x - 2, s.y + s.s, '#8a94aa'); c.globalAlpha = 1;
       RH.postFX(c, t, 0);
       // Titel

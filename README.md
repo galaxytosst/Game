@@ -28,7 +28,7 @@ Der Spielstand wird automatisch im Browser gespeichert (`localStorage`): beim Ra
 | Maus | Objekte anklicken, Rätsel bedienen (Mausrad dreht Räder) |
 | I / Tab | Inventar (Gegenstände lassen sich dort benutzen) |
 | J | Journal: Ziele, Dokumente, Tagebuch, Siegel |
-| H | Den Raben um einen Hinweis bitten |
+| H | Die Stimme um einen Hinweis bitten (oder in ein Sprachrohr sprechen) |
 | Maus bewegen | Taschenlampe ausrichten (die Figur dreht sich mit) |
 | L | Taschenlampe an/aus (auch über das Inventar) |
 | R | Revolver ziehen/wegstecken (auch über das Inventar) |
@@ -46,7 +46,7 @@ Auf Touch-Geräten erscheinen ein virtuelles Steuerkreuz und Aktionstasten.
   - Der Prolog und das Ende spielen in einer **Außenansicht** der Fassade, und Kamerafahrten begleiten wichtige Momente.
 - **Rätsel:** 16 Stationen, darunter Uhrzeit, Buchstaben- und Zahlenschlösser, Geheimtinte, ein magisches Quadrat, Alberti-Chiffre, Logik-Sitzordnung, Wort-Rätsel, ein Lichtstrahl mit Spiegeln, Musik in Tonbuchstaben, ein Zahnradgetriebe, Umfüllen von Flüssigkeiten und Sternbilder.
 - **Stimmung:** Regen und Gewitter, Taschenlampenkegel in dunklen Räumen, entsättigte Farben mit Filmkorn, spärliche, dissonante Musik mit Herzschlag in Keller und Krypta.
-- **Hinweissystem:** Ein Rabe, der eigentlich nicht sprechen dürfte, gibt zu jedem offenen Problem gestufte Hinweise: erst einen kleinen Wink, auf Wunsch einen deutlicheren, zuletzt die Lösung. Wer oder was wirklich spricht, klärt sich am Ende.
+- **Hinweissystem:** Eine Stimme aus den alten Sprachrohren in den Wänden gibt zu jedem offenen Problem gestufte Hinweise: erst einen kleinen Wink, auf Wunsch einen deutlicheren, zuletzt die Lösung. Wem die Stimme gehört und warum sie dir hilft, klärt sich am Ende.
 - **Sammelobjekte:** 12 Tagebuchseiten. Die ersten stammen aus dem Jahr 1919, die späteren nicht. Wer alle findet, versteht die letzte Wendung vollständig.
 - **Horror-Ebene:** Flüstern aus den Sprachrohren, Schritte hinter dir, die stehen bleiben, wenn du stehen bleibst, Atmen in der Dunkelheit, eine Spieluhr ohne Spieluhr, Blutschrift, die vorher nicht da war, ein Toter, der plötzlich zur Tür sieht, drei barfüßige Jungen zwischen den Gräbern und kurze Schockbilder. Ob Spuk oder Wahn, bleibt offen. Die Schockbilder lassen sich in den Einstellungen abschalten.
 - **Taschenlampe und Revolver:** Die Lampe folgt der Maus. Manchmal erfasst ihr Lichtkegel etwas, das nicht da sein sollte. Der Revolver kann gezogen werden und hat an einigen Stellen Folgen.
@@ -63,7 +63,7 @@ Wer feststeckt und auch Corvus nicht fragen will, findet in [`LOESUNG.md`](LOESU
 | `js/font.js` | eigene Bitmap-Schrift mit Umlauten |
 | `js/gfx.js` | Farbpalette, Zeichenhilfen, Boden- und Wandtexturen |
 | `js/art.js`, `js/art2.js`, `js/art3.js` | alle Möbel und Objekte als prozedurale Pixelgrafik (art3: Leichen, Blutspuren, Gestalt, Sprachrohre) |
-| `js/sprites.js` | Spielfigur, Rabe, Siegel, Gegenstandssymbole |
+| `js/sprites.js` | Spielfigur, Siegel, Gegenstandssymbole, Porträts |
 | `js/audio.js` | Musik- und Klangsynthese (Web Audio API) |
 | `js/ui.js` | Dialoge, Auswahl, Dokumente, Inventar, Journal, Hinweise, Menüs, Touch |
 | `js/world.js` | Raumdarstellung in der 3/4-Ansicht, Licht und Taschenlampe, Regen und Blitze, Farbfilter, Kollision, Kamera |
@@ -72,7 +72,7 @@ Wer feststeckt und auch Corvus nicht fragen will, findet in [`LOESUNG.md`](LOESU
 | `js/story.js` | Texte, Gegenstände, Tagebuch, Hinweise |
 | `js/horror.js` | Horror-Ereignisse: Flüstern, Schritte, Atmen, Schockbilder |
 | `js/rooms.js` | Raumkarten und alle Interaktionen |
-| `js/cutscenes.js` | Prolog, der Rabe, Überfall, Konfrontation, fünf Enden, Abspann |
+| `js/cutscenes.js` | Prolog, die Stimme, Überfall, Konfrontation, fünf Enden, Abspann |
 | `js/main.js` | Titelbild, Speichern/Laden, Start |
 
 Mit `index.html?debug` stehen in der Browser-Konsole Hilfsfunktionen unter `RH.dbg` bereit (z. B. `RH.dbg.start()`, `RH.dbg.goto('kapelle')`, `RH.dbg.seals()`).

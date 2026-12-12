@@ -71,7 +71,7 @@
     'Das Sprachrohr. Du hältst das Ohr daran. Irgendwo, sehr weit weg, tropft Wasser. Und dann – ein Geräusch, als hätte jemand die Luft angehalten.',
     'Noch ein Sprachrohr. Das Messing ist blank gegriffen, nicht verstaubt. Jemand benutzt es. Oft.'
   ];
-  const tube = (x, y, oy) => ({ t: 'speaktube', x, y, oy: oy || 0, act: async () => { const n = (F().tubeN = (F().tubeN || 0) + 1); F().sawTubes = true; await say(TUBE_TXT[Math.min(n - 1, TUBE_TXT.length - 1)]); } });
+  const tube = (x, y, oy) => ({ t: 'speaktube', x, y, oy: oy || 0, act: async () => { const n = (F().tubeN = (F().tubeN || 0) + 1); F().sawTubes = true; if (n > 1 && F().metCorvus) { await say('Du beugst dich zum Rohr. »Hallo?«'); await RH.openHints(); return; } await say(TUBE_TXT[Math.min(n - 1, TUBE_TXT.length - 1)]); } });
   const drops = (x, y, seed) => ({ t: 'blooddrops', x, y, seed, act: async () => { F().sawBlood = true; await say('Blutstropfen. Frisch, noch feucht. Die Spur ist unregelmäßig, als hätte jemand etwas getragen – oder als wäre jemand verletzt.'); } });
   const firstVisit = (flag, fn) => async w => { if (!F()[flag]) { F()[flag] = true; if (fn) await fn(w); } };
 
@@ -138,7 +138,7 @@
               RH.give('messingschluessel');
               await say('Im Uhrkasten liegt ein kleiner {Messingschlüssel}. Auf dem Bart ist ein »A« eingraviert.');
               await RH.findDiary('d1', 'Darunter liegt ein gefaltetes Blatt, mit Bleistift eng beschrieben.');
-              await RH.corvus('Kraa. Die Zeit läuft wieder. Ein »A« … wie Arbeitszimmer. Rechts in der Halle. Du kennst den Weg, oder? Du kennst ihn.');
+              await RH.corvus('Die Zeit läuft wieder. Ein »A« … wie Arbeitszimmer. Rechts in der Halle. Du kennst den Weg, oder? Du kennst ihn.');
             }
           } },
         { id: 'tisch', t: 'table_round', x: 11.1, y: 11, items: ['letter', 'news', 'candle'],
@@ -255,7 +255,7 @@
             await RH.showDoc('kaefig');
             if (!F().knowsCorvus) {
               F().knowsCorvus = true;
-              if (F().metCorvus) { RH.audio.sfx('caw'); await RH.corvus('Corvus. Ja. So hat er mich genannt. Kraa.'); await say('Die Stimme klang für einen Moment anders. Heller. Als käme sie nicht aus dem Schnabel des Vogels, sondern von irgendwo hinter der Wand.'); }
+              if (F().metCorvus) { RH.audio.sfx('whisper'); await RH.corvus('Er hieß Corvus. Er ist im Sommer verhungert. Niemand hat ihn mehr gefüttert, nachdem Vater – nachdem der Professor gestorben war.'); await say('»Vater«. Die Stimme hat »Vater« gesagt. Dann hat sie sich verbessert.'); }
             }
           } },
         { id: 'schreibtisch', t: 'desk', x: 5, y: 7, sync: o => { o.drawerOpen = !!F().drawerOpen; },
@@ -294,7 +294,7 @@
       ambient: [42, 42, 70],
       corvus: { x: 72, y: 145, lift: 26 },
       apparitions: [{ id: 'bib', x: 22.6, y: 14.5, when: () => !!F().vitrineOpen, text: 'Zwischen den Regalen, am Ende des Lichtkegels: eine Gestalt, ein Buch an die Brust gedrückt. Die Lampe flackert. Das Buch liegt jetzt auf dem Boden. Die Gestalt ist fort.' }],
-      onEnter: firstVisit('libraryVisited', async () => { await RH.corvus('Die Bibliothek. Hier hat sie das Buch zum ersten Mal gesucht. Kraa. Sieh dir das Lesepult an.'); }),
+      onEnter: firstVisit('libraryVisited', async () => { await RH.corvus('Die Bibliothek. Hier hat sie das Buch zum ersten Mal gesucht. Sieh dir das Lesepult an.'); }),
       exits: [{ x: 25, y: 8, w: 1, h: 2, dir: 'right', to: 'halle', tx: 1, ty: 10, tdir: 2 }],
       objs: [
         { t: 'rug', x: 6, y: 6, rw: 224, rh: 32, col: 'blue' },
@@ -410,7 +410,7 @@
         await say('Am Kopfende der Tafel sitzt ein alter Mann. Er sitzt sehr still. Unter seinem Stuhl hat sich eine dunkle Lache ausgebreitet.');
         await say('{Albrecht Kessler.} Der Großmeister. Der Mann, den die ganze Berliner Polizei seit gestern sucht.');
         await w.releaseCam(1);
-        await RH.corvus('Kraa. Zu spät, Kommissar. Wieder einmal zu spät.');
+        await RH.corvus('Zu spät, Kommissar. Wieder einmal zu spät.');
       },
       exits: [{ x: 10, y: 12, w: 2, h: 1, dir: 'down', to: 'halle', tx: 4.5, ty: 4, tdir: 0 }],
       objs
@@ -436,7 +436,7 @@
           voss: 'Albers. Roth. Lenz. …Nein. Nein, das waren Kinder aus dem Dorf. Das waren Kinder aus dem Dorf.' }
       ],
       onEnter: async w => {
-        if (!F().courtyardVisited) { F().courtyardVisited = true; RH.audio.sfx('caw'); await RH.corvus('Regen. Kraa. Er wäscht alles weg. Fast alles. Die Kapelle im Westen, der Uhrturm im Osten. Und die Büste dort redet gern.'); return; }
+        if (!F().courtyardVisited) { F().courtyardVisited = true; RH.audio.sfx('whisper'); await RH.corvus('Regen. Er wäscht alles weg. Fast alles. Die Kapelle im Westen, der Uhrturm im Osten. Und die Büste dort redet gern.'); return; }
         if (F().riddlesSolved && !F().h_scream) {
           F().h_scream = true;
           await RH.wait(1.2);
@@ -466,7 +466,7 @@
                 F().shotLock = true; F().bullets = (F().bullets === undefined ? 6 : F().bullets) - 1;
                 await RH.wait(0.9);
                 await say('Der Schuss peitscht über den Innenhof und bricht sich an den Mauern. Das Schloss hängt zerfetzt am Bügel. Irgendwo im Haus schlägt eine Tür.');
-                await RH.corvus('KRAA! Jetzt weiß das ganze Haus, dass du hier bist. Kesslers Junge. Erst schießen, dann denken.');
+                await RH.corvus('Jetzt weiß das ganze Haus, dass du hier bist. Kesslers Junge. Erst schießen, dann denken.');
                 F().towerUnlocked = true;
               } else if (c === 0) {
                 const ok = await RH.puzzle('lock', { key: 'lockTower', answer: '1901', title: 'Vorhängeschloss am Uhrturm', skin: 'iron', note: 'Vier Ziffern', okText: 'Das Schloss fällt klirrend in den Matsch.' });
@@ -520,7 +520,7 @@
             await say('Im Matsch zwischen den Pflastersteinen glänzt etwas: eine Kriminaldienstmarke. Nummer {1417}.');
             await say('Paul Brandt. Dein Assistent.', { who: 'Voss' });
             await say('Er sollte in Berlin sein. Du hast niemandem gesagt, wohin du fährst.', { who: 'Voss' });
-            await RH.corvus('Kraa. Noch ein Gast. Das Haus wird voll heute Nacht.');
+            await RH.corvus('Noch ein Gast. Das Haus wird voll heute Nacht.');
           } },
         { t: 'lamppost', x: 11, y: 16 }, { t: 'lamppost', x: 18, y: 16 }, { t: 'lamppost', x: 21.5, y: 8 },
         { t: 'bush', x: 26, y: 7, seed: 1 }, { t: 'bush', x: 10, y: 6, seed: 2 }, { t: 'bush', x: 20, y: 19, seed: 3 }, { t: 'bush', x: 27, y: 12, seed: 4 }
@@ -595,7 +595,7 @@
       await RH.wait(0.8);
       await say('Mit dumpfem Grollen gleitet eine Bodenplatte zur Seite. Darunter führen Stufen hinab in die Dunkelheit.');
       await w.releaseCam(0.8);
-      await RH.corvus('Die Krypta. Kraa. Dort unten liegen die, die niemand vermisst hat.');
+      await RH.corvus('Die Krypta. Dort unten liegen die, die niemand vermisst hat.');
     }
     const objs = [
       { t: 'stainedwin', x: 2, y: 3, oy: -6, v: 0, glow: true },
@@ -635,7 +635,7 @@
       name: 'Kapelle', map: fin(m), floors: { k: 'chapel' }, wall: 'stone', music: 'chapel',
       ambient: [34, 36, 66],
       corvus: { x: 200, y: 161, lift: 12 },
-      onEnter: firstVisit('chapelVisited', async () => { await RH.corvus('Siehst du den Lichtstrahl? Kraa. Der Mond bricht durch die Wolken. Folge ihm, bevor es wieder regnet.'); }),
+      onEnter: firstVisit('chapelVisited', async () => { await RH.corvus('Siehst du den Lichtstrahl? Der Mond bricht durch die Wolken. Folge ihm, bevor es wieder regnet.'); }),
       setup: w => {
         w.drawOverExtra = (c, X, Y) => drawBeam(c, X, Y, w);
         w.drawLightExtra = (lc, ox, oy) => {
@@ -669,7 +669,7 @@
       name: 'Krypta', map: fin(m), floors: { r: 'crypt' }, wall: 'crypt', music: 'crypt', weather: 'fog', underground: true,
       ambient: [32, 30, 46], playerLight: 70, playerLightI: 0.5,
       corvus: { x: 177, y: 161, lift: 16 },
-      onEnter: firstVisit('cryptVisited', async () => { await say('Der Geruch trifft dich zuerst. Süßlich. Schwer. Du kennst ihn aus zu vielen Kellern in Berlin.'); await RH.corvus('Kalt. So kalt. Kraa. Das Tor dort – sieben Mulden. Sieben Siegel. Und der Sarg rechts ist offen.'); }),
+      onEnter: firstVisit('cryptVisited', async () => { await say('Der Geruch trifft dich zuerst. Süßlich. Schwer. Du kennst ihn aus zu vielen Kellern in Berlin.'); await RH.corvus('Kalt hier unten, nicht wahr? Das Tor dort – sieben Mulden. Sieben Siegel. Und der Sarg rechts ist offen.'); }),
       exits: [
         { x: 1, y: 4, w: 2, h: 1, dir: 'up', to: 'kapelle', tx: 3.5, ty: 6, tdir: 0 },
         { x: 7, y: 3, w: 2, h: 1, dir: 'up', to: 'sanktum', tx: 5.5, ty: 7, tdir: 3, cond: () => !!F().doorOpen, deny: async () => { await RH.world.obj('tor').act(); } }
@@ -700,7 +700,7 @@
               RH.audio.sfx('stone');
               await say('Der Deckel des Sarkophags ist zur Seite geschoben. Darin liegt ein Leichnam unter einem grauen Tuch.');
               await RH.showDoc('morgenstern');
-              await RH.corvus('Kraa. Er war ein guter Mann. Er hat zu lange geschwiegen.');
+              await RH.corvus('Er war ein schwacher Mann. Er hat zwölf Jahre geschwiegen. Und dann wollte er reden.');
             } else await say('Morgensterns Leichnam. Die Fliegen haben ihn längst gefunden.');
             if (!RH.S.diary.includes('d12')) await RH.findDiary('d12', 'Unter den gefalteten Händen des Toten steckt ein Blatt. Die Tinte ist frisch.');
           } },
@@ -817,7 +817,7 @@
             w.go('innenhof', 6.5, 18, 3);
             await RH.wait(1.2);
             await say('Draußen. Regen. Der Innenhof, neben dem Holzschuppen. Du lebst.');
-            await RH.corvus('Kraa. Da bist du ja wieder. Du blutest, Hagen.');
+            await RH.corvus('Da bist du ja wieder. Du blutest, Hagen.');
           } },
         { t: 'jarshelf', x: 13.6, y: 9, act: async () => { await say('Ein Weinregal. Die meisten Flaschen sind leer. Eine fehlt.'); } },
         { t: 'crate', x: 14, y: 10.6 }, { t: 'crate', x: 6, y: 10.6 },
@@ -836,7 +836,7 @@
       ambient: [36, 34, 58],
       corvus: { x: 106, y: 81, lift: 30 },
       apparitions: [{ id: 'gal', x: 1.6, y: 6.6 }],
-      onEnter: firstVisit('galerieVisited', async () => { await RH.corvus('Das Obergeschoss. Musik, Labor, Sterne. Weyde, Krell, Holm – sie alle haben hier unterrichtet. Kraa. Und jetzt sind sie tot.'); }),
+      onEnter: firstVisit('galerieVisited', async () => { await RH.corvus('Das Obergeschoss. Musik, Labor, Sterne. Weyde, Krell, Holm – sie alle haben hier unterrichtet. Und jetzt sind sie tot.'); }),
       exits: [
         { x: 3, y: 2, w: 2, h: 1, dir: 'up', to: 'musikzimmer', tx: 7.5, ty: 9, tdir: 3 },
         lockExit({ x: 8, y: 2, w: 2, h: 1, dir: 'up', to: 'labor', tx: 7.5, ty: 9, tdir: 3 }, 'laborOpen', 'laborschluessel',
@@ -983,7 +983,7 @@
       name: 'Observatorium', map: fin(m), floors: { w: 'wood' }, wall: 'dome', music: 'observatory',
       ambient: [34, 38, 72],
       corvus: { x: 40, y: 161, lift: 16 },
-      onEnter: firstVisit('observatoryVisited', async () => { await RH.corvus('Hier oben war sie am glücklichsten. Kraa. Nacht für Nacht.'); }),
+      onEnter: firstVisit('observatoryVisited', async () => { await RH.corvus('Hier oben war sie am glücklichsten. Nacht für Nacht.'); }),
       exits: [{ x: 6, y: 11, w: 2, h: 1, dir: 'down', to: 'galerie', tx: 19.5, ty: 4, tdir: 0 }],
       lights: [{ x: 7, y: 3, r: 70, c: [120, 150, 230], i: 0.4 }],
       objs: [
@@ -996,7 +996,7 @@
               F().plateTaken = true;
               await say('An das Okular ist eine Plattenkamera montiert. Du ziehst vorsichtig die Kassette heraus.');
               RH.give('fotoplatte');
-              await RH.corvus('Nicht ans Licht halten! Kraa. Sie muss in die Dunkelkammer, ins Labor.');
+              await RH.corvus('Nicht ans Licht halten! Sie muss in die Dunkelkammer, ins Labor.');
               return;
             }
             if (F().telescopeSolved) { await say('Das Fernrohr zeigt auf die Leier. Wega funkelt im Okular.'); return; }

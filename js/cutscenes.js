@@ -1,5 +1,5 @@
 /* =========================================================================
-   RABENHORST – Zwischensequenzen: Prolog, Begegnung mit Corvus,
+   RABENHORST – Zwischensequenzen: Prolog, die Stimme in den Rohren,
    die Entscheidung, Epilog und Abspann
    ========================================================================= */
 'use strict';
@@ -76,35 +76,19 @@
 
   /* ---------------------------------------------------- Corvus erscheint */
   CS.meetCorvus = async function (w) {
-    RH.audio.sfx('flutter');
-    const perch = { x: 136, y: 81 - 48 };
-    const bird = { x: -20 + w.cam.x, y: w.cam.y + 30, f: 0 };
-    const spr = { y: 9999, draw: (c, X, Y, t) => { const fr = Math.floor(t * 10) % 2 ? 'fly1' : 'fly2'; c.drawImage(RH.ravenFrame(fr, bird.x > perch.x), Math.round(bird.x - 7 - X), Math.round(bird.y - 11 - Y)); } };
-    w.extraSprites = [spr];
-    const sx = bird.x, sy = bird.y;
-    for (let i = 0; i <= 70; i++) {
-      const k = i / 70;
-      bird.x = U.lerp(sx, perch.x + 60, k); bird.y = U.lerp(sy, perch.y + 40, k) - Math.sin(k * Math.PI) * 30;
-      await RH.wait(1 / 60);
-    }
-    for (let i = 0; i <= 30; i++) {
-      const k = U.easeOut(i / 30);
-      bird.x = U.lerp(perch.x + 60, perch.x, k); bird.y = U.lerp(perch.y + 40, perch.y, k);
-      await RH.wait(1 / 60);
-    }
-    w.extraSprites = null;
+    await RH.wait(0.4);
+    RH.audio.sfx('creak');
+    await RH.wait(0.8);
+    RH.audio.sfx('whisper');
+    await RH.say('Ein Knacken in der Wand neben der Standuhr. Dort ist ein messingnes Sprachrohr eingelassen. Aus seiner Öffnung kommt ein Rauschen. Wie Atem.');
     RH.S.f.metCorvus = true;
-    RH.audio.sfx('caw');
-    await RH.wait(0.5);
-    w.player.dir = U.dist(w.player.x, 0, perch.x, 0) < 12 ? 3 : (w.player.x > perch.x ? 1 : 2);
-    await RH.say('Du greifst nach dem Revolver. Ein Rabe landet auf der Standuhr und schüttelt den Regen aus den Federn.');
-    await RH.corvus('Kraa. Zwölf Jahre. Zwölf Jahre habe ich gewartet, Hagen.');
-    await voss('…Ich habe zu wenig geschlafen. Raben sprechen nicht.');
-    await RH.corvus('Nein? Dann bildest du dir mich eben ein. Kraa. Macht das einen Unterschied?');
-    await RH.say('Die Stimme klingt seltsam hohl. Als hallte sie durch ein langes Rohr.');
-    await RH.corvus('Ich kenne die Antworten auf seine Rätsel. Ich verrate sie dir nicht gleich – aber wenn du nicht weiterweißt, sprich mich an oder drücke {[H]}.');
-    await RH.corvus('Und jetzt: Er sagt, du sollst bei der Zeit beginnen. Kraa.');
-    RH.toast('Der Rabe gibt Hinweise: {[H]}');
+    await RH.corvus('Guten Abend, Hagen. Zwölf Jahre. Ich habe gewartet.');
+    await voss('Wer ist da? Zeigen Sie sich!');
+    await RH.corvus('Nein. Aber ich kenne die Antworten auf seine Rätsel. Wenn du nicht weiterweißt, sprich in eines der Rohre. Oder drück {[H]}. Ich höre dich überall in diesem Haus.');
+    await voss('Wer sind Sie?');
+    await RH.corvus('Beginn bei der Zeit, Hagen.');
+    await RH.say('Das Rauschen verstummt. Du legst die Hand auf das Rohr. Das Messing ist warm.');
+    RH.toast('Die Stimme aus den Rohren gibt Hinweise: {[H]}');
     RH.saveGame();
   };
 
@@ -124,22 +108,22 @@
       RH.give('ordensring');
       await RH.showDoc('aufraeumer_liste');
       await voss('Mein Name. Auf seiner Liste. Gleich unter Clara.');
-      if (f.metCorvus) await RH.corvus('Kraa. Jetzt hast du auch jemanden getötet, Hagen. Wie fühlt es sich an?');
+      if (f.metCorvus) await RH.corvus('Jetzt hast du auch jemanden getötet, Hagen. Wie fühlt es sich an?');
       p.x = 150 + 18; p.y = RH.TOWER_LEVEL_Y[0]; p.climb = false;
       tw.ambush = null;
     } else if (outcome === 'spared') {
       await voss('Polizei! Messer weg! Sofort!');
       await RH.say('Er zögert keinen Herzschlag. Er stürzt auf dich zu, das Messer tief, auf Höhe der Rippen –');
-      RH.audio.sfx('flutter'); await RH.wait(0.2); RH.audio.sfx('caw'); RH.shake(2, 0.5);
-      await RH.say('– und aus der Dunkelheit fällt ein schwarzer Schatten über ihn her. Flügel, Krallen, ein Schrei. Der Rabe hackt nach seinen Augen.');
-      await RH.say('Der Mann taumelt, schlägt um sich, schreit. Dann wirft er sich durch das Turmfenster hinaus aufs Dach. Glas splittert. Regen weht herein.');
+      RH.audio.sfx('creak'); await RH.wait(0.2); RH.audio.sfx('slam'); RH.shake(3, 0.5);
+      await RH.say('– und über euch kreischt eine Kette. Das Gegengewicht des Uhrwerks saust aus der Dunkelheit herab und trifft ihn an der Schulter.');
+      await RH.say('Der Mann taumelt, schreit, umklammert seinen Arm. Dann wirft er sich durch das Turmfenster hinaus aufs Dach. Glas splittert. Regen weht herein.');
       A.gone = true;
       await RH.wait(0.6);
       await RH.say('Auf den Dielen, wo er stand, liegt eine Karte. Sie ist an einer Ecke blutig.');
       RH.give('visitenkarte');
       await RH.showDoc('visitenkarte');
-      await RH.say('Aus einem Rohr in der Turmwand, ganz leise, fast zu leise: ein Pfiff. Der Rabe fliegt darauf zu und verschwindet in der Dunkelheit.');
-      await voss('Jemand hat den Vogel gerufen. Jemand hat mir gerade das Leben gerettet.');
+      await RH.say('Oben auf dem Balken, für einen Herzschlag im Licht deiner Lampe: eine Gestalt mit einer Laterne. Dann ist sie fort.');
+      await voss('Jemand hat die Kette gelöst. Jemand hat mir gerade das Leben gerettet.');
       tw.ambush = null;
     } else {
       // zu langsam: Messerstich, Ohnmacht, Erwachen im Keller
@@ -169,7 +153,7 @@
       await RH.say('Kälte. Steinboden unter deiner Wange. Der Geruch von Kohle und feuchtem Mauerwerk.');
       await RH.say('Deine Seite ist verbunden, mit Stoffstreifen, sorgfältig verknotet. Deine Hände sind an ein Rohr gefesselt.');
       await RH.say('»Nicht bewegen. Sie haben viel Blut verloren.«', { who: 'Stimme aus dem Rohr' });
-      await RH.say('Die Stimme kommt aus einem Sprachrohr in der Wand. Und sie klingt genau wie die des Raben.');
+      await RH.say('Die Stimme kommt aus einem Sprachrohr in der Wand. Es ist dieselbe Stimme, die dich die ganze Nacht geführt hat. Zum ersten Mal klingt sie wie eine Frau.');
       await voss('Wer sind Sie? Zeigen Sie sich!');
       await RH.say('Keine Antwort. Nur ein Luftzug aus dem Rohr. Dann Stille.');
       RH.saveGame();
@@ -209,13 +193,13 @@
     await clara('»Brenner wollte mich aufhalten. Ich habe ihn im Turm eingeschlossen. Er hat die Glocke geläutet, bis das Dach einstürzte. Die Leute im Dorf dachten, er schlage Alarm.«');
     await voss('Und Ihr Vater? Morgenstern?');
     await clara('»Wollte zur Polizei. Er hat zwei Tage gebraucht, um ohne sein Herzmittel zu sterben. Ich habe neben ihm gesessen und ihm vorgelesen.«');
-    await clara('»Die Stimme heute Nacht – das war ich. Vaters Sprachrohre, Vaters Rabe. Ich habe Sie geführt, Hagen. Von Siegel zu Siegel. Vater hat das Buch vor mir versteckt, hinter sieben Prüfungen, und mir fehlt die Geduld. Ihnen nicht. Sie sind ein so guter Hund.«');
+    await clara('»Die Stimme heute Nacht – das war ich. Vaters Sprachrohre. Ich habe Sie geführt, Hagen. Von Siegel zu Siegel. Vater hat das Buch vor mir versteckt, hinter sieben Prüfungen, und mir fehlt die Geduld. Ihnen nicht. Sie sind ein so guter Hund.«');
     if (f.sawTubes) await voss('Die Rohre in den Wänden. Ich habe sie gesehen. Ich habe es nicht sehen wollen.');
     if (f.shadowAimed) await clara('»' + (f.shadowAimed === 1 ? 'Einmal' : f.shadowAimed === 2 ? 'Zweimal' : 'Dreimal') + ' haben Sie heute Nacht auf mich gezielt. Und nie abgedrückt. Das habe ich mir gemerkt.«');
     else if (f.shadowSeen) await clara('»Sie haben mich gesehen heute Nacht. Im Licht Ihrer Lampe. Und dachten, Sie träumen. Sie träumen nicht, Hagen. Sie haben nie geträumt.«');
     if (f.shotLock) await clara('»Sie haben Brenners Schloss zerschossen. Kesslers Junge. Erst schießen, dann denken. Ich wusste, dass Sie sich nicht geändert haben.«');
     if (f.ambush === 'shot') await clara('»Sie haben den Mann von S. erschossen. Gut. Einer weniger, um den ich mich kümmern muss. Und jetzt haben Sie auch Blut an den Händen. Das macht uns ähnlicher.«');
-    else if (f.ambush === 'spared') await clara('»Der Rabe? Ich habe gepfiffen. Nicht Ihretwegen. Ein toter Kommissar öffnet keine Tore.«');
+    else if (f.ambush === 'spared') await clara('»Die Kette im Turm? Die habe ich gelöst. Nicht Ihretwegen. Ein toter Kommissar öffnet keine Tore.«');
     else if (f.ambush === 'stabbed') await clara('»Ich habe Sie aus dem Turm geschleift. Nicht aus Dankbarkeit. Ich brauchte Ihre Hände noch für die Siegel.«');
     if (RH.S.diary.length >= 12) await clara('»Vater hat aufgeschrieben, wer mich 1919 aus dem Feuer getragen hat. Ich habe gelacht, als ich es las. Ich hätte Sie brennen lassen.«');
     if (f.revolverTaken) {
@@ -315,12 +299,6 @@
         E: 'Brandt bleibt am Tor zurück und sieht euch nach. Neben dir geht Clara, die Kapuze tief im Gesicht. Sie summt.'
       };
       await RH.say('Hinter dir liegt Rabenhorst im ersten Grau der Morgendämmerung. ' + (DAWN[f.ending] || ''));
-      // Corvus fliegt ein letztes Mal
-      RH.audio.sfx('caw');
-      const bird = { x: 14 * TS, y: 3 * TS };
-      w.extraSprites = [{ y: 9999, draw: (c, X, Y, t) => c.drawImage(RH.ravenFrame(Math.floor(t * 10) % 2 ? 'fly1' : 'fly2', false), Math.round(bird.x - 7 - X), Math.round(bird.y - 11 - Y)) }];
-      for (let i = 0; i < 160; i++) { bird.x += 1.6; bird.y -= 0.5 + Math.sin(i / 8) * 0.3; await RH.wait(1 / 60); }
-      w.extraSprites = null;
       await RH.wait(0.6);
       await RH.fade(1, 2);
       RH.pop(w);
@@ -444,7 +422,7 @@
         const rows = [
           ['Spielzeit', U.fmtTime(S.time)],
           ['Uhrzeit im Kolleg', RH.clockText()],
-          ['Hinweise von Corvus', String(S.hintsUsed)],
+          ['Hinweise der Stimme', String(S.hintsUsed)],
           ['Tagebuchseiten', S.diary.length + ' / 12'],
           ['Siegel', RH.sealCount() + ' / 7']
         ];

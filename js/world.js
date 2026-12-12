@@ -1,6 +1,6 @@
 /* =========================================================================
    RABENHORST – Weltszene: Räume, Kollision, Spieler, Interaktion, Kamera,
-   Licht, Partikel, Raumwechsel, Rabe Corvus
+   Licht, Partikel, Raumwechsel
    ========================================================================= */
 'use strict';
 (function () {
@@ -410,7 +410,7 @@
           await RH.say(a.text || 'Für einen Herzschlag steht dort jemand im Lichtkegel. Ein langer Mantel, eine Kapuze, ein halbes Gesicht. Dann flackert die Lampe – und da ist niemand mehr.');
           await RH.say(a.voss || '…Ich habe zu wenig geschlafen.', { who: 'Voss' });
         }
-        if (f.shadowSeen === 1 && f.metCorvus) await RH.corvus('Kraa. Hast du das auch gesehen? …Ich nicht.');
+        if (f.shadowSeen === 1 && f.metCorvus) await RH.corvus('Hast du etwas gesehen, Hagen? Hier ist niemand. Nur wir zwei.');
       });
     }
     holdFire() {
@@ -548,7 +548,7 @@
     /* ================================================================ Rabe */
     ravenPos() {
       const S = RH.S;
-      if (!S || !S.f.metCorvus || this.hideRaven) return null;
+      if (true || !S || !S.f.metCorvus || this.hideRaven) return null; // kein Rabe mehr im Haus
       const p = this.def.corvus;
       if (!p) return null;
       const pos = typeof p === 'function' ? p() : p;
