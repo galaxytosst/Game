@@ -18,7 +18,8 @@
     y0: '#4a3510', y1: '#7a5a1c', y2: '#a8812e', y3: '#d4ab48', y4: '#f0d27a',
     b0: '#0b1020', b1: '#141c36', b2: '#22305a', b3: '#3a4d85', b4: '#6a82b8', b5: '#a9bde0',
     f0: '#c2501e', f1: '#f08a2e', f2: '#ffc15a', f3: '#fff0b0',
-    n0: '#7d8fae', n1: '#a9b9d2', n2: '#cfdbec', n3: '#eef3fa',
+    // ehemals Schnee, jetzt nasser Stein und Regenglanz
+    n0: '#2c333c', n1: '#3e4752', n2: '#5a6572', n3: '#7e8a98',
     sk0: '#8a5a44', sk1: '#c48a68', sk2: '#e3b08c',
     wh: '#f4efe4'
   };

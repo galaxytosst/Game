@@ -37,8 +37,9 @@
     await RH.wait(0.3);
     await RH.say('Du hältst das {Siegel der ' + RH.ART_NAMES[art] + '} in den Händen – eine schwere Messingscheibe mit dem Zeichen der Kunst und dem eingravierten Buchstaben »{' + RH.SEAL_LETTER[art] + '}«.');
     const n = RH.sealCount();
-    if (n === 7) await RH.corvus('Kraa! Alle sieben Siegel! Das Tor in der Krypta erwartet dich.');
-    else if (n === 1) await RH.corvus('Kraa! Das erste Siegel. Sechs fehlen noch. Im Journal [J] behältst du den Überblick.');
+    if (n === 7) await RH.corvus('Kraa. Alle sieben. Das Tor in der Tiefe wartet auf dich. Und nicht nur das Tor.');
+    else if (n === 1) await RH.corvus('Kraa. Das erste Siegel. Es klebt noch Blut daran. Sechs fehlen. Im Journal [J] behältst du den Überblick.');
+    else if (n === 4) await RH.corvus('Vier. Kraa. Du wirst schneller. So wie früher.');
   };
   RH.findDiary = async function (id, text) {
     if (RH.S.diary.includes(id)) return;
@@ -56,7 +57,7 @@
 
   /* --------------------------------------------------------- Gegenstände */
   RH.ITEMS = {
-    streichhoelzer: { name: 'Streichhölzer', desc: 'Eine Schachtel Schwedenhölzer aus der Manteltasche. Noch etwa ein Dutzend darin.' },
+    streichhoelzer: { name: 'Streichhölzer', desc: 'Schwedenhölzer aus dem alten Schulmantel. Die Schachtel riecht nach Petroleum.' },
     messingschluessel: { name: 'Messingschlüssel', desc: 'Ein kleiner, blank polierter Schlüssel mit eingraviertem »A« – für das Arbeitszimmer.' },
     bibliotheksschluessel: { name: 'Bibliotheksschlüssel', desc: 'Ein langer Bartschlüssel. Am Ring ein Lederanhänger: »Bibliotheca«.' },
     speisesaalschluessel: { name: 'Speisesaalschlüssel', desc: 'Ein schwerer Schlüssel mit einem Löffel als Griff. Er gehört zum Speisesaal.' },
@@ -81,59 +82,80 @@
     C: 'Chiffrierscheibe nach Alberti. Gebrauch: Die innere Scheibe um die {Schlüsselzahl} weiterdrehen. Den Geheimbuchstaben auf dem inneren Ring suchen, den Klartext außen ablesen.\nDer Schlüssel des Ordens ist stets {die Zahl der freien Künste}.',
     D: 'Dürer, Albrecht: »Melencolia I«, Kupferstich. Bemerkenswert das {magische Quadrat}: Jede Zeile, jede Spalte und jede Diagonale ergibt die Summe {34}. Dürer versteckte darin das Jahr des Stichs.',
     E: 'Euklid: Elemente, Bücher I–XIII. – Echo und Narziss, Ovid, Metamorphosen III.',
-    K: 'Kessler, Albrecht (Magister): »Über den Gehorsam der Schüler« (1898). Die Karte ist eingerissen.',
+    K: 'Kessler, Albrecht (Magister): »Über den Gehorsam der Schüler« (1898). Quer über die Karte, mit rotem Stift: {»Lektion VII«}.',
+    H: 'Hamburg, Kolleg St. Ansgar – Schwesterhaus? Verweis gestrichen. Prag, Wien: ebenso gestrichen.',
     L: 'Lyra (Leier), Sternbild des Sommerhimmels. Siehe Atlas Coelestis, Tafel V. – »Die Leier des Orpheus«, Ausleihe: {C. Wendt}, nie zurückgegeben.',
     M: 'Morgenstern, Elias: »Über die Tonkunst der Alten« (1902); »Sterne über Rabenhorst« (1911). Ein Lesezeichen: ein getrocknetes Edelweiß.',
-    O: 'Orden der Stillen Feder: Keine Einträge. Jemand hat mit Bleistift dazugeschrieben: »Natürlich nicht.«',
+    O: 'Orden der Stillen Feder: Keine Einträge. Jemand hat mit Bleistift dazugeschrieben: »Natürlich nicht.« – Daneben ein Kürzel: »S.«',
+    S: 'Stille Feder – siehe O. Sprachrohre, Einbau 1919: Rechnung an Prof. Morgenstern. »Für alle Räume einschließlich der Krypta.«',
     R: 'Rhetorica ad Herennium. – Rabenkunde: »Corvus corax, der Kolkrabe, kann menschliche Laute nachahmen.«',
     T: 'Tonkunde, kleine. Standort: {Musikzimmer}. – Teleskopbau für Liebhaber (1907).',
     V: 'Liber Veritatis – {Signatur gelöscht}. Vermerk in roter Tinte: »Entfernt auf Anordnung des Magisters, Winter 1871.«',
-    W: 'Wendt, Clara – Leserkarte. Ausgeliehen: Atlas Coelestis; Kleine Tonkunde; Ovid. Letzter Eintrag: 21. Dezember 1919.'
+    W: 'Wendt, Clara – Leserkarte. Ausgeliehen: Atlas Coelestis; Kleine Tonkunde; Ovid. Letzter Eintrag: 21. Dezember 1919. Darunter, mit frischer Tinte: {»zurückgegeben, 21. Dezember 1931«}.'
   };
 
   /* ---------------------------------------------------------- Dokumente */
   const D = RH.DOCS = {};
-  D.brief = { title: 'Ein Brief, versiegelt mit schwarzem Wachs', text:
-    'An dich, die beste Feder, die ich je unterrichten durfte –\n\n' +
-    'wenn du diese Zeilen liest, bin ich nicht mehr. Verzeih mir, dass ich dich in dieser Winternacht nach Rabenhorst gerufen habe – mein Notar hatte Anweisung, das Telegramm erst nach meinem Tod abzuschicken. Das Kolleg steht seit dem Brand leer, doch die Wahrheit, die es verbirgt, darf nicht mit mir begraben werden.\n\n' +
-    'Ich habe sieben Prüfungen hinterlassen, eine für jede der {sieben freien Künste}. Jede verwahrt ein Siegel. Nur wer alle sieben besitzt, öffnet das Tor in der Tiefe. Was dahinter liegt, musst du selbst beurteilen.\n\n' +
-    'Das Portal wird sich hinter dir schließen – nicht aus Bosheit, sondern weil man vor der Wahrheit nicht davonlaufen soll. Beginne bei der Zeit: Die alte Uhr in der Halle steht seit jener Nacht still. {Bring sie wieder in Gang.}\n\n' +
-    'Mein alter Rabe wird über dich wachen. Er weiß mehr, als er sagt.\n\n' +
-    'In Dankbarkeit,\nProf. Elias Morgenstern' };
+  D.brief = { title: 'Brief auf dem Tisch der Halle', text:
+    'Kommissar Voss,\n\n' +
+    'sechs Wochen jagen Sie mich nun. Sechs Lektionen habe ich erteilt, sechs Siegel genommen. Die Zeitungen nennen mich den {Lehrmeister}. Der Name gefällt mir.\n\n' +
+    'Die siebte Lektion beginnt heute Nacht. Hier, in dem Haus, in dem alles begann. Sie sind nicht zufällig hier, und Sie wissen das.\n\n' +
+    'Das Portal bleibt verschlossen, bis Sie verstanden haben. Die Siegel habe ich im Haus verborgen, so wie man hier alles verbirgt. Finden Sie alle {sieben}. Hinter dem Tor in der Tiefe wartet die Antwort.\n\n' +
+    'Beginnen Sie bei der Zeit. Die Uhr in dieser Halle steht still seit der Nacht, in der Sie zuletzt hier waren. {Bringen Sie sie in Gang.}\n\n' +
+    'Willkommen zurück.\n– E. M.' };
+  D.akte = { title: 'Ermittlungsakte »Lehrmeister«', text:
+    'Mordkommission Berlin, Kriminalkommissar H. Voss. Stand: 21.12.1931.\n\n' +
+    '{1. Augustin Falk}, Philologe, 9.11. – Zuhause am Schreibtisch. Mund mit schwarzem Faden vernäht. Auf der Brust ein Zettel: »schweigen – schwieg – geschwiegen«. Siegel {Grammatica}.\n\n' +
+    '{2. Eberhard Lind}, Landgerichtsrat, 15.11. – Erhängt im leeren Schwurgerichtssaal. In der Hand die Grabrede, die er 1919 in Rabenhorst hielt. Siegel {Rhetorica}.\n\n' +
+    '{3. Dorothea Krell}, Bankierswitwe, 22.11. – Am Rechenrahmen sitzend. Drei Kugeln mit ihrem Blut rot gefärbt. Siegel {Arithmetica}.\n\n' +
+    '{4. Cornelius Weyde}, Dirigent, 29.11. – Mit einer Violinsaite erdrosselt, im Orchestergraben der Staatsoper. Siegel {Musica}.\n\n' +
+    '{5. Friederike Asch}, Architektin, 6.12. – In einem mit Kreide gezogenen Kreis, der Zirkel in ihrer Brust. Siegel {Geometria}.\n\n' +
+    '{6. Beatrix Holm}, Astronomin, 13.12. – Unter der Kuppel der Sternwarte Treptow. Auf ihren Augen zwei Silbermünzen. Siegel {Astronomia}.\n\n' +
+    'Gemeinsamkeit: Alle sechs saßen 1919 im Rat des {Kollegs Rabenhorst}. An jedem Tatort fehlte ein Messingsiegel aus dem Besitz des Opfers.\n\n' +
+    'Offen: Wo ist das siebte Siegel (Dialectica)? Es gehört dem letzten lebenden Ratsmitglied – {Großmeister Albrecht Kessler}, 81. Kessler ist seit gestern unauffindbar.\n\n' +
+    'Randnotiz in Ihrer eigenen Schrift: »Warum schickt er mir Briefe? Warum mir?«' };
   D.zeitung = { title: 'Zeitungsausschnitt, 24. Dezember 1919', text:
     '{GROSSFEUER IM KOLLEG RABENHORST}\n\n' +
-    'In der Nacht vom 22. auf den 23. Dezember brach im Ostflügel des ehrwürdigen Kollegs Rabenhorst ein Feuer aus. Zwei Menschen fanden den Tod: die Studentin {Clara Wendt} (18) und der Hausmeister {Ignaz Brenner}.\n\n' +
-    'Nach Auskunft des Magisters Albrecht Kessler sei eine umgestürzte Kerze die Ursache gewesen. Augenzeugen berichten, die große Standuhr in der Eingangshalle sei in jener Nacht um {zehn vor drei} stehen geblieben – genau zu der Stunde, als die Glocke Alarm schlug.\n\n' +
-    'Das Kolleg wird bis auf Weiteres geschlossen.' };
+    'In der Nacht vom 22. auf den 23. Dezember brach im Ostflügel des Internats Rabenhorst ein Feuer aus. Zwei Menschen fanden den Tod: die Schülerin {Clara Wendt} (18) und der Hausmeister {Ignaz Brenner}.\n\n' +
+    'Ein Primaner wurde bewusstlos im Schnee vor dem Ostflügel gefunden und überlebte. An die Nacht kann er sich nicht erinnern.\n\n' +
+    'Magister Albrecht Kessler sprach von einer umgestürzten Petroleumlampe. Die große Standuhr in der Eingangshalle blieb um {zehn vor drei} stehen, als das Feuer die Hauptleitung erreichte.\n\n' +
+    'Das Kolleg wird geschlossen.' };
   D.inschrift = { title: 'Messingtafel über dem Kamin', text:
     '{SEPTEM ARTES LIBERALES}\nDie sieben freien Künste, in der Ordnung, in der sie gelehrt werden:\n\n' +
     'Das Trivium – die Künste des Wortes:\n   I. Grammatica   II. Dialectica   III. Rhetorica\n\n' +
     'Das Quadrivium – die Künste der Zahl:\n   IV. Arithmetica   V. Musica   VI. Geometria   VII. Astronomia\n\n' +
-    '»Was der Reihe nach erlernt wird, öffnet der Reihe nach.«' };
-  D.portal = { title: 'Eingeritzt in das Portal', text: 'Unter dem Türklopfer, kaum lesbar, mit einem Messer in das Holz geritzt:\n\n»{NIHIL OCCULTUM QUOD NON REVELABITUR}«\n\nNichts ist verborgen, das nicht offenbar werden wird.' };
+    'Darunter hat jemand mit einem Messer etwas in das Holz geritzt: »Und welche Kunst lehrt das Schweigen?«' };
+  D.portal = { title: 'Eingeritzt in das Portal', text: 'Unter dem Türklopfer, tief in das Holz geschnitten:\n\n»{NIHIL OCCULTUM QUOD NON REVELABITUR}«\n\nNichts ist verborgen, das nicht offenbar werden wird.\n\nDie Schnitte sind frisch. Holzspäne liegen noch auf der Schwelle.' };
   D.notiz_sessel = { title: 'Zettel auf dem Lesesessel', text:
-    'Für mein vergessliches Ich:\n\nDie Schreibtischlade hat ein Buchstabenschloss bekommen. Das Wort ist der {Name meines treuesten Gefährten} – wer ihn kennt, kennt auch das Schloss.\n\nDie Bibliothek bleibt verschlossen, bis sich jemand Würdiges findet.\n\n– E. M.' };
-  D.kaefig = { title: 'Messingschild am Vogelkäfig', text: '{CORVUS}\n\nTreuer Wächter dieses Hauses\nseit dem Winter 1911\n\n»Er spricht wenig und vergisst nichts.«' };
-  D.leeres_blatt = { title: 'Ein leeres Blatt', text: 'Das Papier scheint unbeschrieben. Doch es ist leicht gewellt, als wäre es einmal feucht gewesen, und es riecht ganz schwach nach {Zitrone}.\n\nHält man es schräg gegen das Licht, ahnt man Linien – aber lesen kann man nichts. Vielleicht braucht es {Wärme}.' };
+    'Ein Zettel in Morgensterns zittriger Altersschrift, datiert Juni 1931:\n\n»Die Schreibtischlade hat ein Buchstabenschloss bekommen. Das Wort ist der {Name meines treuesten Gefährten}.\n\nSie fragt jede Nacht, ob ich es ihnen erzählen werde. Ich weiß es nicht mehr. Ich bin müde.«\n\n– E. M.' };
+  D.kaefig = { title: 'Messingschild am Vogelkäfig', text: '{CORVUS}\n\nTreuer Wächter dieses Hauses\nseit dem Winter 1911\n\nDie Käfigtür steht offen. Am Boden: Federn, getrocknetes Fleisch – und eine frische Schale Wasser. Jemand versorgt den Vogel.' };
+  D.leeres_blatt = { title: 'Ein leeres Blatt', text: 'Das Papier scheint unbeschrieben. Doch es ist leicht gewellt, als wäre es einmal feucht gewesen, und es riecht schwach nach {Zitrone}.\n\nEin alter Trick, den jeder Schuljunge kennt. Das Blatt braucht {Wärme}.' };
   D.zitronenbrief = { title: 'Das erwärmte Blatt', ink: P.w2, text:
-    'In der Hitze des Feuers sind bräunliche Buchstaben erschienen – Geheimtinte aus Zitronensaft:\n\n' +
-    '»Die {Melancholie} trägt ihr Jahr {unter sich} – in der {Mitte}, versteckt unter Tinte.\n\nWer es entziffert, öffnet, was hinter mir hängt.\n\nDie {Lupe} liegt bei den Büchern.«' };
+    'In der Hitze erscheinen bräunliche Buchstaben – Geheimtinte aus Zitronensaft:\n\n' +
+    '»Die {Melancholie} trägt ihr Jahr {unter sich} – in der {Mitte}, versteckt unter Tinte. Wer es entziffert, öffnet, was hinter dem Toten hängt.\n\nDie {Lupe} liegt bei den Büchern.\n\nPS: Sie haben früher schneller gedacht, Hagen.«' };
   D.pult = { title: 'Notiz am Lesepult', text:
-    'Für den Gebrauch durch Ordensmitglieder:\n\nDie Scheibe ruht dort, wo die Chiffren schlafen – im {Zettelkatalog}, unter dem {ersten Buchstaben} dessen, was sie ist.\n\nWer ihr Geheimnis lüftet, ziehe die Bände, die die Vitrine verlangt – {in genau dieser Reihenfolge}.' };
+    'Mit Schreibmaschine getippt, ohne Unterschrift:\n\n»Die Scheibe ruht dort, wo die Chiffren schlafen – im {Zettelkatalog}, unter dem {ersten Buchstaben} dessen, was sie ist.\n\nDann ziehen Sie die Bände, die die Vitrine verlangt – {in genau dieser Reihenfolge}. Falk hat sie mir damals beigebracht. Bevor ich ihm den Mund zunähte.«' };
   D.vitrine = { title: 'Inschrift auf der Vitrine', text:
-    'In den Messingrahmen der Vitrine sind drei Wörter graviert. Keines davon ist Deutsch oder Latein:\n\n          {UHJOA · TLLY · ISBA}\n\nDarunter, kleiner: »Ziehe der Reihe nach, was dir die Worte nennen.«' };
-  D.katalog_c = { title: 'Karteikarte »C«', text: RH.CATALOG.C };
-  D.tischordnung = { title: 'Notiz von Augustin Falk', text:
-    'Erinnerung an das letzte Mahl des Rates, Winter 1871.\nWer die Ordnung wiederherstellt, erhält, was unter dem Tisch liegt.\n\n' +
-    '· Ich, {Falk}, saß wie stets an der {Fensterseite}, ganz im {Westen}.\n' +
-    '· Die {Astronomin} saß {nicht} an der Fensterseite – sie wollte die Sterne später vom Turm aus sehen.\n' +
+    'In den Messingrahmen der Vitrine sind drei Wörter graviert. Die Gravur ist neu:\n\n          {UHJOA · TLLY · ISBA}\n\nDarunter, kleiner: »Ziehe der Reihe nach, was dir die Worte nennen.«' };
+  D.katalog_c = { title: 'Karteikarte »C«', text: 'Chiffrierscheibe nach Alberti. Gebrauch: Die innere Scheibe um die {Schlüsselzahl} weiterdrehen. Den Geheimbuchstaben auf dem inneren Ring suchen, den Klartext außen ablesen.\nDer Schlüssel des Ordens ist stets {die Zahl der freien Künste}.' };
+  D.kessler = { title: 'Leichenschau: Albrecht Kessler', text:
+    'Kessler sitzt am Kopfende der Tafel, als hätte er den Vorsitz. Er ist seit höchstens {zwei Stunden} tot. Das Blut ist noch nicht ganz geronnen.\n\n' +
+    'Ein tiefer Schnitt am Hals, sauber, von links nach rechts. Der Täter stand hinter ihm. Keine Abwehrverletzungen – er hat seinen Mörder gekannt oder nicht kommen hören.\n\n' +
+    'Vor ihm liegen zwei Karten. Auf der einen steht {WAHR}, auf der anderen {FALSCH}. Beide sind unbeschrieben auf der Rückseite.\n\n' +
+    'Sein Siegelring fehlt. Am Finger nur ein heller Streifen Haut.\n\n' +
+    'Der Mörder ist noch im Haus.' };
+  D.tischordnung = { title: 'Karte neben Kesslers Teller', text:
+    '»Kommissar, rekonstruieren Sie die Tafel vom 22. Dezember 1919. Der Rat speiste hier, während der Ostflügel brannte. Niemand stand auf.\n\n' +
+    '· {Falk} saß wie stets an der {Fensterseite}, ganz im {Westen}.\n' +
+    '· Die {Astronomin} saß {nicht} an der Fensterseite.\n' +
     '· Der {Musiker} saß an der Fensterseite, ganz im {Osten}.\n' +
     '· Die {Mathematikerin} saß {zwischen zwei Herren}.\n' +
-    '· Die {Geometerin} saß mir {genau gegenüber}.\n' +
-    '· Der {Rhetor} saß dem {Musiker} gegenüber.' };
+    '· Die {Geometerin} saß Falk {genau gegenüber}.\n' +
+    '· Der {Rhetor} saß dem {Musiker} gegenüber.\n\n' +
+    'Kessler saß am Kopfende. Er sitzt dort immer noch.«' };
   D.schuppen = { title: 'Zettel im Holzschuppen', text:
-    'Turmschlüssel wieder mal verlegt. Hab ein {Zahlenschloss} an die Turmtür gehängt.\n\nDie Zahl ist das {Geburtsjahr unseres Fräuleins Clara} – die hat mir so oft beim Uhrwerk geholfen, das vergess ich nie.\n\n– I. Brenner, Hausmeister' };
-  D.redner = { title: 'Sockel der Rednerbüste', text: '{RHETORICA}\n\n»Ich spreche nur zu dem, der antwortet. Vier Fragen stelle ich; wer viermal richtig antwortet, dem öffne ich den Mund.«' };
+    'Vergilbt, mit Reißzwecke an die Tür geheftet:\n\nTurmschlüssel wieder verlegt. Hab ein {Zahlenschloss} an die Turmtür gehängt. Die Zahl ist das {Geburtsjahr unseres Fräuleins Clara} – die hat mir so oft beim Uhrwerk geholfen, das vergess ich nie.\n– I. Brenner, Hausmeister, 1919\n\nAuf dem Boden des Schuppens: ein leerer {Petroleumkanister}. Daneben frische Fußspuren im Matsch. Kleine Füße.' };
+  D.redner = { title: 'Sockel der Rednerbüste', text: '{RHETORICA}\n\n»Ich spreche nur zu dem, der antwortet. Vier Fragen stelle ich; wer viermal richtig antwortet, dem öffne ich den Mund.«\n\nJemand hat Eberhard Linds Namen unter die Inschrift gekratzt und durchgestrichen.' };
   D.kapelle = { title: 'Tafel neben dem Altar', text:
     '»Das Licht der Wahrheit fällt durch das {westlichste Fenster}. Lenke es durch das Haus Gottes, bis es den {Kristall} erreicht.\n\nDie Spiegel gehorchen der Hand, die sie dreht.«\n\n(Jeder Spiegel lässt sich drehen. Ein Spiegel lenkt den Lichtstrahl um einen rechten Winkel ab.)' };
   D.turm_tafel = { title: 'Wartungsvorschrift für das Uhrwerk', text:
@@ -146,43 +168,49 @@
     'Das große Ersatzrad liegt zur Wartung in der {Werkstatt im Labor}.' };
   D.tonkunde = { title: '»Kleine Tonkunde« – aufgeschlagen', text:
     '{Von den deutschen Tonnamen}\n\nDie weißen Tasten heißen C, D, E, F, G, A und {H}. Was der Engländer »B« nennt, heißt bei uns {H}; unser {B} ist der Ton einen Halbton darunter.\n\n' +
-    'Erhöhte Töne erhalten die Endung -is (Cis, Fis), erniedrigte die Endung -es: so wird aus E das {Es}, gesprochen wie der Buchstabe {S}.\n\n' +
-    '{Von Wörtern in Tönen}\n\nSo lassen sich Wörter spielen: B-A-C-H ist eine berühmte Tonfolge. Schumann schrieb A-S-C-H, indem er für das S den Ton {Es} setzte.' };
+    'Erniedrigte Töne erhalten die Endung -es: so wird aus E das {Es}, gesprochen wie der Buchstabe {S}.\n\n' +
+    '{Von Wörtern in Tönen}\n\nSo lassen sich Wörter spielen: B-A-C-H ist eine berühmte Tonfolge. Schumann schrieb A-S-C-H, indem er für das S den Ton {Es} setzte.\n\nAm Rand, mit Bleistift: »Weyde hat das nie verstanden.«' };
   D.notenblatt = { title: 'Notenblatt auf dem Flügel', text:
-    'Ein Blatt ohne Noten. Nur fünf leere Takte, und darüber in Morgensterns feiner Schrift:\n\n          »{Spiele, was vom Feuer blieb.}«\n\nIn der Ecke eine kleine Zeichnung: ein Häufchen grauer Staub und eine erloschene Kerze.' };
+    'Ein Blatt ohne Noten. Fünf leere Takte, und darüber, in Blockbuchstaben:\n\n          »{Spiele, was vom Feuer blieb.}«\n\nDas Papier ist an den Rändern angesengt. An einer Ecke klebt ein Stück verkohlter Haut. Oder Leder. Du willst es nicht genauer wissen.' };
   D.entwickler = { title: 'Anleitung zur Plattenentwicklung', text:
     'Die belichtete Platte nur bei {Rotlicht} handhaben!\n\n' +
     'Für eine Platte genau {4 Maß} Entwickler in die Schale gießen – zu viel verschleiert das Bild, zu wenig lässt es blass.\n\n' +
-    'Zur Verfügung stehen: die {Vorratsflasche (8 Maß, voll)}, ein Messbecher zu {5} und einer zu {3 Maß}. Eine weitere Teilung gibt es nicht. Durch geschicktes Umgießen findet sich jedes Maß.' };
-  D.labor_tafel = { title: 'Kreidetafel im Labor', text: 'Kreide, verwischt:\n\n»8 – 5 – 3 … {4?}«\n\nDarunter in Claras runder Schrift: »Nicht schätzen, Herr Professor! Umgießen!«' };
-  D.observatorium = { title: 'Kärtchen am Teleskop', text: 'An das Messinggehäuse geklemmt:\n\n»Richte mich dorthin, {wohin sie blickte} – Sternbild und hellster Stern. Die letzte Aufnahme liegt noch in der Kamera.«\n\n– E. M.' };
-  D.galerie = { title: 'Messingschild unter dem Porträt', text: '{Clara Wendt}\n1901 – 1919\n\n»Sie hörte die Musik der Sphären.«' };
-  D.krypta = { title: 'Inschrift über dem Tor', text: '{NIHIL OCCULTUM QUOD NON REVELABITUR}\n\nSieben Vertiefungen sind im Halbkreis in den Stein gearbeitet, nummeriert von I bis VII.' };
-  D.letzter_brief = { title: 'Morgensterns letzter Brief', text:
-    'Du hast es geschafft. Ich wusste es.\n\n' +
-    'Vor dir liegt der {Liber Veritatis}. Seit 1871 verzeichnet er die »Prüfungen« des Ordens der Stillen Feder: Schüler, die man nachts in den Winterwald, auf das Turmdach, in die Krypta schickte. Drei kehrten im Winter 1871 nicht zurück. Der junge Assistent, der sie hinausschickte, hieß {Albrecht Kessler}.\n\n' +
-    'Clara fand das Buch. Kessler wusste es. In der Nacht des 22. Dezember 1919 ließ er den Ostflügel brennen, um es zu vernichten. Clara rettete es hierher – und lief zurück, um Brenner zu holen. Keiner von beiden kam heraus.\n\n' +
-    '{Clara war meine Tochter.} Ich habe es ihr zu spät gesagt.\n\n' +
-    'Kessler ist heute Großmeister des Ordens und ein angesehener Mann. Mit diesem Buch kann man ihn zur Rechenschaft ziehen – und den Orden zerstören, dem auch du einmal angehören solltest. Oder man bewahrt das Schweigen, wie es der Orden seit jeher tut, und wird selbst sein Magister, um ihn von innen zu ändern.\n\n' +
-    'Ich kann diese Wahl nicht mehr treffen. Du kannst es.\n\n– Elias Morgenstern' };
-  D.liber = { title: 'Liber Veritatis – eine Seite', text:
-    'Winter 1871. Prüfung der Standhaftigkeit.\n\nJ. Albers, 16 Jahre – in den Wald geschickt. {Nicht zurückgekehrt.}\nM. Roth, 17 Jahre – auf das Turmdach. {Gestürzt.}\nH. Lenz, 15 Jahre – in die Krypta eingeschlossen. {Erfroren.}\n\nAufsicht: A. Kessler, Assistent.\n\nDarunter, in einer anderen, zitternden Schrift: »Möge Gott uns vergeben, denn die Welt wird es nicht erfahren.«' };
+    'Zur Verfügung stehen: die {Vorratsflasche (8 Maß, voll)}, ein Messbecher zu {5} und einer zu {3 Maß}. Durch geschicktes Umgießen findet sich jedes Maß.' };
+  D.labor_tafel = { title: 'Kreidetafel im Labor', text: 'Alte Kreide, verwischt:\n\n»8 – 5 – 3 … {4?}«\n\nDarunter in runder Mädchenschrift: »Nicht schätzen, Herr Professor! Umgießen!«\n\nUnd darunter, mit frischer Kreide, in derselben Schrift: »Immer noch nicht schätzen.«' };
+  D.observatorium = { title: 'Kärtchen am Teleskop', text: 'An das Messinggehäuse geklemmt:\n\n»Richte mich dorthin, {wohin sie blickte} – Sternbild und hellster Stern. Holm hat die Platte belichtet, in ihrer letzten Nacht hier oben. Sie steckt noch in der Kamera.«' };
+  D.galerie = { title: 'Messingschild unter dem Porträt', text: '{Clara Wendt}\n1901 – 1919\n\n»Sie hörte die Musik der Sphären.«\n\nDie Leinwand ist an einer Stelle aufgeschlitzt – quer über das Gesicht. Der Schnitt ist alt.' };
+  D.krypta = { title: 'Inschrift über dem Tor', text: '{NIHIL OCCULTUM QUOD NON REVELABITUR}\n\nSieben Vertiefungen sind im Halbkreis in den Stein gearbeitet, nummeriert von I bis VII. Unter dem Tor dringt Kerzenlicht hervor. Jemand ist dahinter.' };
+  D.morgenstern = { title: 'Leichenschau: der offene Sarkophag', text:
+    'Unter dem Leichentuch liegt ein alter Mann. Die Haut ist pergamentartig, eingefallen. Er ist seit {Monaten} tot – kühl und trocken gelagert.\n\n' +
+    'Auf dem Sargdeckel, mit Kreide: {Prof. Elias Morgenstern, 1858 – 1931}.\n\n' +
+    'Morgenstern ist tot. Schon seit dem Sommer. Er kann die Briefe nicht geschrieben haben.\n\n' +
+    'Wer ist dann {E. M.}?\n\n' +
+    'Neben dem Leichnam liegt ein Strauß Trockenblumen. Und ein Zettel: »Ich habe dich zu den anderen gelegt, Vater. Bald ist es vorbei.«' };
+  D.liber = { title: 'Liber Veritatis – die letzten Seiten', text:
+    'Winter 1871. Prüfung der Standhaftigkeit.\nJ. Albers, 16 – in den Wald geschickt. {Nicht zurückgekehrt.}\nM. Roth, 17 – auf das Turmdach. {Gestürzt.}\nH. Lenz, 15 – in die Krypta eingeschlossen. {Erfroren.}\nAufsicht: A. Kessler.\n\n' +
+    '…\n\n' +
+    '22. Dezember 1919. Maßnahme gegen die Schülerin C. Wendt, die dieses Buch entwendet hat. Beschluss des Rates: einstimmig.\n' +
+    'Ausführung: {H. Voss, Primaner}, trug auf Anweisung des Magisters zwei Kanister Petroleum in den Ostflügel.\n' +
+    'Ergebnis: Ostflügel zerstört. C. Wendt, I. Brenner tot. Das Buch gilt als verbrannt.\n\n' +
+    'Gez. A. Kessler, Magister.' };
+  D.drohung = { title: 'Zettel in der Tasche des Toten', text:
+    'In Kesslers Westentasche, mehrfach gefaltet, ein Telegramm vom 19. Dezember 1931:\n\n»RABENHORST IST NUR DAS ERSTE HAUS STOP DIE BRUDERSCHAFT IN HAMBURG PRAG UND WIEN WEISS BESCHEID STOP SCHWEIGEN SIE WEITER STOP – S.«\n\nWer ist {S.}?' };
 
   /* ---------------------------------------------------------- Tagebuch */
   RH.DIARY_ORDER = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8', 'd9', 'd10', 'd11', 'd12'];
-  const DI = (id, date, text) => { D[id] = { title: 'Claras Tagebuch – ' + date, text, diary: true, ink: P.b1 }; };
-  DI('d1', '2. September 1919', 'Heute bin ich in Rabenhorst angekommen. Das Haus ist alt und kalt und wunderschön. Die anderen Mädchen tuscheln über mich, weil ich ein Stipendium habe und keinen Vater.\n\nProfessor Morgenstern hat mich in der Halle empfangen, neben der großen Uhr. Er hat mich angesehen, als würde er mich kennen. Er sagte: »Willkommen zu Hause.« Seltsam.');
-  DI('d2', '19. September 1919', 'Es gibt einen geheimen Orden im Kolleg! Die »Stille Feder«. Die Besten werden eingeladen, heißt es, und müssen nachts Prüfungen bestehen.\n\nIch habe Professor Morgenstern gefragt. Er ist ganz blass geworden und hat den Globus so heftig gedreht, dass er fast vom Ständer fiel. »Halte dich fern davon, Clara. Versprich es mir.«');
-  DI('d3', '8. Oktober 1919', 'In der Bibliothek, hinter der dritten Regalreihe, habe ich eine alte Ausleihliste gefunden. Ein Buch namens »{Liber Veritatis}« wurde 1871 »auf Anordnung des Magisters« entfernt.\n\nIm selben Winter sind drei Schüler gestorben. Ein Unfall, steht in der Chronik. Drei Unfälle in einem Winter?');
-  DI('d4', '30. Oktober 1919', 'Die sechs Porträts im Speisesaal sind der Rat des Ordens von 1871. Sie aßen in jener Nacht zusammen, während draußen die Schüler ihre Prüfungen ablegten.\n\nAuf keinem der Bilder ist Kessler zu sehen. Aber in der Chronik steht, er habe in jener Nacht »die Aufsicht« gehabt. Er war damals kaum älter als ich.');
-  DI('d5', '14. November 1919', 'Ich habe Mamas Briefe noch einmal gelesen. Sie schreibt von einem »E.«, der Musik und Sterne liebte und den sie nicht heiraten durfte.\n\nProfessor Morgenstern liebt die Musik und die Sterne. Er hat Mamas Augenfarbe sofort gewusst, ohne dass ich sie ihm genannt habe. Ich traue mich nicht, ihn zu fragen.');
-  DI('d6', '27. November 1919', 'Kessler hat mich heute nach der Andacht in der Kapelle abgefangen. Er stand ganz nah, ich konnte den Tabak riechen.\n\n»Neugier, Fräulein Wendt, ist eine Tugend für Katzen. Und wir wissen, wie es den Katzen ergeht.«\n\nIch habe gezittert, bis ich in meinem Zimmer war.');
-  DI('d7', '3. Dezember 1919', 'Herr Brenner nimmt mich manchmal mit in den Uhrturm. Er sagt, ich hätte »Uhrmacherhände«. Heute haben wir das große Rad ausgebaut, weil es klemmt; es liegt jetzt im Labor zur Reparatur.\n\nVon hier oben sieht man das ganze Kolleg. Brenner sagt, er habe 1871 schon hier gearbeitet. Er habe die Jungen gesehen, wie sie in den Wald gingen. Dann hat er lange nichts mehr gesagt.');
-  DI('d8', '10. Dezember 1919', 'Er hat es mir gesagt. In der Galerie, vor meinem Porträt, das er heimlich hat malen lassen.\n\n{Er ist mein Vater.}\n\nIch habe geweint und gelacht und ihn umarmt. Er hat gesagt, er habe sich zwanzig Jahre lang geschämt. Ich habe gesagt, dafür haben wir jetzt keine Zeit mehr. Wir haben noch so viele Jahre.');
-  DI('d9', '15. Dezember 1919', 'Ich komponiere ein Stück für Vater, zu Weihnachten. Es beginnt mit einem Motiv aus Buchstaben, wie bei Schumann.\n\nKessler kam heute ins Musikzimmer und blieb hinter mir stehen. »Schön«, sagte er. »Papier brennt übrigens auch sehr schön.« Dann ging er.');
-  DI('d10', '18. Dezember 1919', 'Vater und ich fotografieren nachts die Sterne. Mein liebstes Sternbild ist die {Leier} – die Leier des Orpheus, der in die Unterwelt hinabstieg, um seine Liebste zurückzuholen.\n\nVater sagt, ich habe ein gutes Auge. Die Platten entwickeln wir unten im Labor bei Rotlicht. Er misst immer Pi mal Daumen, ich rechne nach.');
-  DI('d11', '20. Dezember 1919', 'Letzte Aufnahme des Jahres. Ich habe das Fernrohr auf meine Leier gerichtet, auf {Wega}, den hellsten Stern, wie immer zuerst. Die Platte steckt noch in der Kamera; wir entwickeln sie nach Weihnachten.\n\nIch habe das Buch gefunden. Den Liber Veritatis. Es lag in Kesslers Schrank. Ich habe es mitgenommen. Morgen erzähle ich Vater alles.');
-  DI('d12', '22. Dezember 1919, nachts', 'Ich schreibe hier unten in der Krypta, beim Kerzenlicht.\n\nRauch. Der ganze Ostflügel brennt. Ich habe das Buch hierher gebracht, hinter das alte Tor, wo es niemand sucht. Vater weiß, wo.\n\nHerr Brenner ist noch oben im Turm, er hat Alarm geläutet. Er kommt nicht allein heraus, sein Bein –\n\nIch gehe zurück und hole ihn. Es ist nicht weit.\n\nWenn jemand dies findet: Die Wahrheit muss ans Licht. Für die drei Jungen. Für Brenner. Für');
+  const DI = (id, date, text) => { D[id] = { title: 'Tagebuch C. W. – ' + date, text, diary: true, ink: P.b1 }; };
+  DI('d1', '2. September 1919', 'Mein erster Tag in Rabenhorst. Das Haus ist kalt und riecht nach Bohnerwachs und alten Büchern.\n\nProfessor Morgenstern hat mich in der Halle empfangen, neben der großen Uhr. Er hat mich angesehen, als würde er mich kennen.\n\nIm Treppenhaus stand ein großer, stiller Junge aus der Prima und hat mir den Koffer getragen, ohne ein Wort. {H.} heißt er. Die anderen sagen, er sei Kesslers Liebling.');
+  DI('d2', '19. September 1919', 'Es gibt einen Orden im Kolleg. Die »Stille Feder«. Die Besten werden eingeladen und müssen nachts Prüfungen bestehen.\n\nIch habe den Professor gefragt. Er ist ganz blass geworden. »Halte dich fern davon, Clara. Versprich es mir.«\n\nH. ist schon aufgenommen. Er hat es mir nicht gesagt, aber ich habe den Ring gesehen.');
+  DI('d3', '8. Oktober 1919', 'In der Bibliothek habe ich eine alte Ausleihliste gefunden. Ein Buch namens »{Liber Veritatis}« wurde 1871 »auf Anordnung des Magisters« entfernt.\n\nIm selben Winter starben drei Schüler. Drei Unfälle in einem Winter. Ihre Gräber liegen im Innenhof. Niemand bringt ihnen Blumen.');
+  DI('d4', '30. Oktober 1919', 'Der Rat tagt jeden Donnerstag im Speisesaal. Falk, Lind, Krell, Weyde, Asch, Holm. Und Kessler am Kopfende.\n\nIch habe an der Tür gelauscht. Sie sprachen über mich. Kessler sagte: »Das Mädchen stellt zu viele Fragen.« Holm lachte. Weyde sagte gar nichts. Das war das Schlimmste.');
+  DI('d5', '14. November 1919', 'Ich habe Mamas Briefe noch einmal gelesen. Sie schreibt von einem »E.«, der Musik und Sterne liebte und den sie nicht heiraten durfte.\n\nProfessor Morgenstern liebt die Musik und die Sterne. Ich traue mich nicht, ihn zu fragen.');
+  DI('d6', '27. November 1919', 'Kessler hat mich nach der Andacht in der Kapelle abgefangen. Er stand ganz nah, ich konnte den Tabak riechen.\n\n»Neugier, Fräulein Wendt, ist eine Tugend für Katzen. Und wir wissen, wie es den Katzen ergeht.«\n\nH. stand hinter ihm und sah zu Boden.');
+  DI('d7', '20. Dezember 1919', 'Ich habe das Buch. Es lag in Kesslers Schrank. Herr Brenner hat mir geholfen, er hatte den Schlüssel.\n\nEs stehen Namen darin. So viele Namen. Nicht nur 1871. Auch 1888. 1897. 1906.\n\nMorgen bringe ich es zur Polizei. Brenner sagt, ich soll mich bis dahin im Turm verstecken.');
+  DI('d8', '21. Dezember 1919', 'Ich habe Vater das Buch gezeigt. Vor meinem Porträt in der Galerie hat er mir endlich gesagt, was ich längst ahnte.\n\n{Er ist mein Vater.}\n\nMorgen fahren wir zusammen nach Berlin, zur Polizei. Morgen ist alles vorbei. Wir haben noch so viele Jahre, habe ich gesagt.');
+  DI('d9', '4. August 1931', 'Zwölf Jahre habe ich nicht in dieses Buch geschrieben.\n\nVater ist tot. Ich habe ihn unten zu den anderen gelegt, damit er in meiner Nähe bleibt. Zwölf Jahre hat er mich versteckt, mein Gesicht verbunden, mich gefüttert wie den Raben. Er wollte, dass ich vergesse.\n\nIch habe nicht vergessen.');
+  DI('d10', '10. November 1931', 'Falk war der Erste. Er hat nicht geschrien. Er hat versucht, mir zu erklären, dass es damals »notwendig« war.\n\nIch habe ihm den Mund zugenäht. Dann war es still.\n\nEs war leichter, als ich dachte. Das macht mir Angst.');
+  DI('d11', '20. November 1931', 'Die Polizei hat einen Kommissar auf den Fall gesetzt. Ich habe seinen Namen in der Zeitung gelesen und mich setzen müssen.\n\n{Hagen Voss.}\n\nEr weiß es nicht mehr. Ich habe ihn auf dem Präsidium beobachtet. Er sieht durch die Welt hindurch wie durch Glas.\n\nEr wird kommen, wenn ich ihn rufe. Er muss.');
+  DI('d12', '21. Dezember 1931', 'Kessler ist im Haus. Ich habe ihm geschrieben, ich hätte das Buch, und er ist allein gekommen. Alte Männer sind eitel.\n\nHeute Nacht kommt H. Er wird die Siegel finden. Er war immer der Klügste.\n\nAber ich muss es aufschreiben, für den Fall, dass ich es ihm nicht sagen kann:\n\nEr hat das Petroleum getragen. Und er war es auch, der zurück in das Feuer lief und mich herausgetragen hat. Ich weiß es erst seit Vaters Tod. Er hat es in sein Notizbuch geschrieben.\n\nIch weiß nicht, ob ich ihn hassen oder ihm danken soll. Vielleicht entscheidet er das für mich.');
 
   /* ------------------------------------------------------------- Hinweise */
   const f = () => RH.S.f;
@@ -290,11 +318,11 @@
 
   /* ------------------------------------------------------- Abspann */
   RH.CREDITS = [
-    ['RABENHORST', 'Ein Escape-Room in der Nacht der Wintersonnenwende'],
+    ['RABENHORST', 'Prolog: Die siebte Lektion'],
     ['Geschichte & Rätsel', 'Sieben Prüfungen, zwölf Tagebuchseiten, zwei Enden'],
     ['Grafik', 'vollständig prozedural erzeugte Pixelkunst'],
     ['Musik & Klang', 'in Echtzeit synthetisiert mit der Web Audio API'],
     ['Zitate', 'Nihil occultum quod non revelabitur – frei nach Matthäus 10,26'],
-    ['Gewidmet', 'allen, die nachts in Bibliotheken bleiben']
+    ['Fortsetzung folgt', 'Kommissar Voss ermittelt weiter – Akte II: Das Haus in Hamburg']
   ];
 })();

@@ -1,6 +1,13 @@
-# Rabenhorst – Komplettlösung
+# Rabenhorst – Prolog: Die siebte Lektion – Komplettlösung
 
-> **Spoiler!** Diese Datei verrät alle Rätsel. Im Spiel gibt Corvus (Taste **H**) gestufte Hinweise, ohne gleich alles zu verraten.
+> **Spoiler!** Diese Datei verrät alle Rätsel und die Auflösung des Falls. Im Spiel gibt der Rabe (Taste **H**) gestufte Hinweise, ohne gleich alles zu verraten.
+
+## Die Auflösung in Kürze
+
+- Der Lehrmeister ist **Clara Wendt**. Sie hat den Brand von 1919 schwer verletzt überlebt. In ihrem Grab liegt ein Küchenmädchen. Ihr Vater, Professor Morgenstern, versteckte sie zwölf Jahre lang. Seit seinem Tod im Sommer 1931 rächt sie sich am Rat des Ordens, der 1919 ihren Tod beschlossen hatte.
+- Die Briefe von »E. M.« schrieb Clara. Morgenstern liegt seit Monaten tot in der Krypta.
+- Die Stimme des Raben kam aus den **Sprachrohren** in den Wänden: Es war Clara.
+- **Kommissar Voss** war 1919 Kesslers Lieblingsschüler. Er trug das Petroleum in den Ostflügel und erinnert sich nicht daran. Wer alle Tagebuchseiten findet, erfährt außerdem: Er lief danach zurück ins Feuer und trug Clara heraus.
 
 ## Übersicht der Siegel
 
@@ -21,10 +28,10 @@ Zusammen ergeben die Buchstaben **VERITAS**.
 ## Schritt für Schritt
 
 ### 1. Eingangshalle
-1. Den **Brief** auf dem runden Tisch lesen. Danach erscheint der Rabe.
+1. Den **Brief** auf dem runden Tisch lesen. Danach erscheint der Rabe. Auf dem Tisch liegen auch die Ermittlungsakte und ein Zeitungsausschnitt.
 2. **Zeitungsausschnitt** lesen: Die Uhr blieb um *zehn vor drei* stehen.
 3. **Standuhr:** Zeiger auf **2:50** stellen, Pendel anstoßen → **Messingschlüssel** + Tagebuch 1.
-4. **Garderobe** → **Streichhölzer**. Damit den **Kerzenleuchter** neben dem Kamin anzünden und die Tafel lesen (Reihenfolge der Künste).
+4. **Garderobe** (dein alter Schulmantel) → **Streichhölzer**. Damit den **Kerzenleuchter** neben dem Kamin anzünden und die Tafel lesen (Reihenfolge der Künste).
 5. Rechte Tür mit dem Messingschlüssel öffnen → Arbeitszimmer.
 
 ### 2. Arbeitszimmer
@@ -54,7 +61,7 @@ Porträts: Falk (Buch, Grammatik), Holm (Fernrohr, Astronomin), Weyde (Geige, Mu
 | **Nord (Fenster)** | Falk | Krell | Weyde |
 | **Süd** | Asch | Holm | Lind |
 
-Glocke läuten → **Siegel der Dialectica (E)** + **Kreuzgangschlüssel**. Anrichte → Tagebuch 4.
+Am Kopfende sitzt die Leiche von **Albrecht Kessler**. Seine Taschen enthalten ein Telegramm (Hinweis auf Akte II). Glocke läuten → **Siegel der Dialectica (E)** + **Kreuzgangschlüssel**. Anrichte → Tagebuch 4.
 
 ### 6. Innenhof (oben rechts in der Halle)
 1. **Rednerbüste:** **KARTE**, **ECHO**, **NAME**, **SCHWEIGEN** → **Siegel der Rhetorica (R)** + **Kapellenschlüssel**.
@@ -108,12 +115,14 @@ Jeder Spiegel dreht sich bei Benutzung um 90°. Der Mondstrahl kommt durch das l
 Strahl: Süden → Osten → Mittelgang nach Süden → unten nach Osten → rechts nach Norden → oben nach Westen in den **Kristall** → **Siegel der Geometria (A)**, die Bodenplatte öffnet sich. Kirchenbank rechts Mitte → Tagebuch 6.
 
 ### 14. Krypta und Sanktum
-1. **Sarkophag** rechts → Tagebuch 12.
+1. **Offener Sarkophag** rechts: Morgensterns Leiche → Tagebuch 12.
 2. **Tor:** Siegel in der Reihenfolge I–VII einsetzen: Grammatica, Dialectica, Rhetorica, Arithmetica, Musica, Geometria, Astronomia → **VERITAS**.
-3. Im Sanktum den **Liber Veritatis** und Morgensterns letzten Brief lesen und **entscheiden**:
-   - **Ende I – Die Wahrheit ans Licht:** das Buch mitnehmen.
-   - **Ende II – Das Schweigen bewahren:** das Buch zurücklassen.
-4. **Hebel** ziehen und durch den Gang hinausgehen.
+3. Im Sanktum den **Liber Veritatis** lesen. Clara erscheint hinter dem Fallgitter. Danach fällst du dein **Urteil**:
+   - **Ende I – Das Urteil:** Clara festnehmen.
+   - **Ende II – Die Wahrheit ans Licht:** Clara gehen lassen, das Buch veröffentlichen.
+   - **Ende III – Asche:** das Buch verbrennen (und mit ihm deinen Namen).
+   - **Ende IV – Die Stille Feder:** den Revolver ziehen.
+4. Das Fallgitter hebt sich. Den Gang nach oben nehmen.
 
 ## Tagebuchseiten (12)
 
@@ -130,4 +139,4 @@ Strahl: Süden → Osten → Mittelgang nach Süden → unten nach Osten → rec
 | 9 | Musikzimmer, Klavierbank |
 | 10 | Labor, Schrank |
 | 11 | Observatorium, Teleskopsockel |
-| 12 | Krypta, Sarkophag rechts |
+| 12 | Krypta, offener Sarkophag |

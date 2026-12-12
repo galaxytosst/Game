@@ -6,29 +6,30 @@
   const RH = window.RH, P = RH.P, G = RH.G, U = RH.U;
 
   const PAL = {
-    k: '#1a1218', h: '#3b2418', H: '#6a4128', s: '#e3b08c', S: '#b98264', e: '#1a1218',
-    c: '#4a3326', C: '#6b4a35', d: '#2f1f17', r: '#8e2f36', R: '#b4474a', w: '#efe3c4',
-    p: '#2a2430', b: '#3a2a20', g: '#c49a3a'
+    k: '#121014', h: '#2e2420', H: '#4a3a30', s: '#dcb092', S: '#a87a60', e: '#121014',
+    t: '#262329', T: '#46404c', o: '#5c5244', O: '#7c705c', D: '#3a3229', i: '#6a1e24', w: '#d8d4c8',
+    p: '#26232a', b: '#1e1a18', g: '#c49a3a'
   };
-
+  // Kommissar: Hut, Trenchcoat, Krawatte
+  const M8 = s8 => s8;
   const BODY = {
     down: [
-      '.....kkkkkk.....', '....khhhhhhk....', '...khhHHhhhhk...', '..khhHHhhhhhhk..', '..khhhhhhhhhhk..',
-      '..khsssssssshk..', '..khsesssseshk..', '..khsesssseshk..', '...kSssssssSk...', '....kkSSSSkk....',
-      '.kkcrrRRRrrrckk.', '.kcCcrRrrrrcCck.', '.kcCcwrRrrwcCck.', '.kcCccwrRwccCck.', '.kcCcccrRcccCck.',
-      '.kcCcccrrcccCck.', '.ksCccccccccCsk.', '..kdccccccccdk..', '..kdcccddcccdk..', '..kkdddkkdddkk..'
+      '.....kkkkkk.....', '....kttttttk....', '....kttttttk....', '...kTTTTTTTTk...', '.kkttttttttttkk.',
+      '..khsssssssshk..', '..khsesssseshk..', '...kssssssssk...', '...kSssssssSk...', '....kkSSSSkk....',
+      '.kkoOOwiiwOOokk.', '.koOOowiiwoOOok.', '.koO' + M8('oooiiooo') + 'Ook.', '.koO' + 'oooooooo' + 'Ook.', '.koO' + 'DDDDDDDD' + 'Ook.',
+      '.koO' + 'oooooooo' + 'Ook.', '.ksO' + 'oooooooo' + 'Osk.', '..kD' + 'oooooooo' + 'Dk..', '..kD' + 'oooDDooo' + 'Dk..', '..kkDDDkkDDDkk..'
     ],
     up: [
-      '.....kkkkkk.....', '....khhhhhhk....', '...khhHHhhhhk...', '..khhHHhhhhhhk..', '..khhhhhhhhhhk..',
-      '..khhhHhhhhhhk..', '..khhhhhhhhhhk..', '..khhhhhhhhhhk..', '...khhhhhhhhk...', '....kkSSSSkk....',
-      '.kkcrrRRRrrrckk.', '.kcCcrrrrrrcCck.', '.kcCccccccccCck.', '.kcCccccccccCck.', '.kcCcccdccccCck.',
-      '.kcCcccdccccCck.', '.ksCcccdccccCsk.', '..kdcccdccccdk..', '..kdcccddcccdk..', '..kkdddkkdddkk..'
+      '.....kkkkkk.....', '....kttttttk....', '....kttttttk....', '...kTTTTTTTTk...', '.kkttttttttttkk.',
+      '..khhhhhhhhhhk..', '..khhhhhhhhhhk..', '...khhhhhhhhk...', '...khSSSSSShk...', '....kkSSSSkk....',
+      '.kkoOOooooOOokk.', '.koOOooooooOOok.', '.koO' + 'oooooooo' + 'Ook.', '.koO' + 'oooooooo' + 'Ook.', '.koO' + 'DDDDDDDD' + 'Ook.',
+      '.koO' + 'oooDoooo' + 'Ook.', '.ksO' + 'oooDoooo' + 'Osk.', '..kD' + 'oooDoooo' + 'Dk..', '..kD' + 'oooDDooo' + 'Dk..', '..kkDDDkkDDDkk..'
     ],
     side: [
-      '......kkkkk.....', '....kkhhhhhk....', '...khhHHhhhhk...', '...khHHhhhhhhk..', '...khhhhhhhhhk..',
-      '...khhhhsssssk..', '...khhhsssessk..', '...khhhsssessk..', '....khhSssssk...', '.....kkSSSk.....',
-      '....kcrrRrrk....', '...kccCrrrck....', '...kcCccwrck....', '...kcCcccrck....', '...kcCcccrck....',
-      '...kcCscccck....', '...kcCSccccck...', '...kdcccccck....', '...kdccccdck....', '...kkdddddkk....'
+      '.....kkkkkk.....', '....kttttttk....', '....kttttttk....', '....kTTTTTTk....', '..kkttttttttkk..',
+      '...khhhhsssssk..', '...khhhsssessk..', '...khhhsssssk...', '....khhSssssk...', '.....kkSSSk.....',
+      '....koOwwik.....', '...koOOowik.....', '...koOoooook....', '...koOoooook....', '...koDDDDDDk....',
+      '...koOsooook....', '...k' + 'oOSooooo' + 'k...', '...k' + 'Doooooo' + 'k....', '...k' + 'DooooDo' + 'k....', '...kkDDDDDkk....'
     ]
   };
   const LEGS = {

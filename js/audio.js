@@ -12,23 +12,24 @@
   };
   const MINOR = [0, 2, 3, 5, 7, 8, 10];
 
+  // Düstere, spärliche Stimmungen; 'pulse' = Herzschlag, 'amb' = Geräuschkulisse
   const MOODS = {
-    title: { theme: true, tempo: 70 },
-    ending: { theme: true, tempo: 62, soft: true },
-    hall: { inst: 'piano', root: 50, prog: ['i', 'VI', 'III', 'VII'], tempo: 56, dens: 0.33 },
-    study: { inst: 'piano', root: 53, prog: ['i', 'iv', 'VII', 'III'], tempo: 52, dens: 0.28, pad: 0.06 },
-    library: { inst: 'piano', root: 45, prog: ['i', 'VI', 'iv', 'v'], tempo: 50, dens: 0.3, pad: 0.1 },
-    dining: { inst: 'piano', root: 55, prog: ['i', 'VII', 'VI', 'V'], tempo: 60, dens: 0.36 },
-    courtyard: { inst: 'bell', root: 52, prog: ['i', 'VI', 'iv', 'i'], tempo: 38, dens: 0.1, amb: 'wind' },
-    chapel: { inst: 'organ', root: 50, prog: ['i', 'iv', 'VI', 'V'], tempo: 36, dens: 0.1, pad: 0.18, padInst: 'organ' },
-    crypt: { inst: 'bell', root: 38, prog: ['i', 'ii0', 'i', 'VI'], tempo: 30, dens: 0.05, pad: 0.16, amb: 'drone' },
-    tower: { inst: 'pluck', root: 45, prog: ['i', 'VI', 'VII', 'i'], tempo: 66, dens: 0.42, amb: 'wind', tick: true },
-    upstairs: { inst: 'piano', root: 55, prog: ['i', 'VI', 'III', 'VII'], tempo: 54, dens: 0.3 },
-    music: { inst: 'piano', root: 57, prog: ['i', 'iv', 'V', 'i'], tempo: 64, dens: 0.42 },
-    lab: { inst: 'glass', root: 52, prog: ['i', 'VII', 'VI', 'VII'], tempo: 48, dens: 0.22, pad: 0.07 },
-    observatory: { inst: 'glass', root: 57, prog: ['i', 'VI', 'III', 'VII'], tempo: 44, dens: 0.28, pad: 0.12 },
-    sanctum: { inst: 'glass', root: 50, prog: ['i', 'VI', 'i', 'VII'], tempo: 34, dens: 0.08, pad: 0.2 },
-    silence: { silent: true }
+    title: { theme: true, tempo: 52, amb: 'rain' },
+    ending: { theme: true, tempo: 46, soft: true },
+    hall: { inst: 'piano', root: 45, prog: ['i', 'ii0', 'VI', 'ii0'], tempo: 42, dens: 0.16, pad: 0.07, amb: 'rainin' },
+    study: { inst: 'piano', root: 48, prog: ['i', 'iv', 'ii0', 'V'], tempo: 40, dens: 0.14, pad: 0.06, amb: 'rainin' },
+    library: { inst: 'piano', root: 43, prog: ['i', 'VI', 'ii0', 'v'], tempo: 38, dens: 0.14, pad: 0.1, amb: 'rainin' },
+    dining: { inst: 'bell', root: 40, prog: ['i', 'ii0', 'i', 'ii0'], tempo: 34, dens: 0.06, pad: 0.16, amb: 'drone', pulse: true },
+    courtyard: { inst: 'bell', root: 45, prog: ['i', 'VI', 'ii0', 'i'], tempo: 32, dens: 0.06, amb: 'rain' },
+    chapel: { inst: 'organ', root: 45, prog: ['i', 'ii0', 'VI', 'V'], tempo: 30, dens: 0.08, pad: 0.16, padInst: 'organ', amb: 'rainin' },
+    crypt: { inst: 'bell', root: 36, prog: ['i', 'ii0', 'i', 'VI'], tempo: 26, dens: 0.04, pad: 0.18, amb: 'drone', pulse: true },
+    tower: { inst: 'pluck', root: 45, prog: ['i', 'VI', 'ii0', 'i'], tempo: 52, dens: 0.22, amb: 'rain', tick: true },
+    upstairs: { inst: 'piano', root: 47, prog: ['i', 'VI', 'ii0', 'VII'], tempo: 40, dens: 0.15, pad: 0.06, amb: 'rainin' },
+    music: { inst: 'piano', root: 50, prog: ['i', 'iv', 'V', 'i'], tempo: 46, dens: 0.22, amb: 'rainin' },
+    lab: { inst: 'glass', root: 47, prog: ['i', 'ii0', 'VI', 'VII'], tempo: 38, dens: 0.12, pad: 0.08, amb: 'rainin' },
+    observatory: { inst: 'glass', root: 52, prog: ['i', 'VI', 'III', 'ii0'], tempo: 36, dens: 0.16, pad: 0.12, amb: 'rain' },
+    sanctum: { inst: 'glass', root: 45, prog: ['i', 'ii0', 'i', 'ii0'], tempo: 26, dens: 0.05, pad: 0.2, amb: 'drone', pulse: true },
+    silence: { silent: true, amb: 'rain' }
   };
 
   // Titelthema (D-Moll): [MIDI, Schläge]
@@ -338,13 +339,15 @@
       const f = this.ctx.createBiquadFilter();
       const g = this.ctx.createGain(); g.gain.value = 0.0001;
       if (kind === 'wind') { f.type = 'bandpass'; f.frequency.value = 400; f.Q.value = 0.6; }
+      else if (kind === 'rain') { f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 0.35; }
+      else if (kind === 'rainin') { f.type = 'lowpass'; f.frequency.value = 900; f.Q.value = 0.4; }
       else { f.type = 'lowpass'; f.frequency.value = 120; f.Q.value = 2; }
       src.connect(f); f.connect(g); g.connect(this.ambBus);
       src.start();
-      g.gain.setTargetAtTime(kind === 'wind' ? 0.14 : 0.3, t, 1.5);
+      g.gain.setTargetAtTime(kind === 'wind' ? 0.14 : kind === 'rain' ? 0.2 : kind === 'rainin' ? 0.1 : 0.3, t, 1.5);
       // LFO für Böen
       const lfo = this.ctx.createOscillator(); lfo.frequency.value = 0.09;
-      const lg = this.ctx.createGain(); lg.gain.value = kind === 'wind' ? 250 : 40;
+      const lg = this.ctx.createGain(); lg.gain.value = kind === 'wind' ? 250 : kind === 'rain' ? 300 : kind === 'rainin' ? 120 : 40;
       lfo.connect(lg); lg.connect(f.frequency); lfo.start();
       this.amb = { src, g, lfo };
     },
@@ -401,6 +404,7 @@
         if (inst !== 'bell' || r() < 0.6) play(root - 12 + ch[0], 0.13, 4);
         if (m.pad) this.pad(ch.map(x => mtof(root + x)), t, sd * barLen, m.pad * 0.5, m.padInst);
       }
+      if (m.pulse && (s === 0 || s === 1)) this.noiseBurst(t + (s ? sd * 0.1 : 0), 0.14, s ? 0.18 : 0.26, 'lowpass', 70, null, 1, this.ambBus, false);
       if (m.tick && s % 2 === 0) this.noiseBurst(t, 0.02, 0.05, 'bandpass', s % 4 === 0 ? 3200 : 2600, null, 8, this.ambBus, false);
       if (rest) return;
       if (r() < m.dens) {

@@ -35,7 +35,8 @@
       this.titleT = 0;
       this.light = U.makeCanvas(Math.ceil(W / 2), Math.ceil(H / 2));
       this.snow = [];
-      for (let i = 0; i < 80; i++) this.snow.push({ x: Math.random() * W, y: Math.random() * H, v: 12 + Math.random() * 20, ph: Math.random() * 6 });
+      for (let i = 0; i < 110; i++) this.snow.push({ x: Math.random() * W, y: Math.random() * H, v: 260 + Math.random() * 120, ph: Math.random() * 6 });
+      this.flash = 0; this.flashT = 5;
       this.bgCache = null;
       this.gearA = 0;
       this.bellSwing = 0;
@@ -133,7 +134,9 @@
       const p = this.p, S = RH.S;
       if (S.f.gearsSolved) { this.gearA += dt * 0.8; }
       if (this.bellSwing > 0) this.bellSwing = Math.max(0, this.bellSwing - dt * 0.15);
-      for (const s of this.snow) { s.y += s.v * dt; s.x += Math.sin(this.t + s.ph) * 6 * dt - 5 * dt; if (s.y > H) { s.y = -2; s.x = Math.random() * W; } if (s.x < 0) s.x += W; }
+      for (const s of this.snow) { s.y += s.v * dt; s.x -= s.v * 0.18 * dt; if (s.y > H) { s.y = -8; s.x = Math.random() * (W + 60); } if (s.x < 0) s.x += W; }
+      this.flash = Math.max(0, this.flash - dt * 3.2); this.flashT -= dt;
+      if (this.flashT <= 0) { this.flashT = 8 + Math.random() * 14; this.flash = 1; setTimeout(() => { if (RH.scenes.indexOf(this) >= 0) RH.audio.sfx('rumble'); }, 600 + Math.random() * 1200); }
       const can = top && !RH.locked();
       p.moving = false;
       if (can) {
@@ -356,8 +359,9 @@
       for (const s of this.snow) {
         const wx = s.x + X;
         if (wx > 0 && wx < PW) continue;
-        G.px(c, s.x, s.y, P.n3);
+        c.globalAlpha = 0.45; G.line(c, s.x, s.y, s.x - 2, s.y + 9, '#9aa4c0'); c.globalAlpha = 1;
       }
+      RH.postFX(c, this.t, this.flash);
       c.drawImage(RH.vignette(), 0, 0);
       // Interaktionshinweis
       if (this.target && !RH.locked() && RH.top() === this) {
@@ -380,14 +384,15 @@
     renderLights(c, X, Y) {
       const lc = this.light.x;
       lc.globalCompositeOperation = 'source-over';
-      lc.fillStyle = 'rgb(46,40,70)';
+      const fb = Math.round(this.flash * 90);
+      lc.fillStyle = 'rgb(' + (34 + fb) + ',' + (32 + fb) + ',' + (52 + fb) + ')';
       lc.fillRect(0, 0, this.light.width, this.light.height);
       lc.globalCompositeOperation = 'lighter';
       const lights = [
         { x: 47, y: 3 * TS + 14, r: 70, c: [120, 150, 230], i: 0.5 }, { x: 167, y: 13 * TS + 14, r: 70, c: [120, 150, 230], i: 0.5 },
         { x: 47, y: 22 * TS + 14, r: 70, c: [120, 150, 230], i: 0.5 }, { x: 177, y: 32 * TS + 14, r: 70, c: [120, 150, 230], i: 0.5 },
         { x: 112, y: 13 * TS + 6, r: 80, c: [150, 170, 240], i: 0.55 },
-        { x: this.p.x, y: this.p.y - 12, r: 56, c: [255, 210, 160], i: 0.45 },
+        { x: this.p.x, y: this.p.y - 12, r: 34, c: [235, 225, 200], i: 0.25 },
         { x: 112, y: 2 * TS + 20, r: 60, c: [110, 130, 200], i: 0.3 }
       ];
       for (const l of lights) {
@@ -397,6 +402,7 @@
         g.addColorStop(0, 'rgba(' + l.c.join(',') + ',' + l.i + ')'); g.addColorStop(0.5, 'rgba(' + l.c.join(',') + ',' + (l.i * 0.4) + ')'); g.addColorStop(1, 'rgba(' + l.c.join(',') + ',0)');
         lc.fillStyle = g; lc.fillRect(x - rr, y - rr, rr * 2, rr * 2);
       }
+      RH.drawTorch(lc, (this.p.x - X) / 2, (this.p.y - 12 - Y) / 2, this.p.climb ? 3 : (this.p.dir === 1 ? 1 : 2), this.t, 0.5);
       // Außen nicht abdunkeln
       lc.globalCompositeOperation = 'source-over';
       lc.fillStyle = 'rgb(200,200,220)';

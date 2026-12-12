@@ -43,6 +43,7 @@
       this.objs = (def.objs || []).map(o => this.makeObj(o));
       this.parts = [];
       this.prints = [];
+      this.splashes = [];
       this.player.x = px; this.player.y = py;
       if (dir !== undefined) this.player.dir = dir;
       this.player.moving = false;
@@ -53,7 +54,8 @@
       if (RH.S) { RH.S.room = id; if (!RH.S.visited.includes(id)) RH.S.visited.push(id); }
       RH.audio.music(def.music || 'hall');
       // Partikel vorbereiten
-      const n = def.weather === 'snow' ? 90 : def.weather === 'fog' ? 14 : 26;
+      const n = def.weather === 'snow' ? 90 : def.weather === 'rain' ? 150 : def.weather === 'fog' ? 14 : 26;
+      this.flash = 0; this.flashT = 4 + Math.random() * 8;
       for (let i = 0; i < n; i++) this.parts.push(this.newPart(true));
     }
 
@@ -235,6 +237,19 @@
       // Partikel
       for (const p of this.parts) this.updatePart(p, dt);
       for (const p of this.prints) p.t += dt;
+      for (const sp of this.splashes) sp.t += dt;
+      this.splashes = this.splashes.filter(sp => sp.t < 0.25);
+      // Gewitter
+      if (!this.def.underground) {
+        this.flash = Math.max(0, this.flash - dt * 3.2);
+        this.flashT -= dt;
+        if (this.flashT <= 0) {
+          this.flashT = 9 + Math.random() * 16;
+          this.flash = 1;
+          const d = 0.4 + Math.random() * 1.6;
+          setTimeout(() => { if (RH.top() && RH.scenes.indexOf(this) >= 0) RH.audio.sfx('rumble'); }, d * 1000);
+        }
+      }
       // Rabe
       const r = this.raven;
       r.ft -= dt;
@@ -427,6 +442,7 @@
       const w = this.def.weather;
       const cx = this.cam.x, cy = this.cam.y;
       if (w === 'snow') return { k: 'snow', x: cx + Math.random() * (W + 40) - 20, y: cy + (init ? Math.random() * H : -6), vy: 14 + Math.random() * 18, ph: Math.random() * 6, s: Math.random() < 0.2 ? 2 : 1 };
+      if (w === 'rain') return { k: 'rain', x: cx + Math.random() * (W + 80) - 20, y: cy + (init ? Math.random() * H : -10 - Math.random() * 30), vy: 260 + Math.random() * 120, len: 5 + Math.random() * 6 };
       if (w === 'fog') return { k: 'fog', x: Math.random() * this.pw, y: Math.random() * this.ph, vx: (Math.random() - 0.5) * 6, r: 20 + Math.random() * 30, ph: Math.random() * 6 };
       return { k: 'dust', x: Math.random() * this.pw, y: Math.random() * this.ph, vx: (Math.random() - 0.5) * 3, vy: (Math.random() - 0.5) * 3, ph: Math.random() * 6 };
     }
@@ -434,6 +450,12 @@
       if (p.k === 'snow') {
         p.y += p.vy * dt; p.x += Math.sin(this.t * 1.3 + p.ph) * 8 * dt - 4 * dt;
         if (p.y > this.cam.y + H + 8 || p.x < this.cam.x - 30 || p.x > this.cam.x + W + 30) Object.assign(p, this.newPart(false));
+      } else if (p.k === 'rain') {
+        p.y += p.vy * dt; p.x -= p.vy * 0.18 * dt;
+        if (p.y > this.cam.y + H + 4) {
+          if (Math.random() < 0.35) this.splashes.push({ x: p.x, y: this.cam.y + 20 + Math.random() * (H - 20), t: 0 });
+          Object.assign(p, this.newPart(false));
+        }
       } else if (p.k === 'fog') {
         p.x += p.vx * dt; if (p.x < -40) p.x = this.pw + 40; if (p.x > this.pw + 40) p.x = -40;
       } else {
@@ -467,13 +489,15 @@
         L.push(Object.assign({}, l, { x: l.x * TS, y: l.y * TS }));
       }
       if (this.extraLights) for (const l of this.extraLights) L.push(l);
-      L.push({ x: this.player.x, y: this.player.y - 10, r: this.def.playerLight || 52, c: [255, 210, 160], i: this.def.playerLightI || 0.38 });
+      if (this.player.visible) L.push({ x: this.player.x, y: this.player.y - 10, r: this.def.playerLight || 34, c: [235, 225, 200], i: this.def.playerLightI || 0.22 });
       return L.filter(l => l.x + l.r > cx && l.x - l.r < cx + W && l.y + l.r > cy && l.y - l.r < cy + H);
     }
 
     renderLights(c, ox, oy) {
       const lc = this.light.x;
-      const amb = this.def.ambient || [40, 36, 60];
+      const amb0 = this.def.ambient || [40, 36, 60];
+      const ks = this.def.outdoor ? 0.95 : 0.88;
+      const amb = amb0.map(v => Math.round(v * ks + this.flash * (this.def.outdoor ? 150 : 45)));
       lc.globalCompositeOperation = 'source-over';
       lc.fillStyle = 'rgb(' + amb.join(',') + ')';
       lc.fillRect(0, 0, this.light.width, this.light.height);
@@ -500,6 +524,7 @@
         lc.beginPath(); lc.moveTo(x, y); lc.lineTo(x + w, y); lc.lineTo(x + w + sk, y + len); lc.lineTo(x + sk, y + len); lc.closePath(); lc.fill();
       }
       if (this.drawLightExtra) this.drawLightExtra(lc, ox, oy);
+      if (this.player.visible && this.def.flashlight !== false) RH.drawTorch(lc, (this.player.x - this.cam.x + ox) / 2, (this.player.y - 12 - this.cam.y + oy) / 2, this.player.dir, this.t, 0.5);
       c.globalCompositeOperation = 'multiply';
       c.drawImage(this.light, 0, 0, this.light.width * 2, this.light.height * 2);
       c.globalCompositeOperation = 'source-over';
@@ -575,9 +600,12 @@
         const x = Math.round(p.x - X), y = Math.round(p.y - Y);
         if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue;
         if (p.k === 'snow') { G.rect(c, x, y, p.s, p.s, P.n3); }
+        else if (p.k === 'rain') { c.globalAlpha = 0.45; G.line(c, x, y, x - Math.round(p.len * 0.18), y + Math.round(p.len), '#9aa4c0'); c.globalAlpha = 1; }
         else if (p.k === 'fog') { c.globalAlpha = 0.03 + 0.015 * Math.sin(this.t * 0.4 + p.ph); G.ellipse(c, x, y, p.r, p.r * 0.4, P.s4); c.globalAlpha = 1; }
         else { c.globalAlpha = 0.25 + 0.25 * Math.sin(this.t * 1.5 + p.ph); G.px(c, x, y, P.p4); c.globalAlpha = 1; }
       }
+      for (const sp of this.splashes) { const x = Math.round(sp.x - X), y = Math.round(sp.y - Y), r = 1 + Math.round(sp.t * 10); c.globalAlpha = 0.5 * (1 - sp.t / 0.25); G.px(c, x - r, y, '#b8c0d8'); G.px(c, x + r, y, '#b8c0d8'); G.px(c, x, y - 1, '#b8c0d8'); c.globalAlpha = 1; }
+      RH.postFX(c, this.t, this.flash);
       // Vignette
       c.drawImage(RH.vignette(), 0, 0);
       if (this.overlay) this.overlay(c);
@@ -630,8 +658,63 @@
   RH.vignette = function () {
     return RH.spr('vignette', W, H, c => {
       const g = c.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, W * 0.62);
-      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.55)');
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.75)');
       c.fillStyle = g; c.fillRect(0, 0, W, H);
     });
+  };
+})();
+
+/* ---------- Taschenlampe, Farbgebung und Filmkorn (für Welt und Turm) ---------- */
+(function () {
+  const RH = window.RH, W = RH.W, H = RH.H, U = RH.U;
+  // lc: Lichtpuffer in halber Auflösung; x, y in Pufferkoordinaten
+  RH.drawTorch = function (lc, x, y, dir, t, scale) {
+    const sc = scale || 1;
+    const ang = [Math.PI / 2, Math.PI, 0, -Math.PI / 2][dir];
+    const len = 150 * sc, half = 0.42;
+    // gelegentliches Flackern der Batterie
+    const fl = (Math.sin(t * 0.7) > 0.985) ? 0.35 + 0.65 * Math.abs(Math.sin(t * 40)) : 1;
+    const g = lc.createRadialGradient(x, y, 2, x, y, len);
+    g.addColorStop(0, 'rgba(255,244,214,' + (0.95 * fl) + ')');
+    g.addColorStop(0.35, 'rgba(240,228,196,' + (0.6 * fl) + ')');
+    g.addColorStop(1, 'rgba(220,210,180,0)');
+    lc.save();
+    lc.globalCompositeOperation = 'lighter';
+    lc.fillStyle = g;
+    lc.beginPath(); lc.moveTo(x, y);
+    lc.arc(x, y, len, ang - half, ang + half);
+    lc.closePath(); lc.fill();
+    // heller Kern
+    const g2 = lc.createRadialGradient(x, y, 1, x, y, len * 0.6);
+    g2.addColorStop(0, 'rgba(255,250,230,' + (0.35 * fl) + ')'); g2.addColorStop(1, 'rgba(255,250,230,0)');
+    lc.fillStyle = g2;
+    lc.beginPath(); lc.moveTo(x, y); lc.arc(x, y, len * 0.6, ang - half * 0.45, ang + half * 0.45); lc.closePath(); lc.fill();
+    lc.restore();
+  };
+  const grains = [];
+  function grain(i) {
+    if (!grains[i]) {
+      const c = U.makeCanvas(W, H), x = c.x, img = x.createImageData(W, H);
+      for (let k = 0; k < img.data.length; k += 4) {
+        const r = Math.random();
+        if (r < 0.06) { const v = Math.random() < 0.5 ? 0 : 255; img.data[k] = img.data[k + 1] = img.data[k + 2] = v; img.data[k + 3] = 60; }
+      }
+      x.putImageData(img, 0, 0);
+      grains[i] = c;
+    }
+    return grains[i];
+  }
+  // Entsättigung, kalt-grünliche Tönung, Blitz, Filmkorn
+  RH.postFX = function (c, t, flash) {
+    c.save();
+    c.globalCompositeOperation = 'saturation';
+    c.globalAlpha = 0.42; c.fillStyle = '#808080'; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'multiply';
+    c.globalAlpha = 1; c.fillStyle = '#d6dcc8'; c.fillRect(0, 0, W, H);
+    if (flash > 0.01) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = flash * 0.22; c.fillStyle = '#c8d0ff'; c.fillRect(0, 0, W, H); }
+    c.globalCompositeOperation = 'source-over';
+    c.globalAlpha = 0.32;
+    c.drawImage(grain(Math.floor(t * 12) % 4), 0, 0);
+    c.restore();
   };
 })();

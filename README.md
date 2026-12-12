@@ -1,8 +1,12 @@
-# Rabenhorst – Die Nacht der sieben Siegel
+# Rabenhorst – Prolog: Die siebte Lektion
 
-Ein Pixel-Art-Escape-Room im Dark-Academia-Stil. Wintersonnenwende 1924: Du folgst einem Telegramm deines verstorbenen Professors in das verlassene **Kolleg Rabenhorst**. Hinter dir fällt das Portal ins Schloss. Sieben Prüfungen, eine für jede der sieben freien Künste, führen zu einem Geheimnis, das ein Brand im Jahr 1919 vernichten sollte.
+Ein düsterer Pixel-Art-Kriminalfall im Escape-Room-Format. Berlin, Dezember 1931: Ein Serienmörder, den die Presse den **Lehrmeister** nennt, hat in sechs Wochen sechs Menschen getötet und jeden Tatort als eine der sieben freien Künste inszeniert. Kriminalkommissar **Hagen Voss** folgt einem anonymen Brief in das seit einem Brand von 1919 verlassene **Kolleg Rabenhorst**, wo er selbst einmal zur Schule ging. Hinter ihm fällt das Portal ins Schloss. Im Speisesaal sitzt das nächste Opfer, noch warm.
 
-- **Spieldauer:** etwa 1,5–2 Stunden beim ersten Durchgang (je nach Hinweisnutzung)
+Das Spiel ist der **Prolog** einer geplanten Reihe um Kommissar Voss.
+
+> **Inhaltshinweis:** Das Spiel zeigt Leichen und beschreibt Gewaltverbrechen (in Pixelgrafik und Text, nicht explizit blutrünstig).
+
+- **Spieldauer:** etwa 1,5–2 Stunden beim ersten Durchgang (Schätzung, je nach Hinweisnutzung)
 - **Sprache:** Deutsch
 - **Technik:** reines HTML5-Canvas und JavaScript, ohne Bibliotheken, ohne Build-Schritt, ohne externe Dateien. Grafik, Musik und Geräusche werden zur Laufzeit erzeugt.
 
@@ -38,9 +42,10 @@ Auf Touch-Geräten erscheinen ein virtuelles Steuerkreuz und Aktionstasten.
   - Der **Uhrturm** wird in der **Seitenansicht** mit Leitern erkundet.
   - Der Prolog und das Ende spielen in einer **Außenansicht** der Fassade, und Kamerafahrten begleiten wichtige Momente.
 - **Rätsel:** 16 Stationen, darunter Uhrzeit, Buchstaben- und Zahlenschlösser, Geheimtinte, ein magisches Quadrat, Alberti-Chiffre, Logik-Sitzordnung, Wort-Rätsel, ein Lichtstrahl mit Spiegeln, Musik in Tonbuchstaben, ein Zahnradgetriebe, Umfüllen von Flüssigkeiten und Sternbilder.
-- **Hinweissystem:** Der Rabe Corvus gibt zu jedem offenen Problem gestufte Hinweise: erst einen kleinen Wink, auf Wunsch einen deutlicheren, zuletzt die Lösung. Die genutzten Hinweise werden am Ende gezählt.
-- **Sammelobjekte:** 12 Tagebuchseiten von Clara Wendt erzählen die Vorgeschichte. Wer alle findet, bekommt im Epilog eine zusätzliche Zeile.
-- **Zwei Enden**, je nach deiner Entscheidung im Sanktum.
+- **Stimmung:** Regen und Gewitter, Taschenlampenkegel in dunklen Räumen, entsättigte Farben mit Filmkorn, spärliche, dissonante Musik mit Herzschlag in Keller und Krypta.
+- **Hinweissystem:** Ein Rabe, der eigentlich nicht sprechen dürfte, gibt zu jedem offenen Problem gestufte Hinweise: erst einen kleinen Wink, auf Wunsch einen deutlicheren, zuletzt die Lösung. Wer oder was wirklich spricht, klärt sich am Ende.
+- **Sammelobjekte:** 12 Tagebuchseiten. Die ersten stammen aus dem Jahr 1919, die späteren nicht. Wer alle findet, versteht die letzte Wendung vollständig.
+- **Vier Enden**, je nach deinem Urteil in der letzten Szene, zwei davon sehr dunkel. Jedes Ende enthält Hinweise auf zukünftige Fälle.
 
 Wer feststeckt und auch Corvus nicht fragen will, findet in [`LOESUNG.md`](LOESUNG.md) eine vollständige Lösung. **Achtung, Spoiler!**
 
@@ -51,25 +56,25 @@ Wer feststeckt und auch Corvus nicht fragen will, findet in [`LOESUNG.md`](LOESU
 | `js/core.js` | Grundgerüst: Skalierung, Eingabe, Szenen-Stapel, Spielschleife, Überblendungen |
 | `js/font.js` | eigene Bitmap-Schrift mit Umlauten |
 | `js/gfx.js` | Farbpalette, Zeichenhilfen, Boden- und Wandtexturen |
-| `js/art.js`, `js/art2.js` | alle Möbel und Objekte als prozedurale Pixelgrafik |
+| `js/art.js`, `js/art2.js`, `js/art3.js` | alle Möbel und Objekte als prozedurale Pixelgrafik (art3: Leichen, Blutspuren, Gestalt, Sprachrohre) |
 | `js/sprites.js` | Spielfigur, Rabe, Siegel, Gegenstandssymbole |
 | `js/audio.js` | Musik- und Klangsynthese (Web Audio API) |
 | `js/ui.js` | Dialoge, Auswahl, Dokumente, Inventar, Journal, Hinweise, Menüs, Touch |
-| `js/world.js` | Raumdarstellung in der 3/4-Ansicht, Licht, Kollision, Kamera |
+| `js/world.js` | Raumdarstellung in der 3/4-Ansicht, Licht und Taschenlampe, Regen und Blitze, Farbfilter, Kollision, Kamera |
 | `js/tower.js` | Uhrturm in Seitenansicht |
 | `js/puzzles.js`, `js/puzzles2.js` | Nahansichten der Rätsel |
 | `js/story.js` | Texte, Gegenstände, Tagebuch, Hinweise |
 | `js/rooms.js` | Raumkarten und alle Interaktionen |
-| `js/cutscenes.js` | Prolog, Begegnung mit Corvus, Entscheidung, Epilog |
+| `js/cutscenes.js` | Prolog, der Rabe, Konfrontation, vier Enden, Abspann |
 | `js/main.js` | Titelbild, Speichern/Laden, Start |
 
 Mit `index.html?debug` stehen in der Browser-Konsole Hilfsfunktionen unter `RH.dbg` bereit (z. B. `RH.dbg.start()`, `RH.dbg.goto('kapelle')`, `RH.dbg.seals()`).
 
 ## Ideen für Erweiterungen
 
-- Weitere Räume (Schlafsäle, Dachboden, Weinkeller) mit einem optionalen achten Geheimnis
+- **Akte II:** Die Spur führt nach Hamburg, Prag und Wien. Der Prolog legt dafür bereits Fäden: das Kürzel »S.«, die Nadeln im Globus, die Schwesterhäuser im Katalog, das Siegel mit dem Buchstaben S.
 - Ein Zeitlimit-Modus („Bis zum Morgengrauen“) mit echter Uhr
 - Mehrere Schwierigkeitsgrade, z. B. ohne Notennamen am Flügel oder mit gedrehtem Sternatlas
-- Englische Übersetzung (alle Texte liegen gesammelt in `story.js` und `rooms.js`)
-- Handgezeichnete Sprites oder eine aufgenommene Musik statt der prozeduralen Erzeugung
-- Erfolge (alle Tagebuchseiten, ohne Hinweise, unter 60 Minuten)
+- Englische Übersetzung (alle Texte liegen gesammelt in `story.js`, `rooms.js` und `cutscenes.js`)
+- Handgezeichnete Sprites oder aufgenommene Musik statt der prozeduralen Erzeugung
+- Erfolge (alle Enden, alle Tagebuchseiten, ohne Hinweise, unter 60 Minuten)

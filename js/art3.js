@@ -1,0 +1,147 @@
+/* =========================================================================
+   RABENHORST – Zusatzobjekte für den Kriminalfall: Leichen, Blutspuren,
+   offener Sarkophag, Gestalt, Sprachrohr, Knochen
+   ========================================================================= */
+'use strict';
+(function () {
+  const RH = window.RH, P = RH.P, G = RH.G, U = RH.U;
+  const def = RH.artDef;
+  const BL = ['#3a0c10', '#521218', '#6e1a20'];
+
+  // Blutlache (Bodenebene)
+  def('bloodpool', {
+    layer: 'floor', foot: null, size: o => [o.bw || 24, o.bh || 12],
+    key: o => 'bpool' + (o.bw || 24) + 'x' + (o.bh || 12) + (o.seed || 0),
+    draw(c, o) {
+      const w = o.bw || 24, h = o.bh || 12, seed = o.seed || 1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const dx = (x - w / 2) / (w / 2), dy = (y - h / 2) / (h / 2);
+        const d = dx * dx + dy * dy + (U.hash(x >> 1, y >> 1, seed) - 0.5) * 0.5;
+        if (d < 0.75) G.px(c, x, y, d < 0.3 ? BL[0] : BL[1]);
+      }
+      G.px(c, Math.round(w * 0.35), Math.round(h * 0.35), '#8a3038');
+      G.px(c, Math.round(w * 0.38), Math.round(h * 0.35), '#8a3038');
+    }
+  });
+  // einzelne Tropfen (Spur)
+  def('blooddrops', {
+    w: 16, h: 16, layer: 'floor', foot: null, key: o => 'bdrop' + (o.seed || 0),
+    draw(c, o) {
+      const seed = o.seed || 1;
+      for (let i = 0; i < 4; i++) {
+        const x = 2 + Math.floor(U.hash(i, 1, seed) * 12), y = 2 + Math.floor(U.hash(i, 2, seed) * 12);
+        G.rect(c, x, y, 2, 1, BL[1]); G.px(c, x, y + 1, BL[0]);
+        if (U.hash(i, 3, seed) < 0.4) G.px(c, x + 2, y, BL[0]);
+      }
+    }
+  });
+
+  // Kessler, zusammengesunken auf seinem Stuhl am Kopfende (Blick nach Westen)
+  def('corpse_chair', {
+    w: 26, h: 32, foot: [4, 22, 18, 10],
+    key: () => 'corpse_chair',
+    draw(c) {
+      G.shadow(c, 13, 30, 11, 3, 0.45);
+      // Blutlache unter dem Stuhl
+      G.ellipse(c, 10, 29, 9, 3, BL[0]); G.ellipse(c, 8, 29, 5, 2, BL[1]);
+      // Stuhl (hohe Lehne rechts)
+      G.rect(c, 19, 4, 4, 26, P.w1); G.vl(c, 19, 4, 26, P.w3);
+      G.rect(c, 8, 19, 14, 3, P.w2); G.hl(c, 8, 19, 14, P.w4);
+      G.vl(c, 9, 22, 8, P.w0); G.vl(c, 20, 22, 8, P.w0);
+      // Beine (dunkle Hose) nach links
+      G.rect(c, 4, 18, 10, 3, P.k2); G.rect(c, 3, 21, 3, 8, P.k2); G.rect(c, 1, 28, 5, 2, P.k0);
+      // Oberkörper nach vorn gesunken
+      G.rect(c, 10, 9, 9, 11, P.k3); G.vl(c, 10, 9, 11, P.s1);
+      G.rect(c, 8, 7, 7, 6, P.k3);
+      // weißes Hemd, dunkler Fleck
+      G.rect(c, 9, 12, 3, 5, P.p3); G.rect(c, 9, 13, 3, 3, BL[2]); G.px(c, 10, 14, BL[0]);
+      // Kopf nach vorn auf die Brust gesunken, weißes Haar
+      G.rect(c, 4, 6, 6, 6, '#c8a890'); G.rect(c, 4, 5, 6, 2, '#d8d8d8'); G.px(c, 9, 7, '#d8d8d8');
+      G.px(c, 5, 9, P.k1); G.hl(c, 4, 11, 4, BL[1]);
+      // herabhängender Arm
+      G.rect(c, 11, 18, 3, 7, P.k3); G.rect(c, 11, 25, 3, 2, '#c8a890');
+      // Tropfen
+      G.px(c, 12, 27, BL[1]); G.px(c, 7, 24, BL[1]);
+    }
+  });
+
+  // Offener Sarkophag mit verhülltem Leichnam
+  def('sarc_open', {
+    w: 40, h: 28, foot: [0, 8, 34, 20],
+    key: () => 'sarc_open',
+    draw(c) {
+      G.shadow(c, 18, 26, 18, 3, 0.5);
+      // Trog
+      G.rect(c, 0, 8, 34, 18, P.s2); G.rect(c, 1, 9, 32, 16, P.s3); G.hl(c, 1, 9, 32, P.s4);
+      G.rect(c, 3, 11, 28, 10, P.k0);
+      // Leichentuch
+      G.rect(c, 5, 12, 24, 8, '#8a8678'); G.hl(c, 5, 12, 24, '#a8a494');
+      for (let x = 8; x < 28; x += 5) G.vl(c, x, 13, 6, '#6e6a5e');
+      // Gesicht, eingefallen
+      G.rect(c, 26, 12, 5, 6, '#a89c84'); G.px(c, 27, 14, P.k1); G.px(c, 29, 14, P.k1); G.hl(c, 27, 16, 3, '#6e6250');
+      // gekreuzte Hände
+      G.rect(c, 15, 13, 4, 3, '#b0a48c'); G.px(c, 16, 14, '#8a7e68');
+      // Fliegen
+      G.px(c, 20, 10, P.k1); G.px(c, 23, 9, P.k1);
+      // Deckel schräg danebengeschoben
+      G.rect(c, 26, 18, 14, 9, P.s3); G.hl(c, 26, 18, 14, P.s5); G.vl(c, 39, 18, 9, P.s1);
+      G.line(c, 28, 21, 37, 21, P.s2);
+    }
+  });
+
+  // Verhüllte Gestalt (Clara)
+  def('figure', {
+    w: 16, h: 32, foot: null, layer: 'sorted', anim: true,
+    draw(c, o, t) {
+      const sway = Math.round(Math.sin(t * 1.3) * 0.6);
+      G.shadow(c, 8, 31, 6, 2, 0.5);
+      // Mantel
+      for (let y = 10; y < 31; y++) { const w = 5 + Math.floor((y - 10) / 5); G.rect(c, 8 - w + sway * (y < 20 ? 1 : 0), y, w * 2, 1, y % 7 === 0 ? '#1a1820' : '#22202a'); }
+      // Kapuze
+      G.rect(c, 3 + sway, 1, 10, 11, '#1a1820'); G.rect(c, 4 + sway, 0, 8, 2, '#1a1820');
+      // Gesicht: halb vernarbt
+      G.rect(c, 5 + sway, 4, 6, 7, '#d8c4b0'); G.rect(c, 8 + sway, 4, 3, 7, '#9a6a5a');
+      G.px(c, 6 + sway, 6, P.k0); G.px(c, 9 + sway, 6, '#3a1418');
+      G.hl(c, 6 + sway, 9, 3, '#6a4a44');
+      // Hände
+      G.rect(c, 3, 20, 2, 3, '#d8c4b0');
+      // Messinglicht der Siegel? schwacher Glanz
+      G.px(c, 12, 22, P.y3);
+    },
+    light: () => [{ x: 8, y: 10, r: 56, c: [230, 170, 110], i: 0.85, flick: 1 }]
+  });
+
+  // Sprachrohr in der Wand
+  def('speaktube', {
+    w: 10, h: 16, layer: 'wall', foot: null, key: () => 'speaktube',
+    draw(c) {
+      G.vl(c, 4, 0, 10, P.y0); G.vl(c, 5, 0, 10, P.y2);
+      G.rect(c, 1, 9, 8, 6, P.y1); G.rect(c, 2, 10, 6, 4, P.k0); G.hl(c, 1, 9, 8, P.y3);
+      G.px(c, 4, 15, P.y0);
+    }
+  });
+
+  // Knochenhaufen
+  def('bones', {
+    w: 18, h: 10, foot: null, layer: 'floor', key: o => 'bones' + (o.seed || 0),
+    draw(c, o) {
+      const s = o.seed || 1;
+      for (let i = 0; i < 6; i++) {
+        const x = 1 + Math.floor(U.hash(i, 1, s) * 12), y = 2 + Math.floor(U.hash(i, 2, s) * 6);
+        G.hl(c, x, y, 4 + Math.floor(U.hash(i, 3, s) * 3), '#cfc6aa'); G.px(c, x, y - 1, '#e0d8c0');
+      }
+      G.circle(c, 13, 4, 2, '#d8d0b8'); G.px(c, 12, 4, P.k0); G.px(c, 14, 4, P.k0);
+    }
+  });
+
+  // Tatortfoto / Pinnwand (Wand)
+  def('photowall', {
+    w: 30, h: 22, layer: 'wall', foot: null, key: () => 'photowall',
+    draw(c) {
+      G.rect(c, 0, 0, 30, 22, P.w1); G.rect(c, 1, 1, 28, 20, '#5a4a38');
+      const ph = [[3, 3], [12, 2], [21, 4], [5, 12], [16, 12]];
+      ph.forEach(([x, y], i) => { G.rect(c, x, y, 7, 6, P.p4); G.rect(c, x + 1, y + 1, 5, 4, i % 2 ? '#3a3a3a' : '#4a4444'); G.px(c, x + 3, y, P.r3); });
+      G.line(c, 6, 5, 15, 4, P.r2); G.line(c, 15, 4, 24, 6, P.r2); G.line(c, 8, 14, 19, 14, P.r2); G.line(c, 24, 6, 19, 14, P.r2);
+    }
+  });
+})();

@@ -66,7 +66,8 @@
   class Title {
     constructor() {
       this.transparent = false; this.t = 0; this.sel = 0; this.ready = RH.audio.ctx && RH.audio.ctx.state === 'running';
-      this.snow = []; for (let i = 0; i < 110; i++) this.snow.push({ x: Math.random() * W, y: Math.random() * H, v: 8 + Math.random() * 18, s: Math.random() < 0.2 ? 2 : 1, ph: Math.random() * 6 });
+      this.snow = []; for (let i = 0; i < 160; i++) this.snow.push({ x: Math.random() * W, y: Math.random() * H, v: 240 + Math.random() * 140, s: 5 + Math.random() * 6, ph: Math.random() * 6 });
+      this.flash = 0; this.flashT = 2.5;
       this.bird = { x: -30, y: 60 };
       this.windows = []; for (let i = 0; i < 14; i++) this.windows.push({ lit: Math.random() < 0.15, t: Math.random() * 10 });
       if (this.ready) RH.audio.music('title');
@@ -89,7 +90,9 @@
     }
     update(dt, top) {
       this.t += dt;
-      for (const s of this.snow) { s.y += s.v * dt; s.x += Math.sin(this.t + s.ph) * 5 * dt - 3 * dt; if (s.y > H) { s.y = -2; s.x = Math.random() * W; } if (s.x < 0) s.x += W; }
+      for (const s of this.snow) { s.y += s.v * dt; s.x -= s.v * 0.18 * dt; if (s.y > H) { s.y = -10; s.x = Math.random() * (W + 60); } if (s.x < 0) s.x += W; }
+      this.flash = Math.max(0, this.flash - dt * 2.5); this.flashT -= dt;
+      if (this.flashT <= 0) { this.flashT = 6 + Math.random() * 9; this.flash = 1; if (this.ready) setTimeout(() => RH.audio.sfx('rumble'), 700); }
       this.bird.x += dt * 22; this.bird.y = 60 + Math.sin(this.t * 0.8) * 8; if (this.bird.x > W + 40) this.bird.x = -40;
       for (const w of this.windows) { w.t -= dt; if (w.t < 0) { w.t = 3 + Math.random() * 8; w.lit = Math.random() < 0.2; } }
       if (!top || RH.locked()) return;
@@ -113,13 +116,14 @@
     render(c) {
       const t = this.t;
       const g = c.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, '#07060f'); g.addColorStop(0.6, '#1b1830'); g.addColorStop(1, '#2c2640');
+      g.addColorStop(0, '#050608'); g.addColorStop(0.6, '#12161a'); g.addColorStop(1, '#1c2024');
       c.fillStyle = g; c.fillRect(0, 0, W, H);
       // Sterne
-      for (let i = 0; i < 70; i++) { const x = U.hash(i, 1, 9) * W, y = U.hash(i, 2, 9) * 110; const tw = Math.sin(t * 2 + i) > 0.6; G.px(c, x, y, tw ? P.wh : P.s4); }
+      // Wolken
+      c.globalAlpha = 0.5; for (let i = 0; i < 9; i++) { const x = ((U.hash(i, 3, 9) * W * 1.4 + t * (4 + i)) % (W + 120)) - 60; G.ellipse(c, x, 20 + U.hash(i, 4, 9) * 60, 50 + U.hash(i, 5, 9) * 40, 12, '#1a1e24'); } c.globalAlpha = 1;
       // Mond
-      G.circle(c, 320, 46, 18, '#e8e2cc'); G.circle(c, 326, 42, 17, '#1b1830');
-      c.globalAlpha = 0.12; G.circle(c, 318, 46, 34, '#c8c0ff'); c.globalAlpha = 1;
+      c.globalAlpha = 0.35; G.circle(c, 320, 46, 16, '#b8bca8'); c.globalAlpha = 0.6; G.ellipse(c, 318, 50, 40, 8, '#14181c'); c.globalAlpha = 1;
+      if (this.flash > 0.02) { c.globalAlpha = this.flash * 0.55; G.rect(c, 0, 0, W, H, '#c8d0e0'); c.globalAlpha = 1; if (this.flash > 0.7) { G.line(c, 250, 0, 238, 40, '#f0f4ff'); G.line(c, 238, 40, 252, 70, '#f0f4ff'); G.line(c, 252, 70, 244, 110, '#f0f4ff'); } }
       // Hügel
       c.fillStyle = '#121022'; c.beginPath(); c.moveTo(0, 170); for (let x = 0; x <= W; x += 10) c.lineTo(x, 166 + Math.sin(x / 40) * 6); c.lineTo(W, H); c.lineTo(0, H); c.fill();
       // Kolleg-Silhouette
@@ -139,23 +143,25 @@
       // Fenster
       this.windows.forEach((w, i) => {
         const x = 84 + (i % 7) * 34, y = 128 + Math.floor(i / 7) * 20;
-        G.rect(c, x, y, 5, 8, w.lit ? '#e8b060' : '#1c1a2c');
+        G.rect(c, x, y, 5, 8, w.lit ? (i === 9 ? '#c8402c' : '#c8a060') : '#12141a');
         if (w.lit) { c.globalAlpha = 0.18; G.circle(c, x + 2, y + 4, 8, '#ffb060'); c.globalAlpha = 1; }
       });
       // Rabe
       const fr = Math.floor(t * 8) % 2 ? 'fly1' : 'fly2';
       c.drawImage(RH.ravenFrame(fr, false), Math.round(this.bird.x), Math.round(this.bird.y));
-      for (const s of this.snow) G.rect(c, s.x, s.y, s.s, s.s, P.n3);
+      c.globalAlpha = 0.45; for (const s of this.snow) G.line(c, s.x, s.y, s.x - 2, s.y + s.s, '#8a94aa'); c.globalAlpha = 1;
+      RH.postFX(c, t, 0);
       // Titel
       const a = Math.min(1, t / 2);
       c.globalAlpha = a;
       F.draw(c, 'RABENHORST', W / 2 + 1, 18 + 1, P.k0, { align: 'center', scale: 3 });
-      F.draw(c, 'RABENHORST', W / 2, 18, P.y3, { align: 'center', scale: 3 });
-      F.draw(c, 'Die Nacht der sieben Siegel', W / 2, 52, P.p3, { align: 'center', shadow: P.k0 });
+      F.draw(c, 'RABENHORST', W / 2, 18, '#d8d2c4', { align: 'center', scale: 3 });
+      G.rect(c, W / 2 - 86, 48, 172, 1, '#7a1c22');
+      F.draw(c, 'PROLOG · DIE SIEBTE LEKTION', W / 2, 54, '#b03a3a', { align: 'center', shadow: P.k0 });
       c.globalAlpha = 1;
       if (!this.ready) {
         if (Math.floor(t * 1.5) % 2 === 0) F.draw(c, 'Klicke oder drücke eine Taste', W / 2, 160, P.p4, { align: 'center', shadow: P.k0 });
-        F.draw(c, 'Mit Ton spielen empfohlen · Kopfhörer für Atmosphäre', W / 2, H - 14, P.s3, { align: 'center' });
+        F.draw(c, 'Ein Kriminalfall · enthält Darstellungen von Gewalt und Tod', W / 2, H - 14, P.s3, { align: 'center' });
         return;
       }
       const items = this.items();
@@ -169,8 +175,9 @@
         const d = RH.readSave();
         if (d) F.draw(c, 'Spielstand: ' + ((RH.ROOMS[d.room] && RH.ROOMS[d.room].name) || 'Uhrturm') + ' · ' + U.fmtTime(d.time || 0) + ' · ' + RH.ARTS.filter(x => (d.inv || []).includes('siegel_' + x)).length + '/7 Siegel', W / 2, 128, P.s4, { align: 'center', shadow: P.k0 });
       }
-      const done = RH.settings.endingA || RH.settings.endingB;
-      F.draw(c, done ? 'Enden entdeckt: ' + (RH.settings.endingA ? 'I ' : '') + (RH.settings.endingB ? 'II' : '') : '[E] wählen · [F] Vollbild', W / 2, H - 12, P.s3, { align: 'center' });
+      const ends = ['A', 'B', 'C', 'D'].map((k, i) => RH.settings['ending' + k] ? ['I', 'II', 'III', 'IV'][i] : '–');
+      const done = ends.some(e => e !== '–');
+      F.draw(c, done ? 'Enden: ' + ends.join('  ') : '[E] wählen · [F] Vollbild', W / 2, H - 12, P.s3, { align: 'center' });
     }
   }
   RH.Title = Title;

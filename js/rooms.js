@@ -66,6 +66,13 @@
     await RH.fade(0, 0.3);
   });
   const sconce = (x, y, oy) => ({ t: 'sconce', x, y, oy: oy || 0, lit: true });
+  const TUBE_TXT = [
+    'Ein messingnes Sprachrohr, in die Wand eingelassen. Aus der Tiefe kommt ein kalter Luftzug. Fast wie Atem.',
+    'Das Sprachrohr. Du hältst das Ohr daran. Irgendwo, sehr weit weg, tropft Wasser. Und dann – ein Geräusch, als hätte jemand die Luft angehalten.',
+    'Noch ein Sprachrohr. Das Messing ist blank gegriffen, nicht verstaubt. Jemand benutzt es. Oft.'
+  ];
+  const tube = (x, y, oy) => ({ t: 'speaktube', x, y, oy: oy || 0, act: async () => { const n = (F().tubeN = (F().tubeN || 0) + 1); F().sawTubes = true; await say(TUBE_TXT[Math.min(n - 1, TUBE_TXT.length - 1)]); } });
+  const drops = (x, y, seed) => ({ t: 'blooddrops', x, y, seed, act: async () => { F().sawBlood = true; await say('Blutstropfen. Frisch, noch feucht. Die Spur ist unregelmäßig, als hätte jemand etwas getragen – oder als wäre jemand verletzt.'); } });
   const firstVisit = (flag, fn) => async w => { if (!F()[flag]) { F()[flag] = true; if (fn) await fn(w); } };
 
   /* =============================================================== HALLE */
@@ -92,7 +99,7 @@
         { x: 11, y: 2, w: 2, h: 1, dir: 'up', to: 'galerie', tx: 13.5, ty: 7, tdir: 3, cond: () => !!F().stairsOpen,
           deny: async () => { RH.audio.sfx('locked'); await say('Ein eisernes Gitter versperrt die Treppe nach oben. Der Riegel sitzt auf der anderen Seite – von hier aus unerreichbar.'); } },
         { x: 11, y: 17, w: 2, h: 1, dir: 'down', cond: () => false,
-          deny: async () => { RH.audio.sfx('locked'); await say(RH.S.f.metCorvus ? 'Das Portal ist fest verschlossen. Morgenstern schrieb, es öffne sich erst, wenn die Wahrheit ans Licht kommt.' : 'Das Portal rührt sich nicht. Es ist hinter dir ins Schloss gefallen.'); } }
+          deny: async () => { RH.audio.sfx('locked'); await say(RH.S.f.metCorvus ? 'Das Portal ist von außen verriegelt. Du hast es versucht: mit der Schulter, mit dem Revolverknauf. Es ist zwecklos.' : 'Das Portal rührt sich nicht. Es ist hinter dir ins Schloss gefallen.'); } }
       ],
       objs: [
         { t: 'rug', x: 9, y: 5, rw: 96, rh: 176 },
@@ -107,19 +114,19 @@
           act: async () => {
             if (F().clockSolved) {
               if (!RH.S.diary.includes('d1')) await RH.findDiary('d1', 'Im offenen Uhrgehäuse steckt noch ein gefaltetes Blatt.');
-              else await say('Tick … tack … Die alte Uhr läuft wieder, als wäre nie etwas gewesen.');
+              else await say('Tick … tack … Die Uhr läuft wieder. Zum ersten Mal seit zwölf Jahren.');
               return;
             }
-            if (!F().readLetter) { await say('Eine hohe Standuhr aus dunklem Nussholz. Die Zeiger stehen auf zwanzig nach sieben. Sie ist stehen geblieben.'); return; }
+            if (!F().readLetter) { await say('Eine hohe Standuhr aus dunklem Nussholz. Die Zeiger stehen auf zwanzig nach sieben. Irgendjemand hat sie verstellt.'); return; }
             const ok = await RH.puzzle('clock');
             if (ok) {
               F().clockSolved = true;
               RH.audio.sfx('bell');
-              await say('Die Uhr schlägt dreimal – tief und dröhnend, dass die Fenster klirren. Dann klappt die Tür des Uhrkastens auf.');
+              await say('Die Uhr schlägt dreimal – tief und dröhnend. Irgendwo im Haus antwortet ein Geräusch. Schritte? Dann klappt die Tür des Uhrkastens auf.');
               RH.give('messingschluessel');
               await say('Im Uhrkasten liegt ein kleiner {Messingschlüssel}. Auf dem Bart ist ein »A« eingraviert.');
               await RH.findDiary('d1', 'Darunter liegt ein gefaltetes Blatt, mit Bleistift eng beschrieben.');
-              await RH.corvus('Kraa! Die Zeit läuft wieder. Ein »A« … wie Arbeitszimmer. Rechts in der Halle.');
+              await RH.corvus('Kraa. Die Zeit läuft wieder. Ein »A« … wie Arbeitszimmer. Rechts in der Halle. Du kennst den Weg, oder? Du kennst ihn.');
             }
           } },
         { id: 'tisch', t: 'table_round', x: 11.1, y: 11, items: ['letter', 'news', 'candle'],
@@ -127,21 +134,24 @@
             if (!F().readLetter) {
               await RH.showDoc('brief');
               F().readLetter = true;
+              if (!RH.S.docs.includes('akte')) RH.S.docs.push('akte');
               if (!F().metCorvus && RH.CS && RH.CS.meetCorvus) await RH.CS.meetCorvus(w);
               return;
             }
-            const i = await RH.choose('Auf dem Tisch liegen ein Brief und ein Zeitungsausschnitt.', ['Den Brief lesen', 'Den Zeitungsausschnitt lesen', 'Nichts']);
+            const i = await RH.choose('Auf dem Tisch liegen der Brief, ein Zeitungsausschnitt von 1919 und deine eigene Ermittlungsakte.', ['Den Brief lesen', 'Den Zeitungsausschnitt lesen', 'Die Ermittlungsakte lesen', 'Nichts']);
             if (i === 0) await RH.showDoc('brief');
             if (i === 1) { await RH.showDoc('zeitung'); F().readNews = true; }
+            if (i === 2) await RH.showDoc('akte');
           } },
         { id: 'garderobe', t: 'coatrack', x: 21, y: 5,
           act: async () => {
             if (!F().gotMatches) {
               F().gotMatches = true;
-              await say('An der Garderobe hängt ein schwerer Wintermantel. In seiner Tasche raschelt etwas.');
+              await say('An der Garderobe hängt ein einzelner Schulmantel, dunkelblau, mit dem Wappen des Kollegs. Im Kragen ist ein Namensschild eingenäht.');
+              await say('»{H. Voss, Prima}.«\n\nDein Mantel. Er hängt hier seit zwölf Jahren.');
               RH.give('streichhoelzer');
-              await say('Eine Schachtel {Streichhölzer}. Jemand hat sie hier vergessen – oder für dich zurückgelassen.');
-            } else await say('Der alte Mantel riecht nach Pfeifentabak und Schnee.');
+              await say('In der Tasche steckt eine Schachtel {Streichhölzer}. Sie riecht nach Petroleum. Du erinnerst dich nicht, sie eingesteckt zu haben.');
+            } else await say('Dein alter Schulmantel. Du willst ihn nicht anfassen.');
           } },
         { id: 'leuchter', t: 'candelabra', x: 14, y: 6, sync: o => { o.lit = !!F().litCandelabra; },
           act: async () => {
@@ -155,18 +165,20 @@
         { id: 'tafel', t: 'plaque', x: 15.1, y: 1, oy: 4, sync: o => { o.lit = !!F().litCandelabra; },
           act: async () => { if (F().litCandelabra) await RH.showDoc('inschrift'); else await say('Über dem Kamin hängt eine Tafel, doch es ist zu dunkel, um sie zu lesen. Daneben steht ein Kerzenleuchter.'); } },
         { id: 'kamin', t: 'fireplace', x: 15, y: 4, deco: true,
-          act: async () => { await say('Ein großer Kamin aus grauem Marmor. Nur kalte Asche – hier hat seit Jahren niemand mehr Feuer gemacht.'); } },
+          act: async () => { await say('Ein großer Kamin aus grauem Marmor. In der kalten Asche liegen verkohlte Papierreste. Du erkennst noch ein Wort: »…ritatis«.'); } },
         { t: 'portrait', x: 6.2, y: 3, oy: -12, pal: { bg: P.r1, skin: P.sk1, hair: P.s5, coat: P.k2 }, attr: 'book',
-          act: async () => { await say('»Gründer des Kollegs Rabenhorst, 1788«. Der alte Herr blickt streng auf jeden herab, der die Halle betritt.'); } },
+          act: async () => { await say('»Gründer des Kollegs Rabenhorst, 1788«. Jemand hat ihm die Augen mit einem Messer aus der Leinwand geschnitten.'); } },
         { t: 'portrait', x: 20.6, y: 3, oy: -12, pal: { bg: P.b1, skin: P.sk0, hair: P.w2, coat: P.g1 }, attr: 'scroll',
-          act: async () => { await say('Ein Ölgemälde: das Kolleg im Sommer, voller Studenten. Kaum vorstellbar in dieser kalten Nacht.'); } },
+          act: async () => { await say('Ein Ölgemälde: der Abiturjahrgang 1919 auf der Treppe. Ein Gesicht in der hinteren Reihe ist mit schwarzer Farbe übermalt. Es steht dort, wo du gestanden hättest.'); } },
         sconce(2.3, 2), sconce(9.3, 2), sconce(13.5, 2), sconce(21.8, 2),
-        { t: 'armor', x: 2, y: 6, act: async () => { await say('Eine Ritterrüstung. Im Visier sitzt eine Spinne und sieht dich an.'); } },
+        { t: 'armor', x: 2, y: 6, act: async () => { await say('Eine Ritterrüstung. Das Schwert fehlt in der Halterung. Der Staub zeigt: erst seit kurzem.'); } },
         { t: 'armor', x: 22, y: 7 },
         { t: 'pillar', x: 4, y: 14 }, { t: 'pillar', x: 19, y: 14 },
         { t: 'candlestand', x: 8.3, y: 16, lit: true }, { t: 'candlestand', x: 15.1, y: 16, lit: true },
         { t: 'plant', x: 1, y: 15, dead: true }, { t: 'plant', x: 22, y: 15, dead: true },
-        { t: 'bust', x: 6, y: 15, v: 1, act: async () => { await say('Eine Marmorbüste des Aristoteles. Jemand hat ihr einen Schal umgebunden.'); } },
+        { t: 'bust', x: 6, y: 15, v: 1, act: async () => { await say('Eine Marmorbüste des Aristoteles. Um ihren Hals ist ein Strick geknotet.'); } },
+        drops(4.6, 4.3, 2), drops(7.5, 6, 1), drops(11.4, 7, 3), drops(15.6, 6.4, 4), drops(18.4, 4.3, 10),
+        tube(16.7, 2, -2),
         { id: 'portal', t: 'hot', x: 11, y: 16, hw: 2, hh: 1, act: async () => { await RH.showDoc('portal'); } }
       ],
       lights: [{ x: 12, y: 16.6, r: 50, c: [120, 140, 220], i: 0.35 }, { x: 12.2, y: 11.2, r: 78, c: [255, 190, 120], i: 0.8, flick: 1 }]
@@ -210,7 +222,7 @@
           sync: o => { o.swung = !!F().safeFound; },
           act: async () => {
             if (!F().safeFound) {
-              await say('»Prof. Dr. Elias Morgenstern«. Ein freundliches, müdes Gesicht. Der Rahmen sitzt seltsam locker an der Wand …');
+              await say('»Prof. Dr. Elias Morgenstern«. Ein freundliches, müdes Gesicht. Unter den Augen hat jemand mit Kohle Tränen gezeichnet. Der Rahmen sitzt locker …');
               RH.audio.sfx('drawer');
               F().safeFound = true;
               await say('Du klappst das Bild zur Seite. Dahinter: ein kleiner Wandtresor mit einem {vierstelligen Zahlenschloss}.');
@@ -230,7 +242,7 @@
             await RH.showDoc('kaefig');
             if (!F().knowsCorvus) {
               F().knowsCorvus = true;
-              if (F().metCorvus) { RH.audio.sfx('caw'); await RH.corvus('Kraa! Corvus. Ja. So hat er mich genannt. Lange hat niemand mehr meinen Namen gesagt.'); }
+              if (F().metCorvus) { RH.audio.sfx('caw'); await RH.corvus('Corvus. Ja. So hat er mich genannt. Kraa.'); await say('Die Stimme klang für einen Moment anders. Heller. Als käme sie nicht aus dem Schnabel des Vogels, sondern von irgendwo hinter der Wand.'); }
             }
           } },
         { id: 'schreibtisch', t: 'desk', x: 5, y: 7, sync: o => { o.drawerOpen = !!F().drawerOpen; },
@@ -252,9 +264,9 @@
         { id: 'globus', t: 'globe', x: 13.2, y: 10.6,
           act: async () => {
             if (!RH.S.diary.includes('d2')) await RH.findDiary('d2', 'Du drehst den Globus. Er lässt sich am Äquator aufklappen – darin steckt ein Blatt Papier!');
-            else await say('Ein alter Globus. Deutschland hat darauf noch die Grenzen von 1871.');
+            else await say('Ein alter Globus. Drei Städte sind mit Nadeln markiert: Hamburg, Prag, Wien. An jeder Nadel ein schwarzer Faden.');
           } },
-        sconce(10.8, 2), sconce(3.8, 2)
+        sconce(10.8, 2), sconce(3.8, 2), tube(13.1, 2, -2)
       ]
     };
   }
@@ -268,7 +280,7 @@
       name: 'Bibliothek', map: fin(m), floors: { d: 'darkwood', c: 'carpet' }, wall: 'navy', music: 'library',
       ambient: [42, 42, 70],
       corvus: { x: 72, y: 145, lift: 26 },
-      onEnter: firstVisit('libraryVisited', async () => { await RH.corvus('Kraa … Bücher. Tausende. Er hat jedes einzelne gelesen. Sieh dir das Lesepult an.'); }),
+      onEnter: firstVisit('libraryVisited', async () => { await RH.corvus('Die Bibliothek. Hier hat sie das Buch zum ersten Mal gesucht. Kraa. Sieh dir das Lesepult an.'); }),
       exits: [{ x: 25, y: 8, w: 1, h: 2, dir: 'right', to: 'halle', tx: 1, ty: 10, tdir: 2 }],
       objs: [
         { t: 'rug', x: 6, y: 6, rw: 224, rh: 32, col: 'blue' },
@@ -295,7 +307,7 @@
         { id: 'lesetisch', t: 'readtable', x: 7, y: 12, lamps: [1, 1], sync: o => { o.lupe = !RH.has('lupe'); },
           act: async () => {
             if (!RH.has('lupe')) { RH.give('lupe'); await say('Auf dem Lesetisch liegt eine {Lupe} mit Hornfassung. Du steckst sie ein.'); }
-            else await say('Ein langer Lesetisch mit grünen Lampen. Hier hat Clara oft gesessen, steht auf einem eingeritzten Herz: »C.W.«');
+            else await say('Ein langer Lesetisch mit grünen Lampen. In das Holz sind zwei Initialen geritzt: »C.W. + H.V.« Du erinnerst dich nicht daran.');
           } },
         { t: 'chair', x: 8, y: 11, face: 0 }, { t: 'chair', x: 10.5, y: 11, face: 0 },
         { t: 'bookshelf', x: 15, y: 12, bw: 64, bh: 40, seed: 11 },
@@ -315,12 +327,12 @@
     const m = mkMap(22, 13, 3, 'p');
     carve(m, 10, 12, 2, 1, 'p');
     const PORTRAITS = [
-      { n: 'Beatrix Holm', a: 'telescope', d: 'Sie hält ein kleines Fernrohr in der Hand und blickt verträumt nach oben.', pal: { bg: P.b1, skin: P.sk1, hair: P.w3, coat: P.b2 } },
-      { n: 'Eberhard Lind', a: 'scroll', d: 'Er hält eine Schriftrolle, den Mund halb geöffnet, als hielte er gerade eine Rede.', pal: { bg: P.r1, skin: P.sk0, hair: P.s4, coat: P.k2 } },
-      { n: 'Augustin Falk', a: 'book', d: 'Ein strenger Herr mit einem aufgeschlagenen Buch. Unter dem Rahmen: »Lehrer der Grammatik«.', pal: { bg: P.g1, skin: P.sk1, hair: P.s5, coat: P.w1 } },
-      { n: 'Friederike Asch', a: 'compass', d: 'Sie hält einen Zirkel zwischen den Fingern, wie eine Waffe.', pal: { bg: P.w2, skin: P.sk1, hair: P.k2, coat: P.g2 } },
-      { n: 'Cornelius Weyde', a: 'violin', d: 'Er hält eine Geige unter dem Arm. Seine Finger sind lang und schmal.', pal: { bg: P.p0, skin: P.sk0, hair: P.w4, coat: P.r2 } },
-      { n: 'Dorothea Krell', a: 'abacus', d: 'Vor ihr steht ein Rechenrahmen, die Kugeln präzise verschoben.', pal: { bg: P.s2, skin: P.sk1, hair: P.y1, coat: P.k3 } }
+      { n: 'Beatrix Holm', a: 'telescope', d: 'Die Astronomin, mit Fernrohr. Über ihre gemalten Augen sind zwei Münzen geklebt. Opfer Nr. 6.', pal: { bg: P.b1, skin: P.sk1, hair: P.w3, coat: P.b2 } },
+      { n: 'Eberhard Lind', a: 'scroll', d: 'Der Rhetor, mit Schriftrolle. Um den gemalten Hals ist ein Strick gezeichnet. Opfer Nr. 2.', pal: { bg: P.r1, skin: P.sk0, hair: P.s4, coat: P.k2 } },
+      { n: 'Augustin Falk', a: 'book', d: 'Der Grammatiker, mit Buch. Sein Mund ist mit schwarzen Kreuzstichen übermalt. Opfer Nr. 1.', pal: { bg: P.g1, skin: P.sk1, hair: P.s5, coat: P.w1 } },
+      { n: 'Friederike Asch', a: 'compass', d: 'Die Geometerin, mit Zirkel. Um das Bild ist ein Kreidekreis gezogen. Opfer Nr. 5.', pal: { bg: P.w2, skin: P.sk1, hair: P.k2, coat: P.g2 } },
+      { n: 'Cornelius Weyde', a: 'violin', d: 'Der Musiker, mit Geige. Eine echte Violinsaite ist quer über die Leinwand gespannt. Opfer Nr. 4.', pal: { bg: P.p0, skin: P.sk0, hair: P.w4, coat: P.r2 } },
+      { n: 'Dorothea Krell', a: 'abacus', d: 'Die Mathematikerin, mit Rechenrahmen. Drei Kugeln sind rot angemalt. Opfer Nr. 3.', pal: { bg: P.s2, skin: P.sk1, hair: P.y1, coat: P.k3 } }
     ];
     const XS = [28, 62, 96, 130, 164, 198, 232, 266, 300];
     const objs = [{ t: 'rug', x: 5, y: 6, rw: 192, rh: 96 }];
@@ -336,8 +348,8 @@
       { id: 'tafel', t: 'dtable', x: 6, y: 8, prio: true,
         sync: o => { o.cards = F().seats || null; o.compartment = !!F().seatsSolved; o.empty = RH.has('siegel_dialectica'); },
         act: async () => {
-          if (F().seatsSolved) { await say('Die lange Tafel, gedeckt für ein Mahl, das vor über fünfzig Jahren endete.'); return; }
-          if (!F().readSeating) { F().readSeating = true; await say('Die Tafel ist für sechs Personen gedeckt. Neben einem Kästchen mit Tischkarten liegt eine Notiz.'); await RH.showDoc('tischordnung'); }
+          if (F().seatsSolved) { await say('Die Tafel für ein Mahl, das vor zwölf Jahren endete, während der Ostflügel brannte. Kessler sitzt noch immer am Kopfende.'); return; }
+          if (!F().readSeating) { F().readSeating = true; await say('Die Tafel ist für sechs Personen gedeckt, mit Kesslers Platz am Kopfende. Neben seinem Teller: ein Kästchen mit Tischkarten und eine Karte, an dich adressiert.'); await RH.showDoc('tischordnung'); }
           const ok = await RH.puzzle('seating');
           if (ok) {
             F().seatsSolved = true;
@@ -346,6 +358,12 @@
             await say('Im Geheimfach liegt außerdem ein eiserner Schlüssel. Ein Anhänger: »Kreuzgang«.');
           }
         } },
+      { id: 'kessler', t: 'corpse_chair', x: 16.1, y: 8,
+        act: async () => {
+          await RH.showDoc('kessler');
+          if (!F().searchedKessler) { F().searchedKessler = true; await say('Du durchsuchst die Taschen des Toten. In der Weste: ein gefaltetes Telegramm.'); await RH.showDoc('drohung'); }
+        } },
+      { t: 'bloodpool', x: 15.6, y: 8.4, bw: 30, bh: 14, seed: 3 },
       { t: 'chair', x: 7.06, y: 7, face: 0 }, { t: 'chair', x: 10.56, y: 7, face: 0 }, { t: 'chair', x: 14.06, y: 7, face: 0 },
       { t: 'chair', x: 7.06, y: 10, face: 3 }, { t: 'chair', x: 10.56, y: 10, face: 3 }, { t: 'chair', x: 14.06, y: 10, face: 3 },
       { id: 'anrichte', t: 'sideboard', x: 17, y: 11, sync: o => { o.note = !RH.S.diary.includes('d4'); o.open = RH.S.diary.includes('d4'); },
@@ -360,7 +378,15 @@
       name: 'Speisesaal', map: fin(m), floors: { p: 'parquet' }, wall: 'burgundy', music: 'dining',
       ambient: [40, 30, 44],
       corvus: { x: 294, y: 177, lift: 18 },
-      onEnter: firstVisit('diningVisited', async () => { await RH.corvus('Der Rat von 1871. Sechs Gesichter, sechs Plätze. Kraa. Ich mochte keinen von ihnen.'); }),
+      onEnter: firstVisit('diningVisited', async w => {
+        await RH.wait(0.4);
+        await w.panTo(16.5 * TS, 8 * TS, 1.4);
+        RH.audio.sfx('slam'); RH.shake(2, 0.4);
+        await say('Am Kopfende der Tafel sitzt ein alter Mann. Er sitzt sehr still. Unter seinem Stuhl hat sich eine dunkle Lache ausgebreitet.');
+        await say('{Albrecht Kessler.} Der Großmeister. Der Mann, den die ganze Berliner Polizei seit gestern sucht.');
+        await w.releaseCam(1);
+        await RH.corvus('Kraa. Zu spät, Kommissar. Wieder einmal zu spät.');
+      }),
       exits: [{ x: 10, y: 12, w: 2, h: 1, dir: 'down', to: 'halle', tx: 4.5, ty: 4, tdir: 0 }],
       objs
     };
@@ -375,19 +401,19 @@
     carve(m, 6, 9, 19, 2, 'c');
     const grave = (x, y, v, txt, flowers) => ({ t: 'grave', x, y, v, flowers, act: async () => { await say(txt); if (v === 2) F().sawGrave = true; } });
     R.innenhof = {
-      name: 'Innenhof', map: fin(m), floors: { s: 'snow', c: 'cobble' }, wall: 'facade', outdoor: true, weather: 'snow', music: 'courtyard',
-      ambient: [58, 66, 104], playerLight: 40, playerLightI: 0.25,
+      name: 'Innenhof', map: fin(m), floors: { s: 'dirt', c: 'cobble' }, wall: 'facade', outdoor: true, weather: 'rain', music: 'courtyard',
+      ambient: [46, 52, 76],
       corvus: { x: 222, y: 191, lift: 28 },
-      onEnter: firstVisit('courtyardVisited', async () => { RH.audio.sfx('caw'); await RH.corvus('Frische Luft! Kraa. Die Kapelle im Westen, der Uhrturm im Osten. Und die Büste da drüben redet gern.'); }),
+      onEnter: firstVisit('courtyardVisited', async () => { RH.audio.sfx('caw'); await RH.corvus('Regen. Kraa. Er wäscht alles weg. Fast alles. Die Kapelle im Westen, der Uhrturm im Osten. Und die Büste dort redet gern.'); }),
       exits: [
         { x: 14, y: 21, w: 2, h: 1, dir: 'down', to: 'halle', tx: 18.5, ty: 4, tdir: 0 },
         lockExit({ x: 6, y: 4, w: 2, h: 1, dir: 'up', to: 'kapelle', tx: 8.5, ty: 13, tdir: 3 }, 'chapelOpen', 'kapellenschluessel',
-          'Die Kapellentür ist verschlossen. Über dem Eingang ein steinernes Kreuz, verweht von Schnee.', 'Der verzierte Schlüssel öffnet die Kapelle. Die Tür ächzt.'),
+          'Die Kapellentür ist verschlossen. Über dem Eingang ein steinernes Kreuz, schwarz vom Regen.', 'Der verzierte Schlüssel öffnet die Kapelle. Die Tür ächzt.'),
         { x: 23, y: 4, w: 2, h: 1, dir: 'up', cond: () => false,
           deny: async () => {
             if (!F().towerUnlocked) {
               await say('Die Turmtür ist mit einem schweren Vorhängeschloss gesichert: vier Zahlenringe.');
-              const ok = await RH.puzzle('lock', { key: 'lockTower', answer: '1901', title: 'Vorhängeschloss am Uhrturm', skin: 'iron', note: 'Vier Ziffern', okText: 'Das Schloss fällt klirrend in den Schnee.' });
+              const ok = await RH.puzzle('lock', { key: 'lockTower', answer: '1901', title: 'Vorhängeschloss am Uhrturm', skin: 'iron', note: 'Vier Ziffern', okText: 'Das Schloss fällt klirrend in den Matsch.' });
               if (!ok) return;
               F().towerUnlocked = true;
             }
@@ -398,9 +424,10 @@
         { t: 'window', x: 1.8, y: 3, oy: -6, stone: true }, { t: 'window', x: 10, y: 3, oy: -6, stone: true, moon: true },
         { t: 'window', x: 13.5, y: 3, oy: -6, stone: true }, { t: 'window', x: 17, y: 3, oy: -6, stone: true },
         { t: 'window', x: 20.2, y: 3, oy: -6, stone: true }, { t: 'window', x: 27, y: 3, oy: -6, stone: true },
-        { t: 'door2', x: 6, y: 4, style: 'chapel', frost: true, sync: o => { o.open = !!F().chapelOpen; } },
+        { t: 'door2', x: 6, y: 4, style: 'chapel', sync: o => { o.open = !!F().chapelOpen; } },
         { t: 'towerdoor', x: 23.05, y: 4, sync: o => { o.running = !!F().gearsSolved; o.locked = !F().towerUnlocked; o.open = false; } },
-        { t: 'fountain', x: 12, y: 11, act: async () => { await say('Ein Brunnen mit einem steinernen Raben auf der Spitze. Das Wasser ist zu Eis erstarrt.'); } },
+        { t: 'fountain', x: 12, y: 11, act: async () => { await say('Ein Brunnen mit einem steinernen Raben auf der Spitze. Das Wasser im Becken ist trüb und rötlich. Jemand hat sich hier die Hände gewaschen.'); } },
+        drops(14.2, 13.4, 5), drops(9, 9.4, 6), drops(7, 6.4, 7),
         { id: 'redner', t: 'orator', x: 19, y: 13,
           sync: o => { o.awake = !F().riddlesSolved; o.open = !!F().riddlesSolved; o.empty = RH.has('siegel_rhetorica'); },
           act: async () => {
@@ -419,16 +446,16 @@
         // Friedhof
         { t: 'fence', x: 1, y: 11, fw: 48 }, { t: 'fence', x: 5, y: 11, fw: 16 },
         grave(2, 8, 0, 'J. ALBERS · 1855 – 1871\n»Im Winterwald verloren.«'),
-        grave(4, 8, 2, 'CLARA WENDT\n* 1901   † 1919\n»Die Wahrheit wird euch frei machen.«', true),
+        grave(4, 8, 2, 'CLARA WENDT\n* 1901   † 1919\n»Die Wahrheit wird euch frei machen.«\n\nDie Erde vor dem Stein ist aufgewühlt, als hätte jemand gegraben – und wieder zugeschüttet. Kleine Fußabdrücke im Matsch führen zur Kapelle.', true),
         grave(2, 10, 0, 'M. ROTH · 1854 – 1871\nDer Rest der Inschrift ist abgeschlagen.'),
         grave(4, 10, 0, 'H. LENZ · 1856 – 1871\n»Ruhe sanft.«'),
-        grave(5.6, 8, 1, 'IGNAZ BRENNER\n1849 – 1919\nHausmeister. Treu bis zuletzt.'),
+        grave(5.6, 8, 1, 'IGNAZ BRENNER\n1849 – 1919\nHausmeister. Treu bis zuletzt.\n\nAuf dem Grab liegt eine frische Rose. Mitten im Dezember.'),
         { t: 'tree', x: 7, y: 8, seed: 2 }, { t: 'tree', x: 25.5, y: 16, seed: 5 }, { t: 'tree', x: 0.5, y: 15, seed: 8 },
         { id: 'schuppen', t: 'shed', x: 1, y: 19, act: async () => { await RH.showDoc('schuppen'); F().readShed = true; } },
-        { id: 'bank', t: 'bench', x: 8.5, y: 17, snow: true, sync: o => { o.page = !RH.S.diary.includes('d5'); },
+        { id: 'bank', t: 'bench', x: 8.5, y: 17, snow: false, sync: o => { o.page = !RH.S.diary.includes('d5'); },
           act: async () => {
-            if (!RH.S.diary.includes('d5')) await RH.findDiary('d5', 'Unter dem Schnee auf der Bank, in eine Wachstuchhülle gewickelt: ein Tagebuchblatt.');
-            else await say('Eine verschneite Bank. Von hier sieht man den Uhrturm.');
+            if (!RH.S.diary.includes('d5')) await RH.findDiary('d5', 'Unter der Bank, in eine Wachstuchhülle gewickelt, damit der Regen es nicht aufweicht: ein Tagebuchblatt.');
+            else await say('Eine nasse Bank. Von hier sieht man den Uhrturm.');
           } },
         { t: 'lamppost', x: 11, y: 16 }, { t: 'lamppost', x: 18, y: 16 }, { t: 'lamppost', x: 21.5, y: 8 },
         { t: 'bush', x: 26, y: 7, seed: 1 }, { t: 'bush', x: 10, y: 6, seed: 2 }, { t: 'bush', x: 20, y: 19, seed: 3 }, { t: 'bush', x: 27, y: 12, seed: 4 }
@@ -503,7 +530,7 @@
       await RH.wait(0.8);
       await say('Mit dumpfem Grollen gleitet eine Bodenplatte zur Seite. Darunter führen Stufen hinab in die Dunkelheit.');
       await w.releaseCam(0.8);
-      await RH.corvus('Die Krypta … Kraa. Dort unten hat sie es versteckt.');
+      await RH.corvus('Die Krypta. Kraa. Dort unten liegen die, die niemand vermisst hat.');
     }
     const objs = [
       { t: 'stainedwin', x: 2, y: 3, oy: -6, v: 0, glow: true },
@@ -543,7 +570,7 @@
       name: 'Kapelle', map: fin(m), floors: { k: 'chapel' }, wall: 'stone', music: 'chapel',
       ambient: [34, 36, 66],
       corvus: { x: 200, y: 161, lift: 12 },
-      onEnter: firstVisit('chapelVisited', async () => { await RH.corvus('Siehst du den Lichtstrahl? Kraa. Mondlicht. Folge ihm.'); }),
+      onEnter: firstVisit('chapelVisited', async () => { await RH.corvus('Siehst du den Lichtstrahl? Kraa. Der Mond bricht durch die Wolken. Folge ihm, bevor es wieder regnet.'); }),
       setup: w => {
         w.drawOverExtra = (c, X, Y) => drawBeam(c, X, Y, w);
         w.drawLightExtra = (lc, ox, oy) => {
@@ -574,10 +601,10 @@
     const m = mkMap(16, 14, 3, 'r');
     carve(m, 7, 2, 2, 2, 'r');
     R.krypta = {
-      name: 'Krypta', map: fin(m), floors: { r: 'crypt' }, wall: 'crypt', music: 'crypt', weather: 'fog',
+      name: 'Krypta', map: fin(m), floors: { r: 'crypt' }, wall: 'crypt', music: 'crypt', weather: 'fog', underground: true,
       ambient: [32, 30, 46], playerLight: 70, playerLightI: 0.5,
       corvus: { x: 177, y: 161, lift: 16 },
-      onEnter: firstVisit('cryptVisited', async () => { await RH.corvus('Kalt. So kalt. Kraa. Das Tor dort – sieben Mulden. Sieben Siegel.'); }),
+      onEnter: firstVisit('cryptVisited', async () => { await say('Der Geruch trifft dich zuerst. Süßlich. Schwer. Du kennst ihn aus zu vielen Kellern in Berlin.'); await RH.corvus('Kalt. So kalt. Kraa. Das Tor dort – sieben Mulden. Sieben Siegel. Und der Sarg rechts ist offen.'); }),
       exits: [
         { x: 1, y: 4, w: 2, h: 1, dir: 'up', to: 'kapelle', tx: 3.5, ty: 6, tdir: 0 },
         { x: 7, y: 3, w: 2, h: 1, dir: 'up', to: 'sanktum', tx: 5.5, ty: 7, tdir: 3, cond: () => !!F().doorOpen, deny: async () => { await RH.world.obj('tor').act(); } }
@@ -601,12 +628,22 @@
         { t: 'skullniche', x: 2.5, y: 2 }, { t: 'skullniche', x: 4, y: 2 }, { t: 'skullniche', x: 11.5, y: 2 }, { t: 'skullniche', x: 13, y: 2 },
         { t: 'candlestand', x: 5, y: 4, lit: true }, { t: 'candlestand', x: 10.4, y: 4, lit: true },
         { t: 'sarcophagus', x: 2.5, y: 9, v: 0, act: async () => { await say('»Hier ruht der Gründer des Kollegs.« Die Inschrift ist fast unleserlich.'); } },
-        { id: 'sarg', t: 'sarcophagus', x: 10, y: 9, v: 1, sync: o => { o.page = !RH.S.diary.includes('d12'); },
+        { id: 'sarg', t: 'sarc_open', x: 10, y: 9,
           act: async () => {
-            if (!RH.S.diary.includes('d12')) await RH.findDiary('d12', 'Auf dem Sarkophag liegt ein Blatt, daneben ein heruntergebrannter Kerzenstumpf.');
-            else await say('Ein schlichter Sarkophag ohne Namen.');
+            if (!F().sawMorgenstern) {
+              F().sawMorgenstern = true;
+              RH.audio.sfx('stone');
+              await say('Der Deckel des Sarkophags ist zur Seite geschoben. Darin liegt ein Leichnam unter einem grauen Tuch.');
+              await RH.showDoc('morgenstern');
+              await RH.corvus('Kraa. Er war ein guter Mann. Er hat zu lange geschwiegen.');
+            } else await say('Morgensterns Leichnam. Die Fliegen haben ihn längst gefunden.');
+            if (!RH.S.diary.includes('d12')) await RH.findDiary('d12', 'Unter den gefalteten Händen des Toten steckt ein Blatt. Die Tinte ist frisch.');
           } },
-        { t: 'skeleton', x: 14, y: 12, act: async () => { await say('Ein Skelett, an die Wand gelehnt. Es ist schon sehr, sehr lange hier. Hoffentlich.'); } },
+        { t: 'skeleton', x: 14, y: 12, act: async () => { await say('Ein Skelett, an die Wand gekettet. An der Kette ein Blechschild: »H. Lenz, 1871«. Ein Fünfzehnjähriger. Sie haben ihn nie begraben.'); } },
+        { t: 'bones', x: 12, y: 11.4, seed: 2, act: async () => { await say('Knochen. Kleine Knochen. Daneben die Reste einer Schuluniform.'); } },
+        { t: 'bones', x: 3.5, y: 12, seed: 5 },
+        { t: 'blooddrops', x: 7.5, y: 5, seed: 8 }, { t: 'blooddrops', x: 6.6, y: 7, seed: 9 },
+        tube(13.5, 3, -6),
         { t: 'cobweb', x: 1, y: 4, oy: -14 }, { t: 'cobweb', x: 14, y: 4, oy: -14, flip: true }
       ]
     };
@@ -618,7 +655,7 @@
     carve(m, 5, 9, 2, 1, 'r');
     carve(m, 5, 1, 2, 3, 'x');
     R.sanktum = {
-      name: 'Sanktum', map: fin(m), floors: { r: 'crypt', x: 'crypt' }, wall: 'crypt', music: 'sanctum',
+      name: 'Sanktum', map: fin(m), floors: { r: 'crypt', x: 'crypt' }, wall: 'crypt', music: 'sanctum', underground: true,
       ambient: [40, 30, 30], playerLight: 56,
       corvus: { x: 40, y: 129, lift: 0 },
       paintBg: c => { const g = c.createLinearGradient(0, 16, 0, 64); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0.6)'); c.fillStyle = g; c.fillRect(80, 16, 32, 48); },
@@ -631,18 +668,12 @@
         { id: 'gitter', t: 'portcullis', x: 5, y: 3, sync: o => { o.up = !!F().leverPulled; }, dynFoot: () => F().leverPulled ? null : [0, 16, 32, 12],
           act: async () => { if (!F().leverPulled) await say('Ein Fallgitter versperrt einen schmalen Gang. Dahinter weht kalte, frische Luft – ein Weg nach draußen!'); } },
         { id: 'hebel', t: 'lever', x: 9.5, y: 3, oy: -4, sync: o => { o.down = !!F().leverPulled; },
+          act: async () => { await say(F().leverPulled ? 'Der Hebel ist umgelegt.' : 'Ein eiserner Hebel. Er ist mit einer Kette gesichert, deren Schloss auf der anderen Seite des Gitters hängt.'); } },
+        { id: 'clara', t: 'figure', x: 5.5, y: 2.4, solid: false, show: () => !!F().claraSeen && !F().leverPulled },
+        { id: 'buch', t: 'bigbook', x: 5.2, y: 6, sync: o => { o.taken = !!F().choiceMade; },
           act: async () => {
-            if (F().leverPulled) { await say('Der Hebel ist umgelegt.'); return; }
-            if (!F().choiceMade) { await say('Ein eiserner Hebel. Doch zuerst solltest du lesen, was Morgenstern dir hinterlassen hat.'); return; }
-            F().leverPulled = true;
-            RH.audio.sfx('portcullis'); RH.shake(2, 1.5);
-            await RH.wait(1.5);
-            await say('Rasselnd hebt sich das Fallgitter. Ein schmaler Gang führt nach oben – in die Freiheit.');
-          } },
-        { id: 'buch', t: 'bigbook', x: 5.2, y: 6, sync: o => { o.taken = F().ending === 'A'; },
-          act: async () => {
-            if (!F().choiceMade) { await RH.showDoc('liber'); await RH.showDoc('letzter_brief'); if (RH.CS && RH.CS.choice) await RH.CS.choice(); return; }
-            await say(F().ending === 'A' ? 'Das Pult ist leer. Das Buch trägst du bei dir.' : 'Der Liber Veritatis ruht wieder auf seinem Pult. Das Schweigen bleibt gewahrt.');
+            if (!F().choiceMade) { if (RH.CS && RH.CS.confront) await RH.CS.confront(); return; }
+            await say('Der Liber Veritatis.');
           } },
         { t: 'candlestand', x: 2, y: 5, lit: true }, { t: 'candlestand', x: 9, y: 5, lit: true },
         { t: 'skullniche', x: 1.5, y: 2 }, { t: 'skullniche', x: 3, y: 2 }, { t: 'skullniche', x: 8, y: 2 },
@@ -660,7 +691,7 @@
       name: 'Galerie', map: fin(m), floors: { p: 'parquet' }, wall: 'panel', music: 'upstairs',
       ambient: [36, 34, 58],
       corvus: { x: 106, y: 81, lift: 30 },
-      onEnter: firstVisit('galerieVisited', async () => { await RH.corvus('Das Obergeschoss. Musik, Labor, Sterne – seine drei Lieben. Kraa. Und sie.'); }),
+      onEnter: firstVisit('galerieVisited', async () => { await RH.corvus('Das Obergeschoss. Musik, Labor, Sterne. Weyde, Krell, Holm – sie alle haben hier unterrichtet. Kraa. Und jetzt sind sie tot.'); }),
       exits: [
         { x: 3, y: 2, w: 2, h: 1, dir: 'up', to: 'musikzimmer', tx: 7.5, ty: 9, tdir: 3 },
         lockExit({ x: 8, y: 2, w: 2, h: 1, dir: 'up', to: 'labor', tx: 7.5, ty: 9, tdir: 3 }, 'laborOpen', 'laborschluessel',
@@ -683,7 +714,8 @@
         { t: 'sidedoor', x: 25.2, y: 6, side: 'right', solid: false, sync: o => { o.open = !!F().towerGalerie; } },
         { id: 'treppe', t: 'gate_down', x: 13, y: 8, solid: false, sync: o => { o.open = !!F().stairsOpen; } },
         { t: 'portrait', x: 5.8, y: 3, oy: -12, pal: { bg: P.b2, skin: P.sk1, hair: P.w5, coat: P.k3 }, attr: 'violin',
-          act: async () => { await say('»Konzert im Kolleg, 1907«. Ein junger Morgenstern am Flügel.'); } },
+          act: async () => { await say('»Konzert im Kolleg, 1907«. Ein junger Morgenstern am Flügel. Neben ihm, an der Geige: Cornelius Weyde. Sein Gesicht ist zerkratzt.'); } },
+        tube(7.6, 2, -2),
         { t: 'bust', x: 6.2, y: 4, v: 0 },
         { t: 'window', x: 11, y: 3, oy: -8, moon: true },
         { id: 'clara', t: 'portrait', x: 14.3, y: 3, oy: -10, pw: 28, ph: 34, lamp: true, pal: { bg: P.p0, skin: P.sk1, hair: P.w1, coat: P.b2 }, attr: 'telescope',
@@ -825,9 +857,8 @@
     const m = mkMap(28, 16, 5, 's');
     carve(m, 13, 5, 2, 1, 'c'); carve(m, 13, 6, 2, 9, 'c'); carve(m, 13, 15, 2, 1, 'c');
     R.vorplatz = {
-      name: 'Kolleg Rabenhorst', map: fin(m), floors: { s: 'snow', c: 'cobble' }, wall: 'facade', outdoor: true, weather: 'snow', music: 'title',
-      get ambient() { return RH.S && RH.S.f.ending ? [150, 140, 160] : [52, 60, 100]; },
-      playerLight: 36, playerLightI: 0.2,
+      name: 'Kolleg Rabenhorst', map: fin(m), floors: { s: 'dirt', c: 'cobble' }, wall: 'facade', outdoor: true, weather: 'rain', music: 'title',
+      get ambient() { return RH.S && RH.S.f.ending ? [120, 116, 128] : [44, 50, 72]; },
       exits: [],
       objs: [
         { t: 'window', x: 2, y: 4, oy: -10, stone: true }, { t: 'window', x: 5.5, y: 4, oy: -10, stone: true },

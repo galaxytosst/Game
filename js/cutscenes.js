@@ -22,6 +22,7 @@
   CS.caption = async (lines, dur) => { const s = RH.push(new Caption(lines, dur || 3.5)); await RH.wait(dur || 3.5); RH.pop(s); };
 
   /* -------------------------------------------------------------- Prolog */
+  const voss = (t) => RH.say(t, { who: 'Voss' });
   CS.intro = async function () {
     const w = RH.world;
     RH.fadeA = 1;
@@ -30,19 +31,22 @@
     w.camHold = true; w.cam.y = 0;
     await RH.run(async () => {
       await RH.fade(0, 2.2);
-      await CS.caption(['21. Dezember 1924', 'Die längste Nacht des Jahres'], 3.6);
-      await CS.caption(['Kolleg Rabenhorst', 'seit dem Brand von 1919 verlassen'], 3.6);
+      await CS.caption(['Berlin, Dezember 1931', 'Sechs Tote in sechs Wochen'], 3.6);
+      await CS.caption(['Die Zeitungen nennen ihn', 'den LEHRMEISTER'], 3.6);
+      await CS.caption(['21. Dezember, 22:30 Uhr', 'Kolleg Rabenhorst, Uckermark'], 3.6);
       await w.releaseCam(2.5);
       await w.walkTo(14 * TS, 7 * TS + 4, 34);
       w.player.dir = 3;
       await RH.wait(0.6);
-      await RH.say('Das Portal des alten Kollegs. Fünf Jahre lang hat hier niemand mehr gewohnt.');
-      await RH.say('Und doch kam vor drei Tagen ein Telegramm: »Komm nach Rabenhorst. Zur Wintersonnenwende. – E. M.«');
-      await RH.say('Professor Morgenstern. Mein alter Lehrer. Aber … man sagt, er sei im Herbst gestorben.');
+      await voss('Rabenhorst. Zwölf Jahre war ich nicht mehr hier. Seit dem Brand.');
+      await voss('Von jener Nacht weiß ich nichts mehr. Nur Schnee. Und den Geruch von Petroleum.');
+      await RH.say('Heute Morgen lag ein Brief auf deinem Schreibtisch im Präsidium. Kein Stempel, keine Marke. Nur: »Rabenhorst. 22:30 Uhr. Kommen Sie allein. – E. M.«');
+      await voss('E. M. Elias Morgenstern. Mein alter Lehrer. Aber Morgenstern ist im Sommer gestorben. Ich habe die Todesanzeige gelesen.');
+      await voss('Die Kollegen wissen nicht, dass ich hier bin. Das war vermutlich ein Fehler.');
       RH.audio.sfx('door');
       w.portalOpen = true;
       await RH.wait(0.8);
-      await RH.say('Die Tür schwingt von allein auf, als hätte das Haus auf dich gewartet.');
+      await RH.say('Die Tür schwingt auf, bevor du klopfen kannst. Dahinter: Dunkelheit und der Geruch von kaltem Rauch.');
       await w.walkTo(14 * TS, 6 * TS, 30);
       await RH.fade(1, 0.8);
       w.load('halle', 12 * TS, 16 * TS - 4, 3);
@@ -55,12 +59,12 @@
       RH.audio.sfx('slam'); RH.shake(4, 0.6);
       await RH.wait(0.9);
       w.player.dir = 0;
-      await RH.say('BUMM! Hinter dir fällt das Portal ins Schloss.');
-      await RH.wait(0.3);
+      await RH.say('BUMM! Hinter dir fällt das Portal ins Schloss. Ein Riegel schiebt sich von außen vor.');
       RH.audio.sfx('locked');
-      await RH.say('Du rüttelst am Griff. Verschlossen. Von innen gibt es kein Schlüsselloch.');
+      await voss('Natürlich.');
       w.player.dir = 3;
-      await RH.say('Auf dem kleinen Tisch in der Mitte der Halle liegt ein Brief. Daneben brennt eine Kerze – frisch angezündet.');
+      await RH.say('Du ziehst die Taschenlampe aus dem Mantel. Der Lichtkegel tastet sich durch die Halle. Auf dem runden Tisch in der Mitte liegt ein Brief – daneben brennt eine Kerze, frisch angezündet.');
+      await voss('Er weiß, dass ich hier bin. Er hat mich erwartet.');
       RH.S.f.tutorialShown = true;
       RH.S.time = 0;
       RH.saveGame();
@@ -77,10 +81,9 @@
     const spr = { y: 9999, draw: (c, X, Y, t) => { const fr = Math.floor(t * 10) % 2 ? 'fly1' : 'fly2'; c.drawImage(RH.ravenFrame(fr, bird.x > perch.x), Math.round(bird.x - 7 - X), Math.round(bird.y - 11 - Y)); } };
     w.extraSprites = [spr];
     const sx = bird.x, sy = bird.y;
-    // Flug in einem Bogen über die Halle
     for (let i = 0; i <= 70; i++) {
       const k = i / 70;
-      bird.x = U.lerp(sx, perch.x + 60, k) ; bird.y = U.lerp(sy, perch.y + 40, k) - Math.sin(k * Math.PI) * 30;
+      bird.x = U.lerp(sx, perch.x + 60, k); bird.y = U.lerp(sy, perch.y + 40, k) - Math.sin(k * Math.PI) * 30;
       await RH.wait(1 / 60);
     }
     for (let i = 0; i <= 30; i++) {
@@ -93,39 +96,79 @@
     RH.audio.sfx('caw');
     await RH.wait(0.5);
     w.player.dir = U.dist(w.player.x, 0, perch.x, 0) < 12 ? 3 : (w.player.x > perch.x ? 1 : 2);
-    await RH.corvus('Kraa! Endlich. Fünf Winter habe ich gewartet.');
-    await RH.say('Ein Rabe … der spricht?');
-    await RH.corvus('Er hat mir viele Worte beigebracht. Der Professor. Und mir aufgetragen, über dich zu wachen.');
-    await RH.corvus('Sieben Prüfungen. Sieben Siegel. Ich kenne die Antworten, aber ich verrate sie nicht gleich. Kraa.');
-    await RH.corvus('Wenn du nicht weiterweißt: Sprich mich an oder drücke {[H]}. Ich gebe dir erst einen kleinen Wink – und nur wenn du willst, mehr.');
-    await RH.corvus('Und jetzt: Er schrieb, du sollst bei der Zeit beginnen. Kraa.');
-    RH.toast('Corvus hilft dir mit Hinweisen: {[H]}');
+    await RH.say('Du greifst nach dem Revolver. Ein Rabe landet auf der Standuhr und schüttelt den Regen aus den Federn.');
+    await RH.corvus('Kraa. Zwölf Jahre. Zwölf Jahre habe ich gewartet, Hagen.');
+    await voss('…Ich habe zu wenig geschlafen. Raben sprechen nicht.');
+    await RH.corvus('Nein? Dann bildest du dir mich eben ein. Kraa. Macht das einen Unterschied?');
+    await RH.say('Die Stimme klingt seltsam hohl. Als hallte sie durch ein langes Rohr.');
+    await RH.corvus('Ich kenne die Antworten auf seine Rätsel. Ich verrate sie dir nicht gleich – aber wenn du nicht weiterweißt, sprich mich an oder drücke {[H]}.');
+    await RH.corvus('Und jetzt: Er sagt, du sollst bei der Zeit beginnen. Kraa.');
+    RH.toast('Der Rabe gibt Hinweise: {[H]}');
     RH.saveGame();
   };
 
-  /* ------------------------------------------------------- Die Entscheidung */
-  CS.choice = async function () {
-    const f = RH.S.f;
-    await RH.say('Du stehst lange vor dem Pult. Das Kerzenlicht flackert über die Namen.');
-    if (RH.world.ravenPos()) await RH.corvus('Ich kann dir hierbei nicht helfen. Kraa. Niemand kann das.');
-    const i = await RH.choose('Was tust du mit dem Liber Veritatis?', [
-      'Das Buch mitnehmen. Die Wahrheit muss ans Licht.',
-      'Das Buch hierlassen. Das Schweigen bewahren.'
-    ], { cancel: false });
+  /* -------------------------------------------------- Konfrontation & Wahl */
+  CS.confront = async function () {
+    const f = RH.S.f, w = RH.world;
+    await RH.showDoc('liber');
+    await RH.say('Du liest die letzte Seite ein zweites Mal. Und ein drittes Mal.');
+    await voss('H. Voss, Primaner. Zwei Kanister Petroleum.');
+    await voss('Nein. Das … ich dachte, es sei Lampenöl. Für die Kapelle. Kessler hat gesagt …');
+    RH.audio.sfx('portcullis'); RH.shake(1, 0.6);
+    await RH.wait(0.8);
+    f.claraSeen = true;
+    w.player.dir = 3;
+    await RH.wait(0.6);
+    await RH.say('Hinter dem Fallgitter, im Kerzenschein des Gangs, steht eine Gestalt in einem langen Mantel.', { who: '' });
+    await RH.say('»Was hat Kessler gesagt, Hagen? Dass es nur eine Lektion sei? Dass niemand zu Schaden kommt?«', { who: 'Die Gestalt' });
+    await voss('Wer sind Sie?');
+    await RH.say('Die Gestalt schlägt die Kapuze zurück. Die eine Hälfte des Gesichts ist glatt und jung. Die andere ist eine einzige, glänzende Narbe.');
+    await RH.say('»Sie haben mein Grab gesehen. 1901 bis 1919. Darin liegt Marta, das Küchenmädchen. Kessler hat nie nachgezählt.«', { who: 'Clara Wendt' });
+    await voss('Clara. Clara Wendt.');
+    await RH.say('»Die Stimme, die Sie heute Nacht durch das Haus geführt hat, war kein Rabe. Rabenhorst ist voller Sprachrohre. Vater ließ sie einbauen, damit er mich hören konnte, während ich mich versteckte. Zwölf Jahre lang.«', { who: 'Clara Wendt' });
+    if (f.sawTubes) await voss('Die Rohre in den Wänden. Ich habe sie gesehen. Ich habe es nicht sehen wollen.');
+    await RH.say('»Falk, Lind, Krell, Weyde, Asch, Holm. Und heute Abend Kessler. Sie saßen beim Essen, während ich brannte.«', { who: 'Clara Wendt' });
+    await RH.say('»Es fehlt nur noch eine Kunst, Hagen. {Dialectica.} Die Kunst des Urteils. Wahr oder falsch. Schuldig oder nicht.«', { who: 'Clara Wendt' });
+    await RH.say('»Das ist die siebte Lektion. Ich erteile sie nicht. Sie erteilen sie. Urteilen Sie – über mich, über das Buch. Über sich.«', { who: 'Clara Wendt' });
+    const opts = [
+      'Clara Wendt festnehmen.',
+      'Sie gehen lassen und das Buch veröffentlichen.',
+      'Das Buch verbrennen.',
+      'Den Revolver ziehen.'
+    ];
+    const i = await RH.choose('Urteilen Sie, Kommissar.', opts, { cancel: false, who: 'Clara Wendt' });
     f.choiceMade = true;
-    if (i === 1) {
-      f.ending = 'B';
-      await RH.say('Du schließt den schweren Deckel. Was hier unten liegt, soll hier unten bleiben – vorerst.');
-      await RH.say('Du nimmst eine Feder vom Pult und schreibst deinen Namen unter die Liste der Magister. Die Tinte ist noch frisch.');
+    f.ending = ['A', 'B', 'C', 'D'][i];
+    if (i === 0) {
+      await voss('Clara Wendt, ich verhafte Sie wegen Mordes in sieben Fällen.');
+      await RH.say('»Gut.« Sie lächelt, und die Narbe spannt sich. »Dann wird es ein Gericht geben. Und jeder wird hören, was in diesem Buch steht. Auch Ihr Name, Hagen.«', { who: 'Clara Wendt' });
+      RH.give('liber', true);
+    } else if (i === 1) {
+      await voss('Gehen Sie. Bevor ich es mir anders überlege. Das Buch nehme ich mit.');
+      await RH.say('»Sie werden Ihren eigenen Namen in der Zeitung lesen.«', { who: 'Clara Wendt' });
+      await voss('Ja.');
+      await RH.say('»Dann sind Sie besser, als ich dachte.« Sie zögert. »Es gibt noch andere Häuser wie dieses. Hamburg. Prag. Wien. Wir sehen uns, Kommissar.«', { who: 'Clara Wendt' });
+      RH.give('liber', true);
+    } else if (i === 2) {
+      await RH.say('Du hältst das Buch über die Kerzen. Das alte Papier fängt sofort Feuer. Die Namen der Jungen von 1871 verbrennen. Dein Name verbrennt.');
+      await RH.say('»Dann sind Sie wie er.« Ihre Stimme ist ganz ruhig. »Ich hatte gehofft, Sie wären es nicht.«', { who: 'Clara Wendt' });
+      RH.audio.sfx('ignite');
     } else {
-      f.ending = 'A';
-      RH.give('liber');
-      await RH.say('Du schließt den schweren Deckel und nimmst das Buch an dich. Es ist schwerer, als es aussieht.');
+      await RH.say('Der Revolver liegt schwer in deiner Hand. Clara sieht ihn an, dann dich. Sie weicht nicht zurück.');
+      await RH.say('»Natürlich«, sagt sie leise. »Die Stille Feder schreibt immer mit Blut.«', { who: 'Clara Wendt' });
+      RH.audio.sfx('slam'); RH.shake(5, 0.5);
+      await RH.wait(1.2);
+      await RH.say('Der Schuss hallt endlos durch die Gewölbe. Dann ist es still. Nur der Regen, sehr weit oben.');
+      RH.give('liber', true);
     }
+    f.leverPulled = true;
+    RH.audio.sfx('portcullis'); RH.shake(2, 1.2);
+    await RH.wait(1.2);
+    await RH.say('Rasselnd hebt sich das Fallgitter. Ein schmaler Gang führt nach oben, ins Freie.');
     RH.advanceClock(20);
     RH.saveGame();
-    await RH.say('Neben dem Pult ist ein {eiserner Hebel} in die Wand eingelassen.');
   };
+  CS.choice = CS.confront;
 
   /* ------------------------------------------------------------- Epilog */
   CS.ending = async function () {
@@ -136,7 +179,7 @@
       RH.audio.music('silence');
       await RH.fade(1, 1.2);
       S.clock = Math.max(S.clock, 31 * 60 + 40);
-      await CS.caption(['Der Gang ist lang und eng.', 'Dann: kalte Luft. Schnee. Ein graues Licht.'], 4);
+      await CS.caption(['Der Gang ist lang und eng.', 'Dann: kalte Luft. Regen. Ein graues Licht.'], 4);
       w.load('vorplatz', 26 * TS, 15 * TS - 2, 1);
       w.noHud = true; w.hideRaven = true; w.camHold = true;
       w.cam.x = w.pw - W; w.cam.y = w.ph - H;
@@ -146,7 +189,7 @@
       w.player.dir = 3;
       await RH.wait(0.8);
       await w.panTo(14 * TS, 4 * TS, 3);
-      await RH.say('Hinter dir liegt Rabenhorst im ersten Grau der Morgendämmerung. Der Schnee hat aufgehört.');
+      await RH.say(f.ending === 'A' ? 'Hinter dir liegt Rabenhorst im ersten Grau der Morgendämmerung. Clara geht neben dir, die Hände gefesselt. Sie sieht sich nicht um.' : f.ending === 'D' ? 'Hinter dir liegt Rabenhorst im ersten Grau der Morgendämmerung. Unter deinem Mantel trägst du das Buch. Es ist warm, als hätte es Fieber.' : 'Hinter dir liegt Rabenhorst im ersten Grau der Morgendämmerung. Der Regen hat aufgehört. Du bist allein.');
       // Corvus fliegt ein letztes Mal
       RH.audio.sfx('caw');
       const bird = { x: 14 * TS, y: 3 * TS };
@@ -167,23 +210,43 @@
 
   const ENDING_TEXT = {
     A: {
-      title: 'Die Wahrheit ans Licht',
+      num: 'I', title: 'Das Urteil',
       text: [
-        'Drei Wochen später druckt das Berliner Tageblatt Auszüge aus einem Buch, das es nicht geben dürfte.',
-        'Die Namen J. Albers, M. Roth und H. Lenz stehen nach dreiundfünfzig Jahren wieder in der Zeitung – diesmal mit der Wahrheit dahinter.',
-        'Großmeister Albrecht Kessler wird im Februar 1925 verhaftet. Der Orden der Stillen Feder löst sich noch im selben Winter auf.',
-        'Im Frühling liegen auf dem kleinen Friedhof von Rabenhorst frische Blumen: auf drei Kindergräbern, auf dem eines Hausmeisters und auf dem einer jungen Astronomin.',
-        'Manchmal, sagen die Leute im Dorf, sitzt ein Rabe auf ihrem Grabstein. Er spricht mit niemandem.'
+        'Clara Wendt wird im Februar 1932 vor dem Schwurgericht Berlin angeklagt. Der Liber Veritatis liegt als Beweisstück auf dem Richtertisch.',
+        'Drei Wochen lang drucken die Zeitungen die Namen aus dem Buch. Die Stille Feder ist erledigt. Auch dein Name steht darin. Du quittierst den Dienst, bevor man dich entlässt.',
+        'Clara wird zum Tode verurteilt. Sie legt keine Berufung ein.',
+        'Am Morgen der Hinrichtung findet man sie tot in ihrer Zelle. In ihrer Hand: ein Messingsiegel, das niemand ihr gebracht haben kann. Darauf ein Buchstabe, den es in VERITAS nicht gibt.',
+        'Ein {S}.'
       ]
     },
     B: {
-      title: 'Das Schweigen bewahren',
+      num: 'II', title: 'Die Wahrheit ans Licht',
       text: [
-        'Im Frühjahr 1925 trägst du den Ring des Magisters der Stillen Feder.',
-        'Kessler stirbt im Jahr darauf, geehrt und unbehelligt. An seinem Grab hältst du die Rede. Du sagst kein falsches Wort, aber auch kein wahres.',
-        'Das Kolleg wird wieder eröffnet. Die nächtlichen Prüfungen schaffst du in deiner ersten Sitzung ab. Niemand wagt zu widersprechen.',
-        'Der Liber Veritatis bleibt unten im Dunkeln. In jeder Wintersonnenwende steigst du hinab und liest die Namen laut vor.',
-        'Damit wenigstens einer sie nicht vergisst. Ein Rabe hört dir dabei zu.'
+        'Drei Wochen später druckt das Berliner Tageblatt Auszüge aus einem Buch, das es nicht geben dürfte. Die Namen der Jungen von 1871 stehen nach sechzig Jahren wieder in der Zeitung.',
+        'Und deiner. »Kommissar war Brandstifter von Rabenhorst« titelt die Nachtausgabe. Du wirst suspendiert. Die Akte »Lehrmeister« wird geschlossen: Täter unbekannt, flüchtig.',
+        'Im Frühjahr wird der Orden der Stillen Feder verboten. Zwei Ratsmitglieder in Hamburg erschießen sich, bevor die Polizei kommt.',
+        'Im April bekommst du einen Brief ohne Absender, abgestempelt in Wien. Darin nur eine Postkarte vom Stephansdom.',
+        'Auf der Rückseite: »{Lektion VIII.} Kommen Sie allein.«'
+      ]
+    },
+    C: {
+      num: 'III', title: 'Asche',
+      text: [
+        'Du kommst im Morgengrauen allein aus dem Gang, mit Asche an den Händen. In deinem Bericht steht: Kessler, ermordet von unbekannter Hand. Der Täter entkam.',
+        'Niemand fragt nach einem Buch. Niemand fragt nach Petroleum. Im Sommer wirst du zum Kriminalrat befördert. Ein alter Herr, den du nicht kennst, gratuliert dir mit einem festen Händedruck und einem Ring am Finger.',
+        'Die Morde hören auf. Die Zeitungen vergessen den Lehrmeister.',
+        'Aber jedes Jahr am 22. Dezember liegt ein Umschlag in deinem Briefkasten. Darin ein einzelnes, verkohltes Stück Papier.',
+        'Du hebst sie alle auf. Du weißt nicht, warum.'
+      ]
+    },
+    D: {
+      num: 'IV', title: 'Die Stille Feder',
+      text: [
+        '»Täter bei der Festnahme erschossen«, meldet die Vossische Zeitung. Kommissar Voss wird für seinen Mut ausgezeichnet. Den Liber Veritatis erwähnt der Bericht nicht.',
+        'Eine Woche später klingelt es an deiner Tür. Ein Mann mit grauem Bart und einem Ring, den du kennst, überreicht dir eine Karte aus schwerem Büttenpapier.',
+        '»Willkommen im Orden, Bruder Voss. Sie haben bewiesen, dass Sie schweigen können. Das Buch ist bei Ihnen in guten Händen.«',
+        'Unterschrieben mit einem einzigen Buchstaben: {S.}',
+        'In derselben Nacht träumst du zum ersten Mal von jener Nacht im Dezember 1919. Du trägst zwei Kanister durch den Schnee. Und du lächelst.'
       ]
     }
   };
@@ -194,7 +257,8 @@
       const S = RH.S;
       this.e = ENDING_TEXT[S.f.ending || 'A'];
       this.lines = this.e.text.slice();
-      if (S.diary.length >= 12) this.lines.push('{Auf der Rückseite von Claras letzter Tagebuchseite, kaum sichtbar, steht ein einzelnes Wort in ihrer runden Schrift: »Vater.«}');
+      if (S.diary.length >= 12) this.lines.push('{Du hast Claras letzte Seite gelesen. Du weißt jetzt, wer sie aus dem Feuer getragen hat. Es ändert nichts. Und es ändert alles.}');
+      this.lines.push('{ENDE DES PROLOGS}\nKommissar Voss kehrt zurück in »Akte II: Das Haus in Hamburg«.');
       this.creditsY = H + 10;
       this.snow = []; for (let i = 0; i < 70; i++) this.snow.push({ x: Math.random() * W, y: Math.random() * H, v: 6 + Math.random() * 14 });
     }
@@ -237,7 +301,7 @@
       } else if (this.stage === 1) {
         const S = RH.S;
         RH.ui.panel(c, 90, 40, 220, 140);
-        F.draw(c, 'Ende ' + (S.f.ending === 'B' ? 'II' : 'I') + ': ' + this.e.title, W / 2, 50, P.y3, { align: 'center' });
+        F.draw(c, 'Ende ' + this.e.num + ': ' + this.e.title, W / 2, 50, P.y3, { align: 'center' });
         const rows = [
           ['Spielzeit', U.fmtTime(S.time)],
           ['Uhrzeit im Kolleg', RH.clockText()],
@@ -246,8 +310,8 @@
           ['Siegel', RH.sealCount() + ' / 7']
         ];
         rows.forEach(([a, b], i) => { F.draw(c, a, 104, 74 + i * 14, P.p2); F.draw(c, b, 296, 74 + i * 14, P.p4, { align: 'right' }); });
-        const other = S.f.ending === 'B' ? 'I' : 'II';
-        F.draw(c, F.wrap('Es gibt ein weiteres Ende (' + other + ').' + (S.diary.length < 12 ? ' Und nicht alle Tagebuchseiten wurden gefunden.' : ''), 196).join('\n'), W / 2, 146, P.s4, { align: 'center', lh: 10 });
+        const seen = ['A', 'B', 'C', 'D'].filter(k => RH.settings['ending' + k] || k === S.f.ending).length;
+        F.draw(c, F.wrap('Enden entdeckt: ' + seen + ' / 4.' + (S.diary.length < 12 ? ' Nicht alle Tagebuchseiten wurden gefunden.' : ''), 196).join('\n'), W / 2, 146, P.s4, { align: 'center', lh: 10 });
         F.draw(c, '[E] Abspann', W / 2, H - 16, P.s4, { align: 'center' });
       } else {
         RH.CREDITS.forEach(([a, b], i) => {

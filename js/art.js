@@ -193,11 +193,12 @@
       }
       // Mond hinter dem Glas
       if (o.moon) { G.circle(c, w - 8, 9, 3, P.n2); G.px(c, w - 9, 8, P.n3); }
-      // Schneeflocken
-      for (let i = 0; i < 7; i++) {
-        const sx = 3 + ((i * 7 + Math.floor(t * 3 + i)) % (w - 6));
-        const sy = 3 + ((t * (6 + i % 3) + i * 13) % (h - 8));
-        if (AH.archInset(sy - 2, w - 4, ah - 2) + 2 <= sx && sx < w - (AH.archInset(sy - 2, w - 4, ah - 2) + 2)) G.px(c, sx, sy, P.n3);
+      // Regen an der Scheibe
+      for (let i = 0; i < 9; i++) {
+        const sx = 3 + ((i * 7 + i * i) % (w - 6));
+        const sy = 3 + ((t * (40 + (i % 3) * 14) + i * 13) % (h - 10));
+        const ins = AH.archInset(sy - 2, w - 4, ah - 2) + 2;
+        if (ins <= sx && sx < w - ins) { G.px(c, sx, sy, P.b4); G.px(c, sx, sy + 1, P.b3); }
       }
       // Sprossen
       G.vl(c, Math.floor(w / 2), 3, h - 6, P.k1);
@@ -205,9 +206,9 @@
       // Fensterbank mit Schnee außen
       G.rect(c, 0, h - 4, w, 4, o.stone ? P.s4 : P.w3);
       G.hl(c, 0, h - 4, w, o.stone ? P.s5 : P.w5);
-      G.hl(c, 2, h - 5, w - 4, P.n2);
+      G.hl(c, 2, h - 5, w - 4, P.b3);
     },
-    light: o => [{ x: (o.w2 || 24) / 2, y: 20, r: 26, c: [120, 150, 230], i: 0.35 }]
+    light: o => [{ x: (o.w2 || 24) / 2, y: 20, r: 26, c: [110, 130, 170], i: 0.3 }]
   });
 
   def('stainedwin', {

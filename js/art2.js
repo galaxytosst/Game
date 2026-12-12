@@ -20,11 +20,11 @@
       // Eis
       for (let y = 23; y < 40; y++) for (let x = 7; x < 58; x++) {
         const dx = (x - 32) / 25, dy = (y - 31) / 8;
-        if (dx * dx + dy * dy < 1) { const n = H(x, y, 3); G.px(c, x, y, n < 0.3 ? P.b5 : n < 0.8 ? P.n1 : P.n2); }
+        if (dx * dx + dy * dy < 1) { const n = H(x, y, 3); G.px(c, x, y, n < 0.3 ? '#4a2a2c' : n < 0.8 ? '#3a2426' : '#5a3436'); }
       }
       G.line(c, 14, 30, 22, 34, P.n3); G.line(c, 40, 28, 50, 32, P.b4);
       // Schnee auf dem Rand
-      for (let x = 2; x < 62; x++) { const yy = 32 - Math.round(12 * Math.sqrt(Math.max(0, 1 - ((x - 32) / 30) ** 2))); G.px(c, x, yy, P.n3); if (H(x, 1, 5) < 0.6) G.px(c, x, yy + 1, P.n2); }
+      for (let x = 2; x < 62; x++) { const yy = 32 - Math.round(12 * Math.sqrt(Math.max(0, 1 - ((x - 32) / 30) ** 2))); G.px(c, x, yy, P.s5); }
       // Säule mit Rabenfigur
       G.rect(c, 28, 10, 8, 22, P.s3); G.vl(c, 28, 10, 22, P.s5); G.vl(c, 35, 10, 22, P.s1);
       G.rect(c, 25, 8, 14, 3, P.s4); G.hl(c, 25, 8, 14, P.n3);
