@@ -227,6 +227,15 @@
           this.tone(70, t, 0.4, 0.5, 'sine', 45);
           this.noiseBurst(t, 0.5, 0.12, 'bandpass', 420, 200, 6);
           break;
+        case 'shot':
+          this.tone(70, t, 1.0, 0.5, 'sine', 25);
+          this.noiseBurst(t, 0.35, 0.9, 'lowpass', 4000, 300, 0.6, S);
+          this.noiseBurst(t + 0.02, 1.4, 0.25, 'bandpass', 900, 250, 0.7, S);
+          break;
+        case 'sting':
+          this.tone(1480, t, 0.07, 1.6, 'sine'); this.tone(1568, t, 0.07, 1.6, 'sine'); this.tone(1661, t + 0.05, 0.05, 1.4, 'triangle');
+          this.tone(46, t, 0.3, 1.8, 'sine', 40);
+          break;
         case 'slam':
           this.tone(55, t, 0.9, 0.9, 'sine', 30);
           this.noiseBurst(t, 0.8, 0.5, 'lowpass', 900, 80, 0.8);

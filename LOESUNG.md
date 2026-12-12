@@ -67,7 +67,7 @@ Am Kopfende sitzt die Leiche von **Albrecht Kessler**. Seine Taschen enthalten e
 1. **Rednerbüste:** **KARTE**, **ECHO**, **NAME**, **SCHWEIGEN** → **Siegel der Rhetorica (R)** + **Kapellenschlüssel**.
 2. **Holzschuppen:** Das Turmschloss trägt Claras Geburtsjahr. Ihr **Grab** (Friedhof oben links): **1901**.
 3. **Bank** → Tagebuch 5.
-4. **Turmtür** (rechts oben): Zahlenschloss **1901**.
+4. **Turmtür** (rechts oben): Zahlenschloss **1901**. Alternativ lässt sich das Schloss mit dem Revolver **aufschießen**. Das spart das Rätsel, wird aber im Finale und im Epilog kommentiert.
 
 ### 7. Uhrturm (Seitenansicht)
 1. Die Wartungstafel lesen. Über die Leiter rechts auf die mittlere Ebene klettern und die **Tür zur Galerie** entriegeln.
@@ -123,6 +123,12 @@ Strahl: Süden → Osten → Mittelgang nach Süden → unten nach Osten → rec
    - **Ende III – Asche:** das Buch verbrennen (und mit ihm deinen Namen).
    - **Ende IV – Die Stille Feder:** den Revolver ziehen.
 4. Das Fallgitter hebt sich. Den Gang nach oben nehmen.
+
+## Erscheinungen und Revolver
+
+- An drei Stellen taucht eine Gestalt kurz im Lichtkegel auf: am Westende der Galerie, später zwischen den Gräbern im Innenhof und hinten in der Bibliothek. Dafür muss die Lampe in ihre Richtung zeigen.
+- Hält man dabei den Revolver gezogen, zielt Voss auf sie. Clara zählt im Finale, wie oft das passiert ist.
+- Schießen ist nur am Turmschloss und im vierten Ende möglich. Die verbrauchte Munition taucht im Epilog wieder auf.
 
 ## Tagebuchseiten (12)
 

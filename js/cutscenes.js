@@ -129,6 +129,9 @@
     await voss('Clara. Clara Wendt.');
     await RH.say('»Die Stimme, die Sie heute Nacht durch das Haus geführt hat, war kein Rabe. Rabenhorst ist voller Sprachrohre. Vater ließ sie einbauen, damit er mich hören konnte, während ich mich versteckte. Zwölf Jahre lang.«', { who: 'Clara Wendt' });
     if (f.sawTubes) await voss('Die Rohre in den Wänden. Ich habe sie gesehen. Ich habe es nicht sehen wollen.');
+    if (f.shadowAimed) await RH.say('»' + (f.shadowAimed === 1 ? 'Einmal' : f.shadowAimed === 2 ? 'Zweimal' : 'Dreimal') + ' haben Sie heute Nacht auf mich gezielt, Hagen. Und nie abgedrückt. Ich wollte wissen, ob Sie es tun.«', { who: 'Clara Wendt' });
+    else if (f.shadowSeen) await RH.say('»Sie haben mich gesehen heute Nacht. Im Licht Ihrer Lampe. Und Sie dachten, Sie träumen.«', { who: 'Clara Wendt' });
+    if (f.shotLock) await RH.say('»Sie haben Brenners Schloss zerschossen. Er hat es angebracht, damit ich mich im Turm verstecken konnte. Ich habe den Schuss gehört und gewusst: Sie sind immer noch Kesslers Junge.«', { who: 'Clara Wendt' });
     await RH.say('»Falk, Lind, Krell, Weyde, Asch, Holm. Und heute Abend Kessler. Sie saßen beim Essen, während ich brannte.«', { who: 'Clara Wendt' });
     await RH.say('»Es fehlt nur noch eine Kunst, Hagen. {Dialectica.} Die Kunst des Urteils. Wahr oder falsch. Schuldig oder nicht.«', { who: 'Clara Wendt' });
     await RH.say('»Das ist die siebte Lektion. Ich erteile sie nicht. Sie erteilen sie. Urteilen Sie – über mich, über das Buch. Über sich.«', { who: 'Clara Wendt' });
@@ -158,7 +161,8 @@
     } else {
       await RH.say('Der Revolver liegt schwer in deiner Hand. Clara sieht ihn an, dann dich. Sie weicht nicht zurück.');
       await RH.say('»Natürlich«, sagt sie leise. »Die Stille Feder schreibt immer mit Blut.«', { who: 'Clara Wendt' });
-      RH.audio.sfx('slam'); RH.shake(5, 0.5);
+      RH.audio.sfx('shot'); RH.shake(5, 0.5);
+      f.bullets = (f.bullets === undefined ? 6 : f.bullets) - 1;
       await RH.wait(1.2);
       await RH.say('Der Schuss hallt endlos durch die Gewölbe. Dann ist es still. Nur der Regen, sehr weit oben.');
       RH.give('liber', true);
@@ -260,6 +264,7 @@
       this.e = ENDING_TEXT[S.f.ending || 'A'];
       this.lines = this.e.text.slice();
       if (S.diary.length >= 12) this.lines.push('{Du hast Claras letzte Seite gelesen. Du weißt jetzt, wer sie aus dem Feuer getragen hat. Es ändert nichts. Und es ändert alles.}');
+      if (S.f.shotLock || S.f.ending === 'D') { const b = S.f.bullets === undefined ? 6 : S.f.bullets; this.lines.push('Im Präsidium fragt niemand nach der fehlenden Munition. Du zählst sie trotzdem manchmal nach, nachts, am Küchentisch. ' + (b === 5 ? 'Fünf.' : b === 4 ? 'Vier.' : b + '.') + ' Immer ' + (b === 5 ? 'fünf' : b === 4 ? 'vier' : b) + '.'); }
       this.lines.push('{ENDE DES PROLOGS}\nKommissar Voss kehrt zurück in »Akte II: Das Haus in Hamburg«.');
       this.creditsY = H + 10;
       this.snow = []; for (let i = 0; i < 70; i++) this.snow.push({ x: Math.random() * W, y: Math.random() * H, v: 6 + Math.random() * 14 });

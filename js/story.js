@@ -72,7 +72,7 @@
   /* --------------------------------------------------------- Gegenstände */
   RH.ITEMS = {
     taschenlampe: { name: 'Taschenlampe', desc: 'Eine vernickelte Stablampe aus dem Präsidium. Die Batterie ist nicht mehr die frischeste. Zielen mit der Maus, [L] schaltet sie an und aus.', use: () => RH.toggleTorch(), get useLabel() { return RH.S && RH.S.f.torchOff ? 'Einschalten [E]' : 'Ausschalten [E]'; } },
-    revolver: { name: 'Dienstrevolver', desc: 'Sechs Schuss, alle Kammern geladen. Du hast ihn in elf Dienstjahren zweimal abgefeuert. [R] zieht ihn oder steckt ihn weg.', use: () => RH.toggleGun(), get useLabel() { return RH.S && RH.S.f.gunDrawn ? 'Wegstecken [E]' : 'Ziehen [E]'; } },
+    revolver: { name: 'Dienstrevolver', get desc() { const b = RH.S && RH.S.f.bullets !== undefined ? RH.S.f.bullets : 6; return b + ' Schuss in der Trommel. Du hast ihn in elf Dienstjahren zweimal abgefeuert' + (b < 6 ? ' – und heute Nacht ein drittes Mal' : '') + '. [R] zieht ihn oder steckt ihn weg.'; }, use: () => RH.toggleGun(), get useLabel() { return RH.S && RH.S.f.gunDrawn ? 'Wegstecken [E]' : 'Ziehen [E]'; } },
     streichhoelzer: { name: 'Streichhölzer', desc: 'Schwedenhölzer aus dem alten Schulmantel. Die Schachtel riecht nach Petroleum.' },
     messingschluessel: { name: 'Messingschlüssel', desc: 'Ein kleiner, blank polierter Schlüssel mit eingraviertem »A« – für das Arbeitszimmer.' },
     bibliotheksschluessel: { name: 'Bibliotheksschlüssel', desc: 'Ein langer Bartschlüssel. Am Ring ein Lederanhänger: »Bibliotheca«.' },

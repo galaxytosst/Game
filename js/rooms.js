@@ -280,6 +280,7 @@
       name: 'Bibliothek', map: fin(m), floors: { d: 'darkwood', c: 'carpet' }, wall: 'navy', music: 'library',
       ambient: [42, 42, 70],
       corvus: { x: 72, y: 145, lift: 26 },
+      apparitions: [{ id: 'bib', x: 22.6, y: 14.5, when: () => !!F().vitrineOpen, text: 'Zwischen den Regalen, am Ende des Lichtkegels: eine Gestalt, ein Buch an die Brust gedrückt. Die Lampe flackert. Das Buch liegt jetzt auf dem Boden. Die Gestalt ist fort.' }],
       onEnter: firstVisit('libraryVisited', async () => { await RH.corvus('Die Bibliothek. Hier hat sie das Buch zum ersten Mal gesucht. Kraa. Sieh dir das Lesepult an.'); }),
       exits: [{ x: 25, y: 8, w: 1, h: 2, dir: 'right', to: 'halle', tx: 1, ty: 10, tdir: 2 }],
       objs: [
@@ -404,6 +405,7 @@
       name: 'Innenhof', map: fin(m), floors: { s: 'dirt', c: 'cobble' }, wall: 'facade', outdoor: true, weather: 'rain', music: 'courtyard',
       ambient: [46, 52, 76],
       corvus: { x: 222, y: 191, lift: 28 },
+      apparitions: [{ id: 'hof', x: 7.2, y: 10.6, when: () => !!F().riddlesSolved, text: 'Zwischen den Gräbern, im Regen, steht jemand und sieht zu dir herüber. Reglos. Dann flackert die Lampe – und da ist nur noch der Regen.' }],
       onEnter: firstVisit('courtyardVisited', async () => { RH.audio.sfx('caw'); await RH.corvus('Regen. Kraa. Er wäscht alles weg. Fast alles. Die Kapelle im Westen, der Uhrturm im Osten. Und die Büste dort redet gern.'); }),
       exits: [
         { x: 14, y: 21, w: 2, h: 1, dir: 'down', to: 'halle', tx: 18.5, ty: 4, tdir: 0 },
@@ -413,9 +415,25 @@
           deny: async () => {
             if (!F().towerUnlocked) {
               await say('Die Turmtür ist mit einem schweren Vorhängeschloss gesichert: vier Zahlenringe.');
-              const ok = await RH.puzzle('lock', { key: 'lockTower', answer: '1901', title: 'Vorhängeschloss am Uhrturm', skin: 'iron', note: 'Vier Ziffern', okText: 'Das Schloss fällt klirrend in den Matsch.' });
-              if (!ok) return;
-              F().towerUnlocked = true;
+              const opts = ['Die Zahlenringe einstellen'];
+              if (RH.has('revolver')) opts.push('Das Schloss aufschießen');
+              opts.push('Nichts tun');
+              const c = await RH.choose('Das Vorhängeschloss am Uhrturm.', opts);
+              if (c === 1 && RH.has('revolver')) {
+                if (!F().gunDrawn) { F().gunDrawn = true; await say('Du ziehst den Revolver.'); }
+                await say('Du setzt die Mündung schräg an den Bügel und drehst das Gesicht weg.');
+                RH.audio.sfx('shot'); RH.shake(5, 0.4);
+                if (RH.world) RH.world.flash = 0.7;
+                F().shotLock = true; F().bullets = (F().bullets === undefined ? 6 : F().bullets) - 1;
+                await RH.wait(0.9);
+                await say('Der Schuss peitscht über den Innenhof und bricht sich an den Mauern. Das Schloss hängt zerfetzt am Bügel. Irgendwo im Haus schlägt eine Tür.');
+                await RH.corvus('KRAA! Jetzt weiß das ganze Haus, dass du hier bist. Kesslers Junge. Erst schießen, dann denken.');
+                F().towerUnlocked = true;
+              } else if (c === 0) {
+                const ok = await RH.puzzle('lock', { key: 'lockTower', answer: '1901', title: 'Vorhängeschloss am Uhrturm', skin: 'iron', note: 'Vier Ziffern', okText: 'Das Schloss fällt klirrend in den Matsch.' });
+                if (!ok) return;
+                F().towerUnlocked = true;
+              } else return;
             }
             RH.enterTower(0);
           } }
@@ -691,6 +709,7 @@
       name: 'Galerie', map: fin(m), floors: { p: 'parquet' }, wall: 'panel', music: 'upstairs',
       ambient: [36, 34, 58],
       corvus: { x: 106, y: 81, lift: 30 },
+      apparitions: [{ id: 'gal', x: 1.6, y: 6.6 }],
       onEnter: firstVisit('galerieVisited', async () => { await RH.corvus('Das Obergeschoss. Musik, Labor, Sterne. Weyde, Krell, Holm – sie alle haben hier unterrichtet. Kraa. Und jetzt sind sie tot.'); }),
       exits: [
         { x: 3, y: 2, w: 2, h: 1, dir: 'up', to: 'musikzimmer', tx: 7.5, ty: 9, tdir: 3 },

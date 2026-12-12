@@ -215,6 +215,7 @@
           pl.moving = true;
         }
         // Interaktion
+        this.checkApparitions();
         // Zielen mit der Maus: Blick und Lampe folgen dem Zeiger
         const m = RH.input.mouse;
         if (RH.input.lastDevice === 'mouse' && m.x >= 0) {
@@ -238,6 +239,7 @@
         this.aimV += (d * 70 - this.aimV * 13) * dt;
         this.aim += this.aimV * dt;
         if (this.shotMsgT > 0) this.shotMsgT -= dt;
+        if (this.flickerT > 0) this.flickerT -= dt;
       }
       if (this.cutsceneWalk) this.stepCutsceneWalk(dt);
       // Animation
@@ -359,6 +361,51 @@
       const rp = this.ravenPos();
       if (rp && RH.S.f.metCorvus && U.dist(wx, wy, rp.x, rp.y - 5 - rp.lift) < 12) { RH.run(() => RH.openHints()); return; }
       if (RH.S.f.gunDrawn) this.holdFire();
+    }
+    // Erscheinungen: eine Gestalt, die nur im Lichtkegel kurz sichtbar wird
+    checkApparitions() {
+      const A = this.def.apparitions;
+      if (!A || this.appBusy || !RH.torchOn()) return;
+      const f = RH.S.f, pl = this.player;
+      for (const a of A) {
+        const key = 'app_' + a.id;
+        if (f[key] || (a.when && !a.when())) continue;
+        const ax = a.x * TS, ay = a.y * TS;
+        const dx = ax - pl.x, dy = (ay - 14) - (pl.y - 12), dist = Math.hypot(dx, dy);
+        if (dist < 40 || dist > 115) continue;
+        let da = Math.atan2(dy, dx) - this.aim;
+        while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
+        if (Math.abs(da) > 0.3) continue;
+        this.appBusy = true; f[key] = true;
+        this.apparition(a).finally(() => { this.appBusy = false; });
+        return;
+      }
+    }
+    apparition(a) {
+      return RH.run(async () => {
+        const f = RH.S.f, ax = a.x * TS, ay = a.y * TS;
+        const spr = { y: ay, draw: (c, X, Y, t) => { c.save(); c.translate(Math.round(ax - 8 - X), Math.round(ay - 32 - Y)); RH.ART.figure.draw(c, {}, t); c.restore(); } };
+        this.extraSprites = (this.extraSprites || []).concat([spr]);
+        const glow = { x: ax, y: ay - 18, r: 46, c: [200, 190, 170], i: 0.55 };
+        this.extraLights = (this.extraLights || []).concat([glow]);
+        RH.audio.sfx('sting');
+        await RH.wait(0.75);
+        this.flickerT = 0.9;
+        await RH.wait(0.35);
+        this.extraSprites = (this.extraSprites || []).filter(e => e !== spr);
+        this.extraLights = (this.extraLights || []).filter(e => e !== glow);
+        await RH.wait(0.6);
+        f.shadowSeen = (f.shadowSeen || 0) + 1;
+        if (f.gunDrawn) {
+          f.shadowAimed = (f.shadowAimed || 0) + 1;
+          await RH.say('»Polizei! Stehen bleiben!« Der Revolver zeigt auf die Stelle, an der eben noch jemand stand. Dein Finger krümmt sich am Abzug –', { who: 'Voss' });
+          await RH.say('Niemand. Nur dein eigener Atem, viel zu laut. Du hättest beinahe abgedrückt.');
+        } else {
+          await RH.say(a.text || 'Für einen Herzschlag steht dort jemand im Lichtkegel. Ein langer Mantel, eine Kapuze, ein halbes Gesicht. Dann flackert die Lampe – und da ist niemand mehr.');
+          await RH.say('…Ich habe zu wenig geschlafen.', { who: 'Voss' });
+        }
+        if (f.shadowSeen === 1 && f.metCorvus) await RH.corvus('Kraa. Hast du das auch gesehen? …Ich nicht.');
+      });
     }
     holdFire() {
       if (this.shotMsgT > 0) return;
@@ -552,7 +599,7 @@
         lc.beginPath(); lc.moveTo(x, y); lc.lineTo(x + w, y); lc.lineTo(x + w + sk, y + len); lc.lineTo(x + sk, y + len); lc.closePath(); lc.fill();
       }
       if (this.drawLightExtra) this.drawLightExtra(lc, ox, oy);
-      if (this.player.visible && this.def.flashlight !== false && RH.torchOn()) RH.drawTorch(lc, (this.player.x + Math.cos(this.aim) * 5 - this.cam.x + ox) / 2, (this.player.y - 11 + Math.sin(this.aim) * 3 - this.cam.y + oy) / 2, this.aimSway(), this.t, 0.5, this.player.moving);
+      if (this.player.visible && this.def.flashlight !== false && RH.torchOn() && !(this.flickerT > 0 && Math.random() < 0.65)) RH.drawTorch(lc, (this.player.x + Math.cos(this.aim) * 5 - this.cam.x + ox) / 2, (this.player.y - 11 + Math.sin(this.aim) * 3 - this.cam.y + oy) / 2, this.aimSway(), this.t, 0.5, this.player.moving);
       c.globalCompositeOperation = 'multiply';
       c.drawImage(this.light, 0, 0, this.light.width * 2, this.light.height * 2);
       c.globalCompositeOperation = 'source-over';
