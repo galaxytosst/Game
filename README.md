@@ -4,7 +4,7 @@ Ein düsterer Pixel-Art-Kriminalfall im Escape-Room-Format. Berlin, Dezember 193
 
 Das Spiel ist der **Prolog** einer geplanten Reihe um Kommissar Voss.
 
-> **Inhaltshinweis:** Das Spiel zeigt Leichen und beschreibt Gewaltverbrechen (in Pixelgrafik und Text, nicht explizit blutrünstig).
+> **Inhaltshinweis:** Das Spiel zeigt Leichen, beschreibt Gewaltverbrechen und enthält Horror-Elemente mit kurzen Schockbildern (abschaltbar unter Einstellungen → Schockeffekte).
 
 - **Spieldauer:** etwa 1,5–2 Stunden beim ersten Durchgang (Schätzung, je nach Hinweisnutzung)
 - **Sprache:** Deutsch
@@ -48,6 +48,7 @@ Auf Touch-Geräten erscheinen ein virtuelles Steuerkreuz und Aktionstasten.
 - **Stimmung:** Regen und Gewitter, Taschenlampenkegel in dunklen Räumen, entsättigte Farben mit Filmkorn, spärliche, dissonante Musik mit Herzschlag in Keller und Krypta.
 - **Hinweissystem:** Ein Rabe, der eigentlich nicht sprechen dürfte, gibt zu jedem offenen Problem gestufte Hinweise: erst einen kleinen Wink, auf Wunsch einen deutlicheren, zuletzt die Lösung. Wer oder was wirklich spricht, klärt sich am Ende.
 - **Sammelobjekte:** 12 Tagebuchseiten. Die ersten stammen aus dem Jahr 1919, die späteren nicht. Wer alle findet, versteht die letzte Wendung vollständig.
+- **Horror-Ebene:** Flüstern aus den Sprachrohren, Schritte hinter dir, die stehen bleiben, wenn du stehen bleibst, Atmen in der Dunkelheit, eine Spieluhr ohne Spieluhr, Blutschrift, die vorher nicht da war, ein Toter, der plötzlich zur Tür sieht, drei barfüßige Jungen zwischen den Gräbern und kurze Schockbilder. Ob Spuk oder Wahn, bleibt offen. Die Schockbilder lassen sich in den Einstellungen abschalten.
 - **Taschenlampe und Revolver:** Die Lampe folgt der Maus. Manchmal erfasst ihr Lichtkegel etwas, das nicht da sein sollte. Der Revolver kann gezogen werden und hat an einigen Stellen Folgen.
 - **Überfall im Uhrturm:** Etwa zur Mitte des Spiels greift dich ein Mann des Ordens an. In Zeitlupe entscheidest du: schießen, nicht schießen – oder zu langsam sein. Jeder Ausgang schaltet andere Story-Teile frei; wer zu langsam ist, wacht verwundet in einem Kohlenkeller auf und muss fliehen.
 - **Fünf Enden**, je nach deinem Urteil in der letzten Szene, mehrere davon sehr dunkel. Im Finale steht ein Menschenleben auf dem Spiel, und die Täterin kann gewinnen. Das fünfte Ende gibt es nur, wenn du den Angreifer im Turm nicht erschossen hast. Jedes Ende enthält Hinweise auf zukünftige Fälle.
@@ -69,6 +70,7 @@ Wer feststeckt und auch Corvus nicht fragen will, findet in [`LOESUNG.md`](LOESU
 | `js/tower.js` | Uhrturm in Seitenansicht |
 | `js/puzzles.js`, `js/puzzles2.js` | Nahansichten der Rätsel |
 | `js/story.js` | Texte, Gegenstände, Tagebuch, Hinweise |
+| `js/horror.js` | Horror-Ereignisse: Flüstern, Schritte, Atmen, Schockbilder |
 | `js/rooms.js` | Raumkarten und alle Interaktionen |
 | `js/cutscenes.js` | Prolog, der Rabe, Überfall, Konfrontation, fünf Enden, Abspann |
 | `js/main.js` | Titelbild, Speichern/Laden, Start |

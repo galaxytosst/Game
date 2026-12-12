@@ -487,6 +487,7 @@
       { label: 'Musik', value: () => bar(S.music), adjust: d => { S.music = U.clamp(Math.round((S.music + d * 0.1) * 10) / 10, 0, 1); ch(); } },
       { label: 'Effekte', value: () => bar(S.sfx), adjust: d => { S.sfx = U.clamp(Math.round((S.sfx + d * 0.1) * 10) / 10, 0, 1); ch(); RH.audio.sfx('pickup'); } },
       { label: 'Textgeschwindigkeit', value: () => '◄ ' + ['', 'langsam', 'normal', 'schnell', 'sofort'][S.textSpeed] + ' ►', adjust: d => { S.textSpeed = U.clamp(S.textSpeed + d, 1, 4); ch(); } },
+      { label: 'Schockeffekte', value: () => S.shock !== false ? 'an' : 'aus', adjust: () => { S.shock = S.shock === false; ch(); }, action: () => { S.shock = S.shock === false; ch(); } },
       { label: 'Bildschirmwackeln', value: () => S.shake ? 'an' : 'aus', adjust: () => { S.shake = !S.shake; ch(); }, action: () => { S.shake = !S.shake; ch(); } },
       { label: 'Skalierung', value: () => S.fill ? 'füllend' : 'pixelgenau', adjust: () => { S.fill = !S.fill; ch(); RH.resize(); }, action: () => { S.fill = !S.fill; ch(); RH.resize(); } },
       { label: 'Vollbild umschalten [F]', action: () => RH.toggleFullscreen() },

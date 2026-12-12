@@ -60,7 +60,7 @@
   RH.buf = U.makeCanvas(RH.W, RH.H);
   RH.bctx = RH.buf.x;
   RH.scale = 1;
-  RH.settings = { music: 0.55, sfx: 0.8, textSpeed: 2, shake: true, fill: false };
+  RH.settings = { music: 0.55, sfx: 0.8, textSpeed: 2, shake: true, fill: false, shock: true };
   try {
     const st = JSON.parse(localStorage.getItem('rabenhorst_settings') || 'null');
     if (st) Object.assign(RH.settings, st);

@@ -51,6 +51,7 @@
       if (def.setup) def.setup(this);
       this.syncObjs();
       this.snapCam();
+      if (RH.horror && RH.S) RH.horror.onEnter(this);
       this.titleT = 0;
       if (RH.S) { RH.S.room = id; if (!RH.S.visited.includes(id)) RH.S.visited.push(id); }
       RH.audio.music(def.music || 'hall');
@@ -244,6 +245,7 @@
         if (this.shotMsgT > 0) this.shotMsgT -= dt;
         if (this.flickerT > 0) this.flickerT -= dt;
       }
+      if (RH.horror) RH.horror.update(this, dt, canAct);
       if (this.cutsceneWalk) this.stepCutsceneWalk(dt);
       // Animation
       if (pl.moving) {
@@ -388,7 +390,7 @@
     apparition(a) {
       return RH.run(async () => {
         const f = RH.S.f, ax = a.x * TS, ay = a.y * TS;
-        const spr = { y: ay, draw: (c, X, Y, t) => { c.save(); c.translate(Math.round(ax - 8 - X), Math.round(ay - 32 - Y)); RH.ART.figure.draw(c, {}, t); c.restore(); } };
+        const spr = { y: ay, draw: (c, X, Y, t) => { if (a.draw) { a.draw(c, Math.round(ax - X), Math.round(ay - Y), t); return; } c.save(); c.translate(Math.round(ax - 8 - X), Math.round(ay - 32 - Y)); RH.ART.figure.draw(c, {}, t); c.restore(); } };
         this.extraSprites = (this.extraSprites || []).concat([spr]);
         const glow = { x: ax, y: ay - 18, r: 46, c: [200, 190, 170], i: 0.55 };
         this.extraLights = (this.extraLights || []).concat([glow]);
@@ -406,7 +408,7 @@
           await RH.say('Niemand. Nur dein eigener Atem, viel zu laut. Du hättest beinahe abgedrückt.');
         } else {
           await RH.say(a.text || 'Für einen Herzschlag steht dort jemand im Lichtkegel. Ein langer Mantel, eine Kapuze, ein halbes Gesicht. Dann flackert die Lampe – und da ist niemand mehr.');
-          await RH.say('…Ich habe zu wenig geschlafen.', { who: 'Voss' });
+          await RH.say(a.voss || '…Ich habe zu wenig geschlafen.', { who: 'Voss' });
         }
         if (f.shadowSeen === 1 && f.metCorvus) await RH.corvus('Kraa. Hast du das auch gesehen? …Ich nicht.');
       });
@@ -692,6 +694,7 @@
       RH.postFX(c, this.t, this.flash);
       // Vignette
       c.drawImage(RH.vignette(), 0, 0);
+      if (RH.horror) RH.horror.render(c, this);
       if (this.overlay) this.overlay(c);
       // Interaktionshinweis
       if (this.target && !RH.locked() && RH.top() === this) {

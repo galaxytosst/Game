@@ -39,8 +39,8 @@
   // Kessler, zusammengesunken auf seinem Stuhl am Kopfende (Blick nach Westen)
   def('corpse_chair', {
     w: 26, h: 32, foot: [4, 22, 18, 10],
-    key: () => 'corpse_chair',
-    draw(c) {
+    key: o => 'corpse_chair' + (o.turned ? 1 : 0),
+    draw(c, o) {
       G.shadow(c, 13, 30, 11, 3, 0.45);
       // Blutlache unter dem Stuhl
       G.ellipse(c, 10, 29, 9, 3, BL[0]); G.ellipse(c, 8, 29, 5, 2, BL[1]);
@@ -55,9 +55,15 @@
       G.rect(c, 8, 7, 7, 6, P.k3);
       // weißes Hemd, dunkler Fleck
       G.rect(c, 9, 12, 3, 5, P.p3); G.rect(c, 9, 13, 3, 3, BL[2]); G.px(c, 10, 14, BL[0]);
-      // Kopf nach vorn auf die Brust gesunken, weißes Haar
-      G.rect(c, 4, 6, 6, 6, '#c8a890'); G.rect(c, 4, 5, 6, 2, '#d8d8d8'); G.px(c, 9, 7, '#d8d8d8');
-      G.px(c, 5, 9, P.k1); G.hl(c, 4, 11, 4, BL[1]);
+      // Kopf nach vorn auf die Brust gesunken, weißes Haar – oder zur Tür gedreht, mit offenen Augen
+      if (o.turned) {
+        G.rect(c, 5, 4, 7, 7, '#c8a890'); G.rect(c, 5, 3, 7, 2, '#d8d8d8');
+        G.px(c, 6, 6, '#f0f0f0'); G.px(c, 9, 6, '#f0f0f0'); G.px(c, 7, 6, P.k0); G.px(c, 10, 6, P.k0);
+        G.hl(c, 6, 9, 5, BL[1]); G.vl(c, 8, 10, 3, BL[2]);
+      } else {
+        G.rect(c, 4, 6, 6, 6, '#c8a890'); G.rect(c, 4, 5, 6, 2, '#d8d8d8'); G.px(c, 9, 7, '#d8d8d8');
+        G.px(c, 5, 9, P.k1); G.hl(c, 4, 11, 4, BL[1]);
+      }
       // herabhängender Arm
       G.rect(c, 11, 18, 3, 7, P.k3); G.rect(c, 11, 25, 3, 2, '#c8a890');
       // Tropfen
@@ -204,6 +210,19 @@
       // Ketten
       for (let x = 6; x < 18; x += 2) { G.px(c, x, 12, '#8a8a96'); G.px(c, x + 1, 16, '#8a8a96'); }
       G.vl(c, 6, 12, 5, '#8a8a96');
+    }
+  });
+
+  // Blutschrift am Boden
+  def('bloodtext', {
+    layer: 'floor', foot: null, size: o => [o.bw || 80, o.bh || 24], key: o => 'btext' + o.text,
+    draw(c, o) {
+      const lines = String(o.text).split('|');
+      lines.forEach((l, i) => {
+        RH.font.draw(c, l, (o.bw || 80) / 2 + 1, 2 + i * 11 + 1, '#2a0608', { align: 'center' });
+        RH.font.draw(c, l, (o.bw || 80) / 2, 2 + i * 11, '#9a1c24', { align: 'center' });
+      });
+      for (let k = 0; k < 7; k++) { const x = 6 + Math.floor(U.hash(k, 1, 4) * ((o.bw || 80) - 12)); G.vl(c, x, 9 + Math.floor(U.hash(k, 2, 4) * 10), 2 + Math.floor(U.hash(k, 3, 4) * 3), '#5a0e14'); }
     }
   });
 

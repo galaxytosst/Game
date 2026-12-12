@@ -85,6 +85,18 @@
     carve(m, 9, 5, 6, 11, 'c');
     R.halle = {
       name: 'Eingangshalle', map: fin(m), floors: { m: 'marble', c: 'carpet' }, wall: 'panel', music: 'hall',
+      onEnter: async w => {
+        if (RH.sealCount() >= 4 && !F().h_writing) {
+          F().h_writing = true;
+          await RH.wait(0.6);
+          RH.audio.sfx('sting');
+          await w.panTo(12.5 * TS, 13.6 * TS, 1.2);
+          await say('Vor dem Portal, auf dem Marmor, steht etwas, das vorhin noch nicht da war. Große Buchstaben. Nass. Die Farbe riecht nach Eisen.');
+          await say('»DU HAST ES GETRAGEN.«');
+          await say('Keine Fußspuren führen hin. Keine führen weg.');
+          await w.releaseCam(1);
+        }
+      },
       ambient: [60, 52, 80],
       corvus: { x: 136, y: 81, lift: 48 },
       exits: [
@@ -179,7 +191,8 @@
         { t: 'bust', x: 6, y: 15, v: 1, act: async () => { await say('Eine Marmorbüste des Aristoteles. Um ihren Hals ist ein Strick geknotet.'); } },
         drops(4.6, 4.3, 2), drops(7.5, 6, 1), drops(11.4, 7, 3), drops(15.6, 6.4, 4), drops(18.4, 4.3, 10),
         tube(16.7, 2, -2),
-        { id: 'portal', t: 'hot', x: 11, y: 16, hw: 2, hh: 1, act: async () => { await RH.showDoc('portal'); } }
+        { id: 'portal', t: 'hot', x: 11, y: 16, hw: 2, hh: 1, act: async () => { await RH.showDoc('portal'); } },
+        { t: 'bloodtext', x: 9.6, y: 13.2, bw: 92, bh: 24, text: 'DU HAST|ES GETRAGEN', show: () => !!F().h_writing }
       ],
       lights: [{ x: 12, y: 16.6, r: 50, c: [120, 140, 220], i: 0.35 }, { x: 12.2, y: 11.2, r: 78, c: [255, 190, 120], i: 0.8, flick: 1 }]
     };
@@ -359,7 +372,7 @@
             await say('Im Geheimfach liegt außerdem ein eiserner Schlüssel. Ein Anhänger: »Kreuzgang«.');
           }
         } },
-      { id: 'kessler', t: 'corpse_chair', x: 16.1, y: 8,
+      { id: 'kessler', t: 'corpse_chair', x: 16.1, y: 8, sync: o => { o.turned = !!F().kesslerTurned; },
         act: async () => {
           await RH.showDoc('kessler');
           if (!F().searchedKessler) { F().searchedKessler = true; await say('Du durchsuchst die Taschen des Toten. In der Weste: ein gefaltetes Telegramm.'); await RH.showDoc('drohung'); }
@@ -379,7 +392,18 @@
       name: 'Speisesaal', map: fin(m), floors: { p: 'parquet' }, wall: 'burgundy', music: 'dining',
       ambient: [40, 30, 44],
       corvus: { x: 294, y: 177, lift: 18 },
-      onEnter: firstVisit('diningVisited', async w => {
+      onEnter: async w => {
+        if (F().diningVisited && F().courtyardOpen && !F().kesslerTurned) {
+          F().kesslerTurned = true;
+          await RH.wait(0.5);
+          RH.audio.sfx('sting');
+          await say('Kessler sieht zur Tür.');
+          await say('Vorhin war sein Kopf auf die Brust gesunken. Jetzt ist er zur Seite gedreht, und seine Augen sind offen. Sie sehen dich an.');
+          await say('Totenstarre. Das ist alles. Muskeln, die sich zusammenziehen. Das ist alles.', { who: 'Voss' });
+          return;
+        }
+        if (F().diningVisited) return;
+        F().diningVisited = true;
         await RH.wait(0.4);
         await w.panTo(16.5 * TS, 8 * TS, 1.4);
         RH.audio.sfx('slam'); RH.shake(2, 0.4);
@@ -387,7 +411,7 @@
         await say('{Albrecht Kessler.} Der Großmeister. Der Mann, den die ganze Berliner Polizei seit gestern sucht.');
         await w.releaseCam(1);
         await RH.corvus('Kraa. Zu spät, Kommissar. Wieder einmal zu spät.');
-      }),
+      },
       exits: [{ x: 10, y: 12, w: 2, h: 1, dir: 'down', to: 'halle', tx: 4.5, ty: 4, tdir: 0 }],
       objs
     };
@@ -405,8 +429,23 @@
       name: 'Innenhof', map: fin(m), floors: { s: 'dirt', c: 'cobble' }, wall: 'facade', outdoor: true, weather: 'rain', music: 'courtyard',
       ambient: [46, 52, 76],
       corvus: { x: 222, y: 191, lift: 28 },
-      apparitions: [{ id: 'hof', x: 7.2, y: 10.6, when: () => !!F().riddlesSolved, text: 'Zwischen den Gräbern, im Regen, steht jemand und sieht zu dir herüber. Reglos. Dann flackert die Lampe – und da ist nur noch der Regen.' }],
-      onEnter: firstVisit('courtyardVisited', async () => { RH.audio.sfx('caw'); await RH.corvus('Regen. Kraa. Er wäscht alles weg. Fast alles. Die Kapelle im Westen, der Uhrturm im Osten. Und die Büste dort redet gern.'); }),
+      apparitions: [
+        { id: 'hof', x: 7.2, y: 10.6, when: () => !!F().riddlesSolved, text: 'Zwischen den Gräbern, im Regen, steht jemand und sieht zu dir herüber. Reglos. Dann flackert die Lampe – und da ist nur noch der Regen.' },
+        { id: 'boys', x: 3.6, y: 9.9, when: () => !!F().cryptVisited, draw: (c, x, y, t) => RH.drawBoys(c, x, y, t),
+          text: 'Zwischen den Gräbern stehen drei Jungen in Schuluniform, barfuß im Matsch. Der kleinste hebt die Hand und zählt an den Fingern ab. Eins. Zwei. Drei. Dann flackert die Lampe.',
+          voss: 'Albers. Roth. Lenz. …Nein. Nein, das waren Kinder aus dem Dorf. Das waren Kinder aus dem Dorf.' }
+      ],
+      onEnter: async w => {
+        if (!F().courtyardVisited) { F().courtyardVisited = true; RH.audio.sfx('caw'); await RH.corvus('Regen. Kraa. Er wäscht alles weg. Fast alles. Die Kapelle im Westen, der Uhrturm im Osten. Und die Büste dort redet gern.'); return; }
+        if (F().riddlesSolved && !F().h_scream) {
+          F().h_scream = true;
+          await RH.wait(1.2);
+          RH.audio.sfx('scream');
+          await RH.wait(1.6);
+          await say('Ein Schrei. Weit weg, gedämpft, als käme er aus der Erde. Dann nur noch der Regen.');
+          await say('Das kam von unten. Unter der Kapelle.', { who: 'Voss' });
+        }
+      },
       exits: [
         { x: 14, y: 21, w: 2, h: 1, dir: 'down', to: 'halle', tx: 18.5, ty: 4, tdir: 0 },
         lockExit({ x: 6, y: 4, w: 2, h: 1, dir: 'up', to: 'kapelle', tx: 8.5, ty: 13, tdir: 3 }, 'chapelOpen', 'kapellenschluessel',
@@ -850,6 +889,17 @@
     carve(m, 7, 11, 2, 1, 'p');
     R.musikzimmer = {
       name: 'Musikzimmer', map: fin(m), floors: { p: 'parquet' }, wall: 'navy', music: 'music',
+      onEnter: async () => {
+        if (F().pianoSolved && !F().h_mbox) {
+          F().h_mbox = true;
+          RH.audio.music('silence');
+          await RH.wait(1.0);
+          for (const n of [81, 75, 72, 71, 76, 81, 75, 72]) { RH.audio.sfx('mbox', n); await RH.wait(0.7 + Math.random() * 0.25); }
+          await say('Irgendwo im Raum spielt eine Spieluhr. Fünf Töne. A, Es, C, H, E. Immer langsamer, immer schiefer.');
+          await say('Du findest sie nicht. Als du aufhörst zu suchen, hört auch sie auf.');
+          RH.audio.music('music');
+        }
+      },
       ambient: [44, 38, 62],
       corvus: { x: 110, y: 127, lift: 34 },
       exits: [{ x: 7, y: 11, w: 2, h: 1, dir: 'down', to: 'galerie', tx: 3.5, ty: 4, tdir: 0 }],

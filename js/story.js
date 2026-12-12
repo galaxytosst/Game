@@ -103,6 +103,7 @@
     D: 'Dürer, Albrecht: »Melencolia I«, Kupferstich. Bemerkenswert das {magische Quadrat}: Jede Zeile, jede Spalte und jede Diagonale ergibt die Summe {34}. Dürer versteckte darin das Jahr des Stichs.',
     E: 'Euklid: Elemente, Bücher I–XIII. – Echo und Narziss, Ovid, Metamorphosen III.',
     K: 'Kessler, Albrecht (Magister): »Über den Gehorsam der Schüler« (1898). Quer über die Karte, mit rotem Stift: {»Lektion VII«}.',
+    G: 'Gespenstergeschichten von Rabenhorst, gesammelt von Schülern, 1912. Kapitel 3: »Die drei vom Hof«. In Winternächten, so heißt es, stehen drei Jungen barfuß zwischen den Gräbern und zählen. Wer sie zählen hört, hat noch drei Tage. Jemand hat mit Bleistift an den Rand geschrieben: {»Unsinn. – A. K.«}',
     H: 'Hamburg, Kolleg St. Ansgar – Schwesterhaus? Verweis gestrichen. Prag, Wien: ebenso gestrichen.',
     L: 'Lyra (Leier), Sternbild des Sommerhimmels. Siehe Atlas Coelestis, Tafel V. – »Die Leier des Orpheus«, Ausleihe: {C. Wendt}, nie zurückgegeben.',
     M: 'Morgenstern, Elias: »Über die Tonkunst der Alten« (1902); »Sterne über Rabenhorst« (1911). Ein Lesezeichen: ein getrocknetes Edelweiß.',

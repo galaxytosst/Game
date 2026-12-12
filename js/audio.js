@@ -233,8 +233,24 @@
           this.noiseBurst(t + 0.02, 1.4, 0.25, 'bandpass', 900, 250, 0.7, S);
           break;
         case 'sting':
-          this.tone(1480, t, 0.07, 1.6, 'sine'); this.tone(1568, t, 0.07, 1.6, 'sine'); this.tone(1661, t + 0.05, 0.05, 1.4, 'triangle');
-          this.tone(46, t, 0.3, 1.8, 'sine', 40);
+          this.tone(1480, t, 1.6, 0.07, 'sine'); this.tone(1568, t, 1.6, 0.07, 'sine'); this.tone(1661, t + 0.05, 1.4, 0.05, 'triangle');
+          this.tone(46, t, 1.8, 0.3, 'sine', 40);
+          break;
+        case 'whisper':
+          for (let k = 0; k < 9; k++) this.noiseBurst(t + k * 0.13 + Math.random() * 0.06, 0.07 + Math.random() * 0.05, 0.05, 'bandpass', 2200 + Math.random() * 1800, null, 5, S);
+          break;
+        case 'breath':
+          this.noiseBurst(t, 1.1, 0.1, 'lowpass', 700, 250, 0.8, S);
+          this.noiseBurst(t + 1.4, 1.3, 0.08, 'lowpass', 500, 200, 0.8, S);
+          break;
+        case 'scream':
+          this.tone(820, t, 1.8, 0.035, 'triangle', 380); this.tone(1240, t + 0.05, 1.5, 0.02, 'sine', 600);
+          break;
+        case 'mbox':
+          this.bell(mtof(opt || 69) * 0.994, t, 0.1, 2.6);
+          break;
+        case 'creak':
+          this.tone(150, t, 1.0, 0.04, 'sawtooth', 95); this.tone(210, t + 0.3, 0.7, 0.025, 'sawtooth', 160);
           break;
         case 'slam':
           this.tone(55, t, 0.9, 0.9, 'sine', 30);
