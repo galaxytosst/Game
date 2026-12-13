@@ -14,30 +14,8 @@
   const say = (t, o) => RH.say(t, o);
   const voss = t => RH.say(t, { who: 'Voss' });
 
-  /* ================================================================ Wände */
-  RH.WALL.office = (pb, X0, Y0, h) => RH.WALL.panel(pb, X0, Y0, h, { paper: ['#18201e', '#222c28', '#101614'] });
-
   /* =============================================================== Grafik */
   const A = RH.artDef;
-
-  // Bürotür mit Milchglas; die Aufschrift ist von innen spiegelverkehrt
-  A('officedoor', {
-    w: 32, h: 40, layer: 'wall', foot: null, key: () => 'officedoor',
-    draw(c) {
-      G.rect(c, 0, 0, 32, 40, P.w1); G.vl(c, 0, 0, 40, P.w3); G.vl(c, 31, 0, 40, P.w0); G.hl(c, 0, 0, 32, P.w4);
-      G.rect(c, 3, 3, 26, 37, P.w2); G.vl(c, 16, 22, 18, P.w1);
-      // Milchglas
-      G.rect(c, 5, 5, 22, 15, '#4a5560'); G.noise(c, 5, 5, 22, 15, ['#56626e', '#404a54'], 0.3, 7);
-      G.frame(c, 4, 4, 24, 17, P.w0);
-      // gespiegelte Goldschrift als Andeutung (zwei Zeilen)
-      const blobs = [[7, 8, 3], [11, 8, 2], [14, 8, 3], [18, 8, 2], [21, 8, 3], [9, 13, 2], [12, 13, 3], [16, 13, 2], [19, 13, 3]];
-      blobs.forEach(([x, y, w]) => { G.hl(c, x, y, w, P.y2); G.hl(c, x, y + 2, w, P.y1); G.px(c, x, y + 1, P.y2); });
-      // Füllungen unten
-      G.frame(c, 6, 24, 9, 13, P.w1); G.frame(c, 17, 24, 9, 13, P.w1);
-      G.rect(c, 26, 25, 2, 3, P.y3); G.px(c, 26, 25, P.y4);
-      G.hl(c, 3, 39, 26, P.k1);
-    }
-  });
 
   // Pinnwand (Wand), vor dem Prolog Fallwand, danach Fallauswahl
   A('pinboard', {
@@ -67,42 +45,6 @@
     }
   });
 
-  // Fenster zum Hof: Häuser gegenüber, Leuchtschrift, Regen
-  const neonOn = t => !(Math.sin(t * 0.9) > 0.93 || (Math.sin(t * 13.1) > 0.75 && Math.sin(t * 0.37) > 0.6));
-  A('officewin', {
-    w: 36, h: 40, layer: 'wall', anim: true, foot: null,
-    draw(c, o, t) {
-      G.rect(c, 0, 0, 36, 40, P.w1); G.hl(c, 0, 0, 36, P.w4);
-      G.rect(c, 3, 3, 30, 31, '#0a0c16');
-      for (let y = 3; y < 34; y++) G.hl(c, 3, y, 30, y < 14 ? '#0c1020' : y < 24 ? '#10162a' : '#141a30');
-      // Häuser gegenüber
-      G.rect(c, 3, 16, 12, 18, '#07080e'); G.rect(c, 16, 12, 17, 22, '#090a12');
-      for (let i = 0; i < 9; i++) {
-        const x = 5 + (i % 3) * 4 + (i > 5 ? 13 : 0), y = 19 + Math.floor(i / 3) * 5 - (i > 5 ? 4 : 0);
-        if (U.hash(i, 7, o.seed || 1) < 0.35) G.rect(c, x, y, 2, 2, '#c8a060');
-      }
-      // Leuchtschrift (senkrecht, nur halb im Bild)
-      const on = neonOn(t + (o.seed || 0));
-      G.rect(c, 26, 6, 5, 22, '#140a0e');
-      for (let k = 0; k < 5; k++) { G.hl(c, 27, 8 + k * 4, 3, on ? '#ff5a6a' : '#3a1418'); G.px(c, 28, 9 + k * 4, on ? '#ff8a90' : '#2a1014'); }
-      if (on) { c.globalAlpha = 0.25; G.rect(c, 24, 5, 9, 24, '#ff4050'); c.globalAlpha = 1; }
-      // Regen an der Scheibe
-      for (let i = 0; i < 10; i++) {
-        const sx = 4 + ((i * 7 + i * i * 3) % 28);
-        const sy = 4 + ((t * (24 + (i % 4) * 9) + i * 11) % 28);
-        G.px(c, sx, sy, '#6a7aa0'); G.px(c, sx, sy + 1, '#3a4a70');
-      }
-      // Sprossen und Bank
-      G.vl(c, 18, 3, 31, P.w1); G.hl(c, 3, 18, 30, P.w1);
-      G.rect(c, 0, 34, 36, 6, P.w3); G.hl(c, 0, 34, 36, P.w5); G.hl(c, 0, 39, 36, P.w0);
-    },
-    light: o => {
-      const t = RH.world ? RH.world.t : 0;
-      return [{ x: 18, y: 26, r: 40, c: [90, 110, 170], i: 0.22 }, { x: 28, y: 20, r: 58, c: [230, 60, 75], i: neonOn(t + (o.seed || 0)) ? 0.42 : 0.06 }];
-    }
-  });
-
-  // Aktenschrank aus Eichenholz
   A('filecab', {
     w: 18, h: 34, foot: [0, 24, 18, 10], key: o => 'filecab' + (o.v || 0),
     draw(c, o) {
@@ -150,51 +92,6 @@
 
   /* ------------------------------------------------------------ Figuren */
   const SK = '#dcb092', SKS = '#a87a60';
-  function person(c, who, v, t, seed) {
-    const br = Math.sin(t * 1.7 + seed) > 0.55 ? 1 : 0; // Atmen
-    G.shadow(c, 8, 27, 6, 2, 0.45);
-    if (who === 'brandt') {
-      G.rect(c, 5, 20, 3, 6, '#2a2a32'); G.rect(c, 9, 20, 3, 6, '#2a2a32');
-      G.rect(c, 4, 26, 4, 2, '#121014'); G.rect(c, 9, 26, 4, 2, '#121014');
-      G.rect(c, 4, 11 + br, 8, 10 - br, '#3a3a46'); G.rect(c, 7, 11 + br, 2, 6, '#d8d4c8'); G.vl(c, 8, 12 + br, 5, '#6a1e24');
-      G.rect(c, 2, 12 + br, 2, 7, '#d8d4c8'); G.rect(c, 12, 12 + br, 2, 7, '#d8d4c8');
-      G.rect(c, 2, 19 + br, 2, 2, SK); G.rect(c, 12, 19 + br, 2, 2, SK);
-      G.rect(c, 5, 3, 6, 8, SK); G.px(c, 4, 6, SK); G.px(c, 11, 6, SK); G.hl(c, 5, 10, 6, SKS);
-      G.rect(c, 5, 2, 6, 2, '#5a3a20'); G.rect(c, 4, 3, 1, 3, '#5a3a20'); G.px(c, 11, 3, '#5a3a20'); G.px(c, 8, 2, '#7a5a30');
-      G.px(c, 6, 6, '#121014'); G.px(c, 9, 6, '#121014'); G.hl(c, 7, 9, 2, SKS);
-      if (v === 'bandage') { G.rect(c, 4, 3, 4, 8, '#e8e4dc'); G.hl(c, 4, 5, 4, '#bfb8a8'); G.hl(c, 4, 8, 4, '#bfb8a8'); G.px(c, 8, 4, '#e8e4dc'); }
-    } else if (who === 'greta') {
-      G.rect(c, 6, 24, 2, 2, '#3a3030'); G.rect(c, 9, 24, 2, 2, '#3a3030');
-      G.rect(c, 5, 26, 3, 2, '#121014'); G.rect(c, 9, 26, 3, 2, '#121014');
-      G.rect(c, 4, 11 + br, 8, 8 - br, '#4a4038'); G.rect(c, 3, 18, 10, 7, '#2e2430'); G.hl(c, 3, 24, 10, '#221a24');
-      G.rect(c, 6, 11 + br, 4, 2, '#d8d4c8');
-      G.rect(c, 2, 12 + br, 2, 7, '#4a4038'); G.rect(c, 12, 12 + br, 2, 6, '#4a4038');
-      G.rect(c, 2, 19 + br, 2, 1, SK); G.rect(c, 11, 17 + br, 3, 2, SK);
-      G.rect(c, 11, 16 + br, 4, 2, '#e8e4dc'); G.px(c, 15, 16 + br, '#e8e4dc');
-      for (let i = 0; i < 2; i++) { const k = (t * 3 + i * 2.5) % 5; c.globalAlpha = 0.5 - k / 10; G.px(c, 12 + i + Math.round(Math.sin(t * 2 + i)), 15 + br - Math.round(k), '#d8d8e0'); c.globalAlpha = 1; }
-      G.rect(c, 5, 4, 6, 7, SK); G.hl(c, 5, 10, 6, SKS); G.px(c, 5, 8, SKS); G.px(c, 10, 8, SKS);
-      G.rect(c, 5, 3, 6, 2, '#a8a4a0'); G.rect(c, 4, 4, 1, 3, '#a8a4a0'); G.rect(c, 11, 4, 1, 3, '#a8a4a0'); G.circle(c, 8, 1, 2, '#a8a4a0'); G.px(c, 8, 1, '#88847e');
-      G.px(c, 6, 6, '#121014'); G.px(c, 9, 6, '#121014'); G.hl(c, 6, 5, 1, '#88847e');
-    } else if (who === 'ruth') {
-      G.rect(c, 6, 24, 1, 2, '#b89a80'); G.rect(c, 9, 24, 1, 2, '#b89a80');
-      G.rect(c, 5, 26, 3, 2, '#121014'); G.rect(c, 8, 26, 3, 2, '#121014');
-      G.rect(c, 4, 11 + br, 8, 14 - br, '#8a7a5a'); G.vl(c, 4, 11, 14, '#a8966c'); G.vl(c, 8, 13, 11, '#5c5040'); G.hl(c, 4, 18, 8, '#5c5040'); G.px(c, 8, 18, P.y2);
-      G.rect(c, 3, 23, 10, 2, '#7a6a4c');
-      G.rect(c, 2, 12 + br, 2, 8, '#8a7a5a'); G.rect(c, 12, 12 + br, 2, 3, '#8a7a5a'); G.rect(c, 12, 10 + br, 2, 3, '#8a7a5a');
-      G.px(c, 2, 20 + br, SK); G.rect(c, 12, 9 + br, 2, 2, SK);
-      G.hl(c, 13, 8 + br, 2, '#e8e4dc'); G.px(c, 15, 8 + br, Math.sin(t * 3) > 0 ? '#ff6a2a' : '#c8401a');
-      for (let i = 0; i < 3; i++) { const k = (t * 4 + i * 3) % 9; c.globalAlpha = 0.45 - k / 22; G.px(c, 15 + Math.round(Math.sin(t * 1.5 + i)), 7 + br - Math.round(k), '#c8c8d0'); c.globalAlpha = 1; }
-      G.rect(c, 5, 4, 6, 7, SK); G.hl(c, 5, 10, 6, SKS);
-      G.rect(c, 4, 4, 1, 6, '#1e1a18'); G.rect(c, 11, 4, 1, 6, '#1e1a18');
-      G.rect(c, 4, 1, 8, 4, '#5a1e24'); G.hl(c, 3, 4, 10, '#46161c'); G.hl(c, 4, 3, 8, '#2a0e12');
-      G.px(c, 6, 6, '#121014'); G.px(c, 9, 6, '#121014'); G.px(c, 8, 9, '#8e2f36'); G.px(c, 7, 9, '#8e2f36');
-    }
-  }
-  A('npc', {
-    w: 16, h: 28, foot: [4, 22, 8, 6], anim: true,
-    draw(c, o, t) { person(c, o.who, o.v, t, o.x); }
-  });
-
   // Dialogporträts (28x28)
   const PORTRAIT = {
     brandt(c, v) {
