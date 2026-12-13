@@ -3,7 +3,7 @@
 Pixel-Art-Kriminalthriller/Escape-Room (Prolog „Die siebte Lektion“) als reines HTML5-Canvas-Spiel in Vanilla-JS. Kein Build, keine Abhängigkeiten, keine externen Dateien: `index.html` im Browser öffnen genügt. **Alle Texte sind Deutsch.** Der Nutzer schreibt Deutsch und bevorzugt präzise, sachliche Antworten (Gesichertes von Annahmen trennen, nichts erfinden). Neue Level/Akte baut der Nutzer in einem anderen Thread.
 
 - Repo: `galaxytosst/Game`. Arbeitsbranch je Sitzung (zuletzt `claude/stoic-tesla-48sbn7`, davor `claude/happy-brahmagupta-5dos4u`); nur dort committen und pushen, keinen Pull Request ohne Aufforderung.
-- Spielerlink (privater Artifact, Slug `3bfe0ea8-00d2-4591-a3d4-33040b883b0d`): wird nur aktualisiert, wenn neu veröffentlicht wird. Veröffentlichen mit `publish_files` aus einer **Kopie** von `index.html` + `js/*.js`; in `<head>` direkt nach `<title>` ein `<meta name="claude:search" content="…">` ergänzen (steht nicht im Repo, nur in der Kopie). Nicht im Viewer geprüft: Speichern (localStorage ist abgesichert, Spiel läuft auch ohne) und Ton (startet erst nach Klick).
+- Spielerlink (privater Artifact, Slug `3bfe0ea8-00d2-4591-a3d4-33040b883b0d`): wird nur aktualisiert, wenn neu veröffentlicht wird. Veröffentlichen mit `publish_files` aus einer **Kopie** von `index.html` + `js/*.js`; in `<head>` direkt nach `<title>` ein `<meta name="claude:search" content="…">` ergänzen (steht nicht im Repo, nur in der Kopie). Vor dem Veröffentlichen prüfen, ob auf der Spielseite selbst Änderungen gespeichert wurden (der Server lehnt sonst ab); diese erst ins Repository übernehmen. Nicht im Viewer geprüft: Speichern (localStorage ist abgesichert, Spiel läuft auch ohne) und Ton (startet erst nach Klick).
 - Weitere Doku: `README.md` (Spieler), `LOESUNG.md` (Komplettlösung, Spoiler), `docs/FORTSETZUNG.md` (Pläne für Akte II und die okkulte Richtung).
 
 ## Geschichte in Kürze (Spoiler)
@@ -48,7 +48,7 @@ Berlin, 21.12.1931. Das Spiel beginnt im **Büro** (Detektei Lindner, Kreuzberg;
 - Debug: `RH.dbg` ist im Browser immer verfügbar: `office()` (Büro vor dem Prolog), `office('A'…'E')` (Büro nach Ende X), `start()`, `goto(raum,tx,ty)`, `give(...ids)`, `seals()`, `flag(k,v)`, `state()`.
 
 ## Tests (Playwright, vorinstalliert; `require('playwright')` funktioniert von überall)
-Alle Skripte liegen in `tests/`. Optional `OUT=/pfad` für Screenshots, sonst ein Temp-Ordner.
+Alle Skripte liegen in `tests/`. Sie laden `index.html?debug`: Nur mit `?debug` erscheint das rote Fehlerfeld (`ERRDIV`), ohne bleibt es für Spieler verborgen. Optional `OUT=/pfad` für Screenshots, sonst ein Temp-Ordner.
 - `node tests/smoke_rooms.js`: Titel und alle Räume rendern. Erwartet `ERRDIV:` leer.
 - `node tests/playthrough.js`: logischer Komplettdurchlauf bis zum Ende (ca. 1,5 Min). Erwartet `seals: 7`, `ending: E`, `ERRS:` leer.
 - `node tests/reachability.js`: alle Objekte erreichbar, alle Aktionen fehlerfrei. `unreachable` und `fails` müssen leer sein; `sanktum exit 1` ist beabsichtigt, der Keller wird mangels Ausgang übersprungen.
