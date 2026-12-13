@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 // Prüft pro Raum: alle Objekte erreichbar, alle Aktionen laufen ohne Fehler
 // Aufruf: node tests/reachability.js   Erwartet: unreachable [], fails []; "sanktum exit 1" ist beabsichtigt (Gitter), Keller wird mangels Ausgang übersprungen
 const path = require('path'), os = require('os'), fs = require('fs');
-const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
+const URL = 'file://' + path.resolve(__dirname, '..', 'index.html') + '?debug';
 const OUT = process.env.OUT || fs.mkdtempSync(path.join(os.tmpdir(), 'rabenhorst-'));
 (async () => {
   const b = await chromium.launch();

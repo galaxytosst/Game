@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 // Ende mit Rückkehr ins Büro nach dem Abspann, Büro nach allen fünf Enden.
 // Aufruf: node tests/office.js   Erwartet: alle Zeilen "ok", ERRS leer. Dauer ca. 1 Min.
 const path = require('path'), os = require('os'), fs = require('fs');
-const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
+const URL = 'file://' + path.resolve(__dirname, '..', 'index.html') + '?debug';
 const OUT = process.env.OUT || fs.mkdtempSync(path.join(os.tmpdir(), 'rabenhorst-'));
 (async () => {
   const b = await chromium.launch();

@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 // Smoke-Test: Titelbild und alle Räume rendern (Screenshots nach $OUT)
 // Aufruf: node tests/smoke_rooms.js   (OUT=/pfad für Screenshots, sonst Temp-Ordner)
 const path = require('path'), os = require('os'), fs = require('fs');
-const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
+const URL = 'file://' + path.resolve(__dirname, '..', 'index.html') + '?debug';
 const OUT = process.env.OUT || fs.mkdtempSync(path.join(os.tmpdir(), 'rabenhorst-'));
 (async () => {
   const b = await chromium.launch();

@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 // Konfrontation im Sanktum und alle fünf Epiloge
 // Aufruf: node tests/endings.js   Erwartet: A-E mit je 8 bis 9 Zeilen, ERRS leer
 const path = require('path'), os = require('os'), fs = require('fs');
-const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
+const URL = 'file://' + path.resolve(__dirname, '..', 'index.html') + '?debug';
 const OUT = process.env.OUT || fs.mkdtempSync(path.join(os.tmpdir(), 'rabenhorst-'));
 (async () => {
   const b = await chromium.launch();

@@ -53,6 +53,17 @@
       this.player.moving = false;
       if (def.setup) def.setup(this);
       this.syncObjs();
+      // Steckt der Spieler beim Betreten in einem Möbelstück, auf freien Boden setzen
+      if (this.boxBlocked(this.player.x, this.player.y)) {
+        const ox = this.player.x, oy = this.player.y;
+        let done = false;
+        for (let r = 2; r <= 160 && !done; r += 2) {
+          for (let a = 0; a < 24 && !done; a++) {
+            const nx = ox + Math.cos(a / 24 * Math.PI * 2) * r, ny = oy + Math.sin(a / 24 * Math.PI * 2) * r;
+            if (!this.boxBlocked(nx, ny) && !this.inExit(nx, ny)) { this.player.x = nx; this.player.y = ny; done = true; }
+          }
+        }
+      }
       this.snapCam();
       if (RH.horror && RH.S) RH.horror.onEnter(this);
       this.titleT = 0;
