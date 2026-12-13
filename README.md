@@ -77,7 +77,11 @@ Wer feststeckt und auch Corvus nicht fragen will, findet in [`LOESUNG.md`](LOESU
 | `js/cutscenes.js` | Prolog, die Stimme, Überfall, Konfrontation, fünf Enden, Abspann |
 | `js/main.js` | Titelbild, Speichern/Laden, Start |
 
-Mit `index.html?debug` stehen in der Browser-Konsole Hilfsfunktionen unter `RH.dbg` bereit (z. B. `RH.dbg.start()`, `RH.dbg.goto('kapelle')`, `RH.dbg.seals()`).
+In der Browser-Konsole steht `RH.dbg` zur Verfügung (z. B. `RH.dbg.start()`, `RH.dbg.goto('kapelle')`, `RH.dbg.seals()`).
+
+## Tests
+
+Automatische Browser-Tests mit Playwright liegen in `tests/` (Räume, Komplettdurchlauf, Erreichbarkeit, Enden). Aufruf z. B. `node tests/playthrough.js`. Näheres in `CLAUDE.md`.
 
 ## Ideen für Erweiterungen
 
