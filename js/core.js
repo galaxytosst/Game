@@ -220,7 +220,7 @@
   RH.reportError = function (e) {
     console.error(e);
     const el = document.getElementById('err');
-    if (el) { el.style.display = 'block'; el.textContent += (e && e.stack ? e.stack : String(e)) + '\n'; }
+    if (el && RH.DEBUG) { el.style.display = 'block'; el.style.pointerEvents = 'none'; el.textContent += (e && e.stack ? e.stack : String(e)) + '\n'; }
   };
   window.addEventListener('error', ev => RH.reportError(ev.error || ev.message));
   window.addEventListener('unhandledrejection', ev => RH.reportError(ev.reason));

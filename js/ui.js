@@ -370,9 +370,9 @@
         goals.slice(0, 7).forEach(g => { F.draw(c, '· ' + g.title, x + 16, yy, P.p3); yy += 12; });
         G.hl(c, x + 10, y + h - 50, w - 20, P.y0);
         const clock = RH.clockText();
-        F.draw(c, 'Nacht der Wintersonnenwende · ' + clock, x + 12, y + h - 44, P.p2);
+        F.draw(c, (RH.journalHeader && RH.journalHeader()) || 'Nacht der Wintersonnenwende · ' + clock, x + 12, y + h - 44, P.p2);
         F.draw(c, 'Spielzeit: ' + U.fmtTime(S.time) + '    Hinweise genutzt: ' + S.hintsUsed + '    Tagebuchseiten: ' + S.diary.length + '/12', x + 12, y + h - 30, P.s4);
-        F.draw(c, '[H] Die Stimme fragen', x + 12, y + h - 18, P.s4);
+        F.draw(c, RH.hubActive && RH.hubActive() ? '[H] Was steht an?' : '[H] Die Stimme fragen', x + 12, y + h - 18, P.s4);
       } else if (this.tab === 3) {
         F.draw(c, 'Die sieben Siegel des Ordens', x + 12, y + 30, P.y3);
         RH.ARTS.forEach((a, i) => {
@@ -400,10 +400,12 @@
 
   /* ------------------------------------------------------- Hinweise */
   RH.activeHints = function () {
+    if (RH.hubActive && RH.hubActive()) return RH.hubGoals();
     if (!RH.HINTS) return [];
     return RH.HINTS.filter(h => { try { return h.when(); } catch (e) { return false; } });
   };
   RH.openHints = async function () {
+    if (RH.hubActive && RH.hubActive()) return RH.hubHint();
     if (!RH.S || !RH.S.f.metCorvus) { RH.toast('Noch ist niemand da, den du um Rat fragen könntest.'); return; }
     if (RH.S.f.gunDrawn && !RH.S.f.ravenGunLine) { RH.S.f.ravenGunLine = true; RH.audio.sfx('whisper'); await RH.corvus('Nimm das Ding runter, Hagen. Auf wen willst du schießen? Ich bin in den Wänden.'); }
     const act = RH.activeHints();

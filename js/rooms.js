@@ -104,7 +104,7 @@
           'Die Tür zur Bibliothek ist verschlossen. Auf dem Messingschild steht »Bibliotheca«.', 'Der lange Bartschlüssel dreht sich schwer im Schloss. Die Bibliothek ist offen.'),
         lockExit({ x: 23, y: 9, w: 1, h: 2, dir: 'right', to: 'arbeitszimmer', tx: 1, ty: 7, tdir: 2 }, 'studyOpen', 'messingschluessel',
           'Verschlossen. Auf der Tür ein kleines Messingschild: »Prof. E. Morgenstern – Arbeitszimmer«.', 'Der Messingschlüssel passt! Die Tür zum Arbeitszimmer schwingt auf.'),
-        lockExit({ x: 4, y: 2, w: 2, h: 1, dir: 'up', to: 'speisesaal', tx: 10.5, ty: 10, tdir: 3 }, 'diningOpen', 'speisesaalschluessel',
+        lockExit({ x: 4, y: 2, w: 2, h: 1, dir: 'up', to: 'speisesaal', tx: 10.5, ty: 11, tdir: 3 }, 'diningOpen', 'speisesaalschluessel',
           'Die Flügeltür zum Speisesaal ist verschlossen.', 'Der Schlüssel mit dem Löffelgriff passt. Die Tür zum Speisesaal öffnet sich.'),
         lockExit({ x: 18, y: 2, w: 2, h: 1, dir: 'up', to: 'innenhof', tx: 14.5, ty: 19, tdir: 3 }, 'courtyardOpen', 'kreuzgangschluessel',
           'Eine schwere Tür mit eisernen Beschlägen. Dahinter pfeift der Wind. Verschlossen.', 'Der rostige Schlüssel knirscht – dann gibt das Schloss nach. Kalte Luft schlägt dir entgegen.'),

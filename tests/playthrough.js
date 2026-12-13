@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 // Logischer Komplettdurchlauf: alle Rätsel, Überfall im Turm (verschont), Finale mit Ende V
 // Aufruf: node tests/playthrough.js   Erwartet: seals 7, diary 12 Seiten, ending E, ERRS leer. Dauer ca. 1,5 Min.
 const path = require('path'), os = require('os'), fs = require('fs');
-const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
+const URL = 'file://' + path.resolve(__dirname, '..', 'index.html') + '?debug';
 const OUT = process.env.OUT || fs.mkdtempSync(path.join(os.tmpdir(), 'rabenhorst-'));
 (async () => {
   const b = await chromium.launch();

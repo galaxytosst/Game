@@ -465,7 +465,7 @@
     }
     clickSlot(i) {
       if (this.sel) { const prev = this.slots[i]; this.slots[i] = this.sel; this.sel = prev; RH.audio.sfx('seal'); }
-      else if (this.slots[i]) { this.sel = this.slots[i]; this.slots[i] = null; RH.audio.sfx('click'); }
+      else if (this.slots[i]) { this.slots[i] = null; RH.audio.sfx('back'); }
       else return;
       this.store();
       if (this.slots.every(s => s)) this.check();

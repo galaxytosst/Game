@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 // Prüft pro Raum: alle Objekte erreichbar, alle Aktionen laufen ohne Fehler
 // Aufruf: node tests/reachability.js   Erwartet: unreachable [], fails []; "sanktum exit 1" ist beabsichtigt (Gitter), Keller wird mangels Ausgang übersprungen
 const path = require('path'), os = require('os'), fs = require('fs');
-const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
+const URL = 'file://' + path.resolve(__dirname, '..', 'index.html') + '?debug';
 const OUT = process.env.OUT || fs.mkdtempSync(path.join(os.tmpdir(), 'rabenhorst-'));
 (async () => {
   const b = await chromium.launch();
@@ -16,7 +16,9 @@ const OUT = process.env.OUT || fs.mkdtempSync(path.join(os.tmpdir(), 'rabenhorst
     RH.dbg.start();
     const out = { unreachable: [], acts: 0, fails: [], exitsBlocked: [] };
     RH.say = async () => {}; RH.corvus = async () => {}; RH.showDoc = async (id) => { if (typeof id === 'string' && !RH.DOCS[id]) out.fails.push('MISSING DOC ' + id); };
-    RH.choose = async () => 0; RH.puzzle = async () => false;
+    RH.choose = async () => 0; RH.puzzle = async () => false; RH.openPinboard = async () => {};
+    // Nebenfälle: Fallakte, Fallstart und Lösungsbogen nicht öffnen (eigener Test: tests/cases.js)
+    RH.openCaseFile = async () => null; RH.startCase = async () => {}; RH.caseExit = async () => {};
     RH.wait = async () => {};
     const rooms = Object.keys(RH.ROOMS).filter(r => r !== 'vorplatz');
     for (const r of rooms) {

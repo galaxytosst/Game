@@ -65,6 +65,13 @@
     return c;
   };
 
+  // Spieler in doppelter Auflösung (Scale2x), für Räume mit Zoom
+  const framesHi = {};
+  RH.playerFrameHi = function (dir, frame) {
+    const key = dir + '_' + frame;
+    return framesHi[key] || (framesHi[key] = RH.scale2x(RH.playerFrame(dir, frame), 16, 25, true));
+  };
+
   /* ------------------------------------------------------------- Rabe */
   const RPAL = { k: '#0e0c14', b: '#2a3358', w: '#e8eef5', g: '#4a4550', y: '#3a3640' };
   const RAVEN = {

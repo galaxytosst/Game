@@ -1,6 +1,6 @@
 # Rabenhorst – Prolog: Die siebte Lektion
 
-Ein düsterer Pixel-Art-Kriminalfall im Escape-Room-Format. Berlin, Dezember 1931: Ein Serienmörder, den die Presse den **Lehrmeister** nennt, hat in sechs Wochen sechs Menschen getötet und jeden Tatort als eine der sieben freien Künste inszeniert. Kriminalkommissar **Hagen Voss** folgt einem anonymen Brief in das seit einem Brand von 1919 verlassene **Kolleg Rabenhorst**, wo er selbst einmal zur Schule ging. Hinter ihm fällt das Portal ins Schloss. Im Speisesaal sitzt das nächste Opfer, noch warm.
+Ein düsterer Pixel-Art-Kriminalfall im Escape-Room-Format. Berlin, Dezember 1931: Ein Serienmörder, den die Presse den **Lehrmeister** nennt, hat in sechs Wochen sechs Menschen getötet und jeden Tatort als eine der sieben freien Künste inszeniert. Kriminalkommissar **Hagen Voss** arbeitet den Fall nachts in einem inoffiziellen Hinterzimmerbüro in Kreuzberg auf, der alten **Detektei Lindner**. Dort liegt eines Abends ein Umschlag unter der Tür. Voss folgt ihm in das seit einem Brand von 1919 verlassene **Kolleg Rabenhorst**, wo er selbst einmal zur Schule ging. Hinter ihm fällt das Portal ins Schloss. Im Speisesaal sitzt das nächste Opfer, noch warm.
 
 Das Spiel ist der **Prolog** einer geplanten Reihe um Kommissar Voss.
 
@@ -39,6 +39,13 @@ Auf Touch-Geräten erscheinen ein virtuelles Steuerkreuz und Aktionstasten.
 
 ## Spielprinzip
 
+- **Das Büro:** Das Spiel beginnt in der Detektei Lindner: Empfang und Gemeinschaftsraum, dahinter Voss' Zimmer und Brandts Zimmer. Die Büroräume werden näher herangezoomt und detaillierter gezeichnet als das Kolleg. An der **Pinnwand** hängt alles, was Voss über den Fall weiß. Mit drei Menschen kann man reden: Assistent **Paul Brandt**, Vermieterin **Greta Lindner** und die Reporterin **Ruth Adler**. Was Voss ihnen sagt, wird gespeichert und hat Folgen, schon im Prolog (Finale, Epilog) und später in Akte II. Nach dem Ende kehrt Voss ins Büro zurück (Januar 1932). Dort sieht es je nach Ende anders aus, und an der Pinnwand hängen die nächsten Fälle: die Fortsetzung der Geschichte (noch „in Vorbereitung“) und kleinere Nebenfälle.
+
+- **Nebenfälle der Detektei:** Drei kleine, spielbare Mordfälle, unabhängig von der Hauptgeschichte. Es geht weniger um Schlösser als um die Frage, wer es war: Spuren sammeln, Personen befragen, ihnen Beweise vorhalten (Fallakte, Taste **J**), Alibis gegeneinander halten, die Akte des Polizeiarztes mit Fotos vom Fundort und Nahaufnahmen der Befunde auswerten (Wunden, Spuren am Toten), dazu ein, zwei kleine Rätsel je Fall. Am Ende füllt man einen **Lösungsbogen** aus (Wer? Wie? Warum? mit je einem Beleg). Die Anklage ist **endgültig**: Wer den Falschen beschuldigt, liest es in der Zeitung, später auch die Folgen, und die Leute im Büro reden darüber.
+  - *Zimmer 14* (Hotel Fortuna gegenüber): Greta am Empfang gibt den Fall weiter; als einziger Fall schon vor dem Prolog spielbar.
+  - *Mehl und Kohle* (Bäckerei in der Wrangelstraße): Nach dem Prolog wartet die Tochter des Toten im Empfang.
+  - *Der dritte Akt* (Kino am Kottbusser Damm): Nach dem Prolog, sobald ein anderer Fall abgeschlossen ist, bringt Greta einen Brief.
+
 - **Ansicht:** schräg von oben (3/4-Perspektive) wie in klassischen Top-down-Spielen.
 - **Perspektivwechsel:**
   - Rätsel öffnen sich als **Nahansicht** von vorn (Standuhr, Tresor, Flügel, Uhrwerk …).
@@ -54,7 +61,7 @@ Auf Touch-Geräten erscheinen ein virtuelles Steuerkreuz und Aktionstasten.
 - **Überfall im Uhrturm:** Etwa zur Mitte des Spiels greift dich ein Mann des Ordens an. In Zeitlupe entscheidest du: schießen, nicht schießen – oder zu langsam sein. Jeder Ausgang schaltet andere Story-Teile frei; wer zu langsam ist, wacht verwundet in einem Kohlenkeller auf und muss fliehen.
 - **Fünf Enden**, je nach deinem Urteil in der letzten Szene, mehrere davon sehr dunkel. Im Finale steht ein Menschenleben auf dem Spiel, und die Täterin kann gewinnen. Das fünfte Ende gibt es nur, wenn du den Angreifer im Turm nicht erschossen hast. Jedes Ende enthält Hinweise auf zukünftige Fälle.
 
-Wer feststeckt und auch Corvus nicht fragen will, findet in [`LOESUNG.md`](LOESUNG.md) eine vollständige Lösung. **Achtung, Spoiler!**
+Wer feststeckt und auch die Stimme nicht fragen will, findet in [`LOESUNG.md`](LOESUNG.md) eine vollständige Lösung. **Achtung, Spoiler!**
 
 ## Aufbau des Codes
 
@@ -75,13 +82,18 @@ Wer feststeckt und auch Corvus nicht fragen will, findet in [`LOESUNG.md`](LOESU
 | `js/horror.js` | Horror-Ereignisse: Flüstern, Schritte, Atmen, Schockbilder |
 | `js/rooms.js` | Raumkarten und alle Interaktionen |
 | `js/cutscenes.js` | Prolog, die Stimme, Überfall, Konfrontation, fünf Enden, Abspann |
+| `js/office_art.js` | Büro-Grafiken in doppelter Auflösung (Tapeten, Böden, Fenster, Glühbirnen, Türen, Möbel, sitzende Figuren) |
+| `js/office.js` | Büro: Räume, Figuren und Gespräche, Pinnwand, Fallauswahl, Übergabe an Akte II |
+| `js/cases.js` | Nebenfälle: Fallakte, Befragung mit Vorhalten, Lösungsbogen, Zeitungsmeldungen, Anbindung ans Büro |
+| `js/case_art.js` | Grafiken der Nebenfall-Schauplätze (Hotel, Bäckerei, Kino) in doppelter Auflösung |
+| `js/case_z14.js`, `js/case_mahlke.js`, `js/case_kino.js` | die drei Nebenfälle: Personen, Spuren, Räume, Rätsel, Folgen |
 | `js/main.js` | Titelbild, Speichern/Laden, Start |
 
 In der Browser-Konsole steht `RH.dbg` zur Verfügung (z. B. `RH.dbg.start()`, `RH.dbg.goto('kapelle')`, `RH.dbg.seals()`).
 
 ## Tests
 
-Automatische Browser-Tests mit Playwright liegen in `tests/` (Räume, Komplettdurchlauf, Erreichbarkeit, Enden). Aufruf z. B. `node tests/playthrough.js`. Näheres in `CLAUDE.md`.
+Automatische Browser-Tests mit Playwright liegen in `tests/` (Räume, Komplettdurchlauf, Erreichbarkeit, Enden, Büro, Nebenfälle). Aufruf z. B. `node tests/playthrough.js`. Näheres in `CLAUDE.md`.
 
 ## Ideen für Erweiterungen
 

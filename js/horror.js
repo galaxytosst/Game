@@ -18,7 +18,8 @@
   const HR = RH.horror = {
     room: null, t: 0, whisperT: 0, darkT: 0, steps: null, face: 0, faceCool: 40, whisperIdx: 0,
     onEnter(w) {
-      this.room = w.id; this.t = 0; this.darkT = 0; this.steps = null;
+      this.room = w.id;
+      if (w.def.hub) return; this.t = 0; this.darkT = 0; this.steps = null;
       this.whisperT = 35 + Math.random() * 45;
       this.roomWhispered = false; this.roomBreathed = false;
       const F_ = f();
@@ -30,7 +31,7 @@
     },
     update(w, dt, canAct) {
       const S = RH.S, F_ = f();
-      if (!S || !S.playing || w.noHud) return;
+      if (!S || !S.playing || w.noHud || w.def.hub) return;
       this.t += dt;
       if (this.face > 0) this.face -= dt;
       if (this.faceCool > 0) this.faceCool -= dt;
