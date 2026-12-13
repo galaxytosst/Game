@@ -9,6 +9,7 @@
 
   const SOLID = { '#': 1, 'W': 1, ' ': 1 };
   const STEP_SND = { wood: 'wood', darkwood: 'wood', parquet: 'wood', marble: 'stone', stone: 'stone', crypt: 'stone', chapel: 'stone', tiles: 'stone', otiles: 'stone', oparquet: 'wood', oboards: 'wood', cobble: 'stone', carpet: 'carpet', snow: 'snow', dirt: 'carpet' };
+  RH.STEP_SND = STEP_SND;
 
   class World {
     constructor() {

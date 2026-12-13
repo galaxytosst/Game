@@ -166,6 +166,8 @@
     ruth: { name: 'Ruth Adler' }
   };
   const npcSay = (id, v) => t => RH.say(t, { who: NPC[id].name, portrait: portrait(id, v) });
+  RH.npcSay = npcSay;
+  const caseTopics = who => (RH.caseTopics ? RH.caseTopics(who) : []);
 
   // Themenmenü: Themen verschwinden nach dem Gespräch, bis keines mehr übrig ist
   async function talk(id, greet, topics, opts) {
@@ -258,7 +260,7 @@
         if (i === 0) { f().o_greta = 'told'; await s('Sie schreibt es mit Bleistift auf den Rand ihrer Zeitung, faltet sie zusammen und steckt sie in die Schürzentasche. »Für den Fall der Fälle.«'); }
         else { f().o_greta = 'silent'; await s('»Das sagen alle Männer, die nicht wiederkommen.« Sie trinkt ihren Tee aus. »Ziehen Sie wenigstens den dicken Mantel an.«'); }
       } }
-    ], { byeLine: '»Ich bleibe noch ein bisschen. Mit Gesellschaft regnet es leiser.«' });
+    ].concat(caseTopics('greta')), { byeLine: '»Ich bleibe noch ein bisschen. Mit Gesellschaft regnet es leiser.«' });
 
   /* ---------------------------------------------- vor dem Prolog: Ruth Adler */
   const ruthPre = () => talk('ruth',
@@ -305,6 +307,8 @@
     () => {
       let g = GRETA_POST[ending()];
       if (ending() === 'E' && f().o_greta === 'told') g += ' »Der Polizei habe ich gesagt, ich wüsste nicht, wohin Sie an dem Abend gefahren sind. Zum ersten Mal im Leben habe ich gelogen. Es war ganz leicht.«';
+      const rl = RH.caseRepLine && RH.caseRepLine();
+      if (rl && f().c_closed) return rl;
       return g;
     },
     [
@@ -326,7 +330,7 @@
         if (i === 0) await s('»Dann hören Sie auf, mich zu fragen, und hängen Sie Ihre Zettel um.« Sie nickt zur Pinnwand.');
         else await s('»Das ist die erste ehrliche Antwort, die ich von Ihnen höre.« Sie legt dir die Hand auf den Arm. Nur kurz. »Wilhelm wusste es auch nie. Er hat trotzdem jeden Morgen die Tür aufgeschlossen.«');
       } }
-    ], { byeLine: '»Ich bin unten, falls Sie mich brauchen. Oder falls jemand klopft.«' });
+    ].concat(caseTopics('greta')), { byeLine: '»Ich bin vorne am Empfang, falls Sie mich brauchen. Oder falls jemand klopft.«' });
 
   const brandtPostA = () => talk('brandt',
     '»Herr Kommissar.« Die linke Gesichtshälfte liegt unter Mull. Er sieht dich mit dem rechten Auge an. Er hat nie aufgehört, dich so zu nennen.',
@@ -359,7 +363,7 @@
         if (i === 0) { await s('»Hamburg. Ich habe eine Kusine in Altona und einen Presseausweis, der dort nichts gilt. Das wird ein Spaß.«'); if (f().o_press === 'deal') { f().o2_train = true; RH.toast('Neuer Fall an der Pinnwand: {Der Freitagszug}'); } }
         else await s('»Zu gefährlich.« Sie lacht. »Das hat mein Chefredakteur auch gesagt. Ich schreibe jetzt über Hunde, Voss. Sehen Sie, wie gefährlich das ist?«');
       } }
-    ], { byeLine: '»Ich finde allein hinaus. Wie immer.«' });
+    ].concat(caseTopics('ruth')), { byeLine: '»Ich finde allein hinaus. Wie immer.«' });
 
   /* ======================================================== Missionen */
   // Fälle an der Pinnwand nach dem Prolog. start() ergänzen, sobald ein Fall spielbar ist.
@@ -403,7 +407,7 @@
   };
   RH.writeAkte1 = function (rec) {
     try {
-      if (!rec && RH.S && RH.S.f.akte1) rec = Object.assign({}, RH.S.f.akte1, { hub: RH.akte1Record(RH.S).hub });
+      if (!rec && RH.S && RH.S.f.akte1) rec = Object.assign({}, RH.S.f.akte1, { hub: RH.akte1Record(RH.S).hub, faelle: RH.caseSummary ? RH.caseSummary(RH.S) : null });
       if (rec) localStorage.setItem(RH.AKTE1_KEY, JSON.stringify(rec));
     } catch (e) { /* privater Modus */ }
   };
@@ -414,7 +418,7 @@
     N.time = S.time; N.clock = 0; N.hintsUsed = S.hintsUsed;
     N.inv = RH.STARTING_ITEMS.slice(); N.docs = S.docs.slice(); N.diary = S.diary.slice(); N.visited = ['buero', 'buero_voss'];
     N.f = { prologDone: true, tutorialShown: true, metCorvus: true, o_office: !!fl.o_office };
-    for (const k in fl) if (/^o_/.test(k)) N.f[k] = fl[k];
+    for (const k in fl) if (/^o_|^c_/.test(k)) N.f[k] = fl[k];
     ['ending', 'ambush', 'bullets', 'shotLock', 'shadowAimed', 'shadowSeen', 'seen'].forEach(k => { if (fl[k] !== undefined) N.f[k] = fl[k]; });
     N.f.akte1 = RH.akte1Record(S);
     return N;
@@ -461,7 +465,7 @@
     const av = RH.missionsAvailable();
     const story = av.filter(m => m.kind === 'story'), side = av.filter(m => m.kind === 'side');
     story.forEach((m, i) => it.push({ id: 'm_' + m.id, kind: 'mission', m, x: 22, y: 34 + i * 60, w: 150, h: 72, label: m.title, sub: m.place, red: true }));
-    side.forEach((m, i) => it.push({ id: 'm_' + m.id, kind: 'mission', m, x: 186 + (i % 2) * 98, y: 34 + Math.floor(i / 2) * 56, w: 92, h: 50, label: m.title, sub: m.place }));
+    side.forEach((m, i) => it.push({ id: 'm_' + m.id, kind: 'mission', m, x: 186 + (i % 2) * 98, y: 34 + Math.floor(i / 2) * 46, w: 92, h: 42, label: m.title, sub: m.place }));
     const e = ending(), rec = fl.akte1 || {};
     it.push({ id: 'akte1', kind: 'closed', x: 22, y: 122, w: 150, h: 70, label: 'Akte I: Die siebte Lektion', sub: 'Ende ' + ENDING_NAME[e],
       title: 'Akte I: Die siebte Lektion – abgeschlossen', text: () => {
@@ -471,7 +475,10 @@
         if (fl.o_press === 'tip') t += '\nRuth Adler hat über Rabenhorst geschrieben. Clara hat es gelesen.';
         return t;
       } });
-    if (fl.o2_files) it.push({ id: 'kisten', kind: 'note', x: 186, y: 152, w: 90, h: 40, label: 'Lindners Kisten', yellow: true,
+    const news = RH.caseNews ? RH.caseNews() : [];
+    if (news.length) it.push({ id: 'news_' + news.length, kind: 'note', x: 284, y: 174, w: 90, h: 26, label: 'Zeitungen',
+      title: 'Ausgeschnittene Meldungen', text: () => news.map(n => '{' + n.head + '}\n' + n.paper + ', ' + n.date).join('\n\n') });
+    if (fl.o2_files) it.push({ id: 'kisten', kind: 'note', x: 186, y: 174, w: 90, h: 26, label: 'Lindners Kisten', yellow: true,
       title: 'Aktendeckel aus Lindners Kisten', text: '»Nordstern-Versicherung ./. Kolleg Rabenhorst. Brandsache 1919.\nZeugen: 4. Lebend: ?\n\n1. Hausmeister Brenner – tot\n2. Küchenmädchen M. Kühn – tot?\n3. Primaner H. V. – Gedächtnisverlust\n4. ––––––––«\n\nDer vierte Name ist mit Tinte geschwärzt. Nicht von Wilhelm Lindner: Die Tinte ist neuer.' });
     it.strings = it.some(i => i.id === 'kisten') ? [['kisten', 'm_lindner']] : [];
     it.header = 'OFFENE FÄLLE';
@@ -492,8 +499,12 @@
       const fl = f(); (fl.o_pins || (fl.o_pins = {}))[it.id] = true;
       if (it.kind === 'mission') {
         const m = it.m;
-        await RH.showDoc({ title: m.title, text: '{' + m.place + '}\n\n' + m.teaser() + '\n\n' + (m.start ? 'Bereit.' : '{Dieser Fall wird in einer späteren Version spielbar.}') });
-        if (m.start) {
+        if (m.done && m.done()) { await RH.showDoc({ title: m.title, text: m.result() }); this.busy = false; return; }
+        await RH.showDoc({ title: m.title, text: '{' + m.place + '}\n\n' + m.teaser() + '\n\n' + (m.start ? (m.running && m.running() ? 'Die Ermittlung läuft.' : 'Bereit.') : '{Dieser Fall wird in einer späteren Version spielbar.}') });
+        if (m.start && m.running && m.running()) {
+          const i = await RH.choose('Zurück zum Tatort?', ['Weiter ermitteln.', 'Noch nicht.'], { who: 'Voss' });
+          if (i === 0) { this.close(); await m.start(); }
+        } else if (m.start) {
           const i = await RH.choose('Diesen Fall übernehmen?', ['Fall übernehmen.', 'Noch nicht.'], { who: 'Voss' });
           if (i === 0) { this.close(); await m.start(); }
         }
@@ -584,6 +595,12 @@
           const sw = F.measure('GESCHLOSSEN') + 8;
           c.save(); c.translate(x + w - sw - 6, y + h - 16); c.rotate(-0.14);
           G.frame(c, 0, 0, sw, 12, P.r3); F.draw(c, 'GESCHLOSSEN', sw / 2, 3, P.r3, { align: 'center' }); c.restore();
+        } else if (it.m.done && it.m.done()) {
+          const lab = it.m.stamp(), sw = F.measure(lab) + 8, col = lab === 'GELÖST' ? '#2e5a34' : P.r3;
+          c.save(); c.translate(x + w - sw - 4, y + h - 15); c.rotate(-0.14);
+          G.frame(c, 0, 0, sw, 12, col); F.draw(c, lab, sw / 2, 3, col, { align: 'center' }); c.restore();
+        } else if (it.m.running && it.m.running()) {
+          F.draw(c, 'laufend', x + w - 5, y + h - 11, P.r2, { align: 'right' });
         } else if (!it.m.start) {
           F.draw(c, 'in Vorbereitung', x + w - 5, y + h - 11, P.s3, { align: 'right' });
         }
@@ -757,7 +774,7 @@
         show: () => post() ? ((f().o_press === 'tip' || f().o_press === 'deal') && ending() !== 'E') : !f().o_ruthLeft,
         act: async () => (post() ? ruthPost() : ruthPre()) },
       { id: 'zeitung', t: 'cafetable', x: 13.0, y: 6.0, item: 'paper',
-        act: async () => say(post() ? 'Eine Zeitung vom Januar. Auf Seite drei, ganz klein: »Kolleg Rabenhorst endgültig geschlossen. Gelände soll verkauft werden. Käufer unbekannt.«' : 'Die Morgenpost von heute: »Lehrmeister: Polizei tappt im Dunkeln.« Jemand hat das Kreuzworträtsel angefangen und bei »Kunst des Urteils, zehn Buchstaben« aufgehört.') },
+        act: async () => (post() && RH.latestCaseHeadline && RH.latestCaseHeadline()) ? say(RH.latestCaseHeadline()) : say(post() ? 'Eine Zeitung vom Januar. Auf Seite drei, ganz klein: »Kolleg Rabenhorst endgültig geschlossen. Gelände soll verkauft werden. Käufer unbekannt.«' : 'Die Morgenpost von heute: »Lehrmeister: Polizei tappt im Dunkeln.« Jemand hat das Kreuzworträtsel angefangen und bei »Kunst des Urteils, zehn Buchstaben« aufgehört.') },
       { id: 'patience', t: 'cafetable', x: 16.4, y: 6.9, item: 'cards',
         act: async () => say('Eine angefangene Patience. Frau Lindner legt sie jeden Abend, und jeden Abend geht sie nicht auf. Sie sagt, das sei der Sinn der Sache.') },
       { id: 'ofen', t: 'stove', x: 19.55, y: 3.7,

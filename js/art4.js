@@ -470,10 +470,11 @@
       G.rect(c, 8, 1, 4, 10, '#2a2a30'); G.rect(c, 7, 0, 6, 2, '#3a3a44');
       G.rect(c, 5, 17, 10, 7, '#0a0806'); G.frame(c, 5, 17, 10, 7, '#6a6a76');
       const fl = Math.sin(t * 9) * 0.5 + Math.sin(t * 13) * 0.5;
+      if (o.cold) { G.rect(c, 6, 22, 8, 2, '#2a2622'); G.px(c, 8, 22, '#4a4440'); G.px(c, 11, 23, '#3a3430'); G.rect(c, 3, 26, 14, 2, '#1a1a20'); G.px(c, 16, 14, '#d8b040'); return; }
       G.rect(c, 6, 21, 8, 3, '#c04a1a'); G.rect(c, 7, 19 - Math.round(fl), 6, 4, '#e88a2a'); G.rect(c, 9, 18 - Math.round(fl), 2, 3, '#ffd060');
       G.rect(c, 3, 26, 14, 2, '#1a1a20'); G.px(c, 16, 14, '#d8b040');
     },
-    light: () => [{ x: 10, y: 20, r: 54, c: [255, 150, 70], i: 0.7, flick: 1 }]
+    light: o => o.cold ? [] : [{ x: 10, y: 20, r: 54, c: [255, 150, 70], i: 0.7, flick: 1 }]
   });
   def('trophyshelf', {
     w: 30, h: 34, foot: [0, 22, 30, 12], key: o => 'trophyshelf',

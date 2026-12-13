@@ -26,7 +26,9 @@ const OUT = process.env.OUT || fs.mkdtempSync(path.join(os.tmpdir(), 'rabenhorst
     RH.showDoc = async () => {};
     window.__answers = {
       'Brandt, 24': 0, 'Was sagst du Brandt': 2, 'Drei Kisten': 0, 'Was sagst du Frau Lindner': 0,
-      'Ruth Adler wartet': 0, 'Nach Rabenhorst aufbrechen': 0, 'Urteilen': 0
+      'Ruth Adler wartet': 0, 'Nach Rabenhorst aufbrechen': 0, 'Urteilen': 0,
+      // Nebenfälle nicht annehmen (eigener Test: tests/cases.js)
+      'Zimmer 14 im Hotel': 1, 'Bäckerei Mahlke': 1, 'Kristall-Lichtspiele': 1, 'Diesen Fall übernehmen': 1, 'Zurück zum Tatort': 1
     };
     // Das Büro besteht aus drei Räumen: Objekt im passenden Raum suchen
     window.__HUB = ['buero', 'buero_voss', 'buero_brandt'];

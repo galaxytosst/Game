@@ -46,6 +46,15 @@
               if ((d < 8.5 && d > 6.6) || (d < 3.2 && d > 2) || (dx < 0.6 && dy < 9 && dy > 5)) col = pp[1];
               if (d < 1.2) col = pp[3];
               if (lx === 19 && H(X, yy >> 2, 2) < 0.4) col = pp[2];
+            } else if (sty.kind === 'tile') {
+              const lx = X % 10, ly = yy % 10;
+              col = (lx === 0 || ly === 0) ? pp[2] : (H(X / 10 | 0, yy / 10 | 0, 4) < 0.15 ? pp[1] : pp[0]);
+              if (lx === 1 || ly === 1) col = RH.mix(col, '#ffffff', 0.12);
+              if (H(X / 10 | 0, yy / 10 | 0, 9) < 0.05 && lx > 2 && ly > 2 && H(X, yy, 2) < 0.3) col = pp[3];
+            } else if (sty.kind === 'velvet') {
+              const sx = X % 8;
+              col = sx < 3 ? pp[0] : sx < 6 ? pp[1] : pp[2];
+              if (H(X, yy >> 1, 6) < 0.1) col = pp[3];
             } else {
               const sx = X % 12;
               if (sx === 0) col = pp[2]; else if (sx === 6) col = pp[1];
@@ -72,6 +81,11 @@
       }
     };
   }
+  RH.makeWallHi = (k, sty) => {
+    WALLS[k] = sty;
+    RH.WALL_HI[k] = wallHi(sty);
+    RH.WALL[k] = (pb, X0, Y0, h) => RH.WALL.panel(pb, X0, Y0, h, { paper: sty.paper.slice(0, 3) });
+  };
   for (const k in WALLS) {
     RH.WALL_HI[k] = wallHi(WALLS[k]);
     RH.WALL[k] = (pb, X0, Y0, h) => RH.WALL.panel(pb, X0, Y0, h, { paper: WALLS[k].paper.slice(0, 3) });
@@ -140,7 +154,7 @@
   A('hwin', {
     w: 28, h: 30, layer: 'wall', foot: null, anim: true, hires: true,
     draw(c, o, t) {
-      const dusk = post(), s = o.seed || 1;
+      const dusk = o.night ? false : post(), s = o.seed || 1;
       // Rahmen
       R(c, 0, 0, 56, 60, '#1e130e'); R(c, 1, 1, 54, 2, '#7a4d2e'); R(c, 2, 3, 52, 50, '#43291b');
       const gx = 6, gy = 6, gw = 44, gh = 42;
@@ -170,7 +184,7 @@
       // Rauch über den Schornsteinen
       if (dusk) for (let i = 0; i < 3; i++) { const k = (t * 3 + i * 4) % 12; c.globalAlpha = 0.25 - k / 60; G.px(c, gx + 14 + Math.round(Math.sin(t * 0.5 + i) * 2), gy + 14 - Math.round(k), '#8a7a8a'); G.px(c, gx + 15 + Math.round(Math.sin(t * 0.5 + i) * 2), gy + 13 - Math.round(k), '#8a7a8a'); c.globalAlpha = 1; }
       // Leuchtschrift (nachts)
-      if (!dusk) {
+      if (!dusk && !o.noNeon) {
         const on = neonOn(t);
         R(c, gx + 29, gy + 1, 10, 41, '#160c10');
         const word = 'HOTEL';
@@ -199,7 +213,8 @@
       if (o.plant) { R(c, 40, 44, 8, 6, '#8a4a2a'); G.hl(c, 40, 44, 8, '#a85a32'); for (let i = 0; i < 5; i++) G.line(c, 44, 44, 40 + i * 2, 37 + (i % 2) * 2, '#3a5a2a'); }
     },
     light(o) {
-      if (post()) return [{ x: 14, y: 22, r: 40, c: [255, 160, 110], i: 0.28 }];
+      if (o.noNeon) return [{ x: 14, y: 22, r: 36, c: o.night ? [140, 150, 210] : [255, 160, 110], i: 0.18 }];
+      if (post() && !o.night) return [{ x: 14, y: 22, r: 40, c: [255, 160, 110], i: 0.28 }];
       return neonOn(RH.world ? RH.world.t : 0) ? [{ x: 18, y: 16, r: 42, c: [255, 70, 70], i: 0.22 }] : [];
     }
   });
@@ -313,7 +328,7 @@
       for (let i = 0; i < 4; i++) { const px = 6 + i * 30; R(c, px, 33, 26, 18, '#2e1c14'); R(c, px + 1, 34, 24, 16, '#4e311f'); G.hl(c, px + 1, 34, 24, '#5c3923'); G.vl(c, px + 24, 34, 16, '#6a4228'); }
       R(c, 0, 54, 128, 4, '#7a5a1c'); G.hl(c, 0, 54, 128, '#d4ab48');
       // Schild EMPFANG
-      R(c, 44, 37, 40, 9, '#0b0a0f'); F.draw(c, 'EMPFANG', 64, 38, '#d4ab48', { align: 'center' });
+      R(c, 44, 37, 40, 9, '#0b0a0f'); F.draw(c, o.sign || 'EMPFANG', 64, 38, '#d4ab48', { align: 'center' });
       // Auf dem Tresen: Besucherbuch, Klingel, Lampe, Tee, Post
       R(c, 10, 10, 30, 12, '#e8e0cc'); G.vl(c, 25, 10, 12, '#a89a78'); for (let y = 12; y < 21; y += 2) { G.hl(c, 12, y, 11, '#8a8070'); G.hl(c, 27, y, 10 - (y % 4), '#8a8070'); }
       R(c, 9, 21, 32, 2, '#682028');

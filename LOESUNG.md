@@ -201,3 +201,43 @@ Mehr als 40 Gegenstände lassen sich untersuchen. Die Epilog-Statistik zählt si
 | 10 | Labor, Schrank |
 | 11 | Observatorium, Teleskopsockel |
 | 12 | Krypta, offener Sarkophag |
+
+## Nebenfälle der Detektei
+
+Die Nebenfälle haben keinen Einfluss auf die Hauptgeschichte. Jeder endet mit dem **Lösungsbogen** am Ausgang des Schauplatzes: drei Fragen (Wer? Wie? Warum?), je eine Antwort und ein Beleg aus der Fallakte. Die Anklage ist endgültig.
+
+- **Wertung:** Ist die erste Antwort (Wer) falsch, gilt der Fall als *FALSCH* (bei „Unfall“: *UNFALL?*). Stimmt sie, sind aber nicht alle drei Antworten mit passendem Beleg richtig, gilt er als *UNBEWIESEN*: Der Täter kommt frei. Alles richtig: *GELÖST*.
+- **Folgen:** sofort eine Zeitungsmeldung; eine zweite erscheint, sobald ein weiterer Fall abgeschlossen ist (bei *Zimmer 14* vor dem Prolog: nach dem Prolog). Greta und Ruth sprechen im Büro darüber; der Ruf der Detektei (`c_rep`) ändert Gretas Begrüßung. Die Ergebnisse werden für spätere Akten gespeichert.
+- **Fallakte:** Taste **J**. Personen lassen sich im Gespräch mit „Etwas vorhalten …“ mit Spuren konfrontieren; manche Aussagen gibt es nur so. **H** zeigt gestufte Hinweise zum jeweiligen Fall.
+
+### Zimmer 14 (Hotel Fortuna, gegenüber)
+
+Annahme über Greta (vor oder nach dem Prolog). Opfer: Handelsvertreter Konrad Fehling, tot in seinem von innen verriegelten Zimmer.
+
+- **Täter:** Nachtportier **Albert Kranz**. Er schuldete Fehling 240 RM; Fehling wollte zur Wirtin gehen.
+- **Weg:** Während Dr. Wolter in der Weinstube saß (22:58–0:34, Rechnung), hing der Schlüssel zu Zimmer 15 an Kranz’ Brett. Hinter Wolters Kleiderschrank liegt eine zutapezierte Verbindungstür nach Zimmer 14 (Umbau 1925, nur altes Personal weiß davon). Kranz erschlug Fehling mit dem Schürhaken und stellte das umgefallene Schachbrett falsch wieder auf.
+- **Wichtige Spuren:** Pfeifenasche vor Wolters Schrank (Wolter raucht nicht) und Kranz’ Tabak in der Loge; Kratzspuren vor dem Schrank → Schrank verschieben → Tapetentür; Bleistift-Durchreibung des Schreibblocks („A. K. – 240 RM“); Schuldbuch im Musterkoffer.
+- **Rätsel:** Schachbrett (falsch sind die weiße Dame auf d1 und der weiße Bauer auf f1), Durchreibung des Blocks, Kofferschloss **413** (Taschenkalender: „3 – 1 – 4, rückwärts“).
+- **Lösungsbogen:** Kranz (Beleg z. B. Pfeifenasche) · Tapetentür aus Zimmer 15 (Tapetentür) · Schulden (Schreibblock oder Schuldbuch).
+
+### Mehl und Kohle (Bäckerei Mahlke, Wrangelstraße)
+
+Nach dem Prolog wartet Anni Mahlke im Empfang. Opfer: Bäckermeister Heinrich Mahlke, tot auf den Mehlsäcken in der Backstube, Kohlenoxid.
+
+- **Täter:** Geselle **Otto Rummel**. Während Mahlke schlief, schloss er mit dem Schieberhaken den Ofenschieber und band die Lüftungsklappe zu. Den Haken versteckte er im Kohlenverschlag (Mehl am Griff), den Brief an die Innung verbrannte er im Ofen.
+- **Lüge:** Otto will zwischen zwei und drei Mehl abgeladen haben; laut Lieferschein am Brett lieferte Prill um 4:10. Die Schrippen sind breit gelaufen, weil niemand sie um Viertel vor drei in den Ofen geschoben hat.
+- **Rätsel:** verkohlte Briefstreifen im Ofen in die richtige Reihenfolge tauschen; Geldkassette in der Wohnung **0603** (Hochzeitsdatum auf der Rückseite des Fotos, 6. März 1926).
+- **Falsche Fährten:** Witwe Hedwig (Lebensversicherung 3000 RM, schläft mit Veronal), Mehlhändler Prill (Wechsel, durch Grundschuld gesichert).
+- **Lösungsbogen:** Otto (Lieferschein) · Schieber mit dem Haken geschlossen, Klappe zugebunden (Schieberhaken) · Mahlke verweigerte Zeugnis und Heirat (Brief).
+
+### Der dritte Akt (Kristall-Lichtspiele, Kottbusser Damm)
+
+Nach dem Prolog, sobald ein anderer Nebenfall abgeschlossen ist, bringt Greta den Brief der Kassiererin Vera Lenz. Opfer: Filmvorführer Max Haberland, Stromschlag am Lampenhaus von Projektor B während der 21-Uhr-Vorstellung.
+
+- **Täter:** Kinobesitzer **Leopold Damm**. Er schmirgelte die Zuleitung des Lampenhauses ab und schraubte die Erdung heraus. Haberland starb gegen 21:38 beim Nachstellen der Kohlen. Damm, selbst ausgebildeter Vorführer (Schein von 1912), ging durch die lautlose Verbindungstür von seinem Büro in die Kabine und machte die Überblendungen selbst, damit niemand nach oben kam; beim Einlegen versetzte er die Startbänder um acht Bilder.
+- **Rätsel „Rollen-Rechnung“** (Vorführbuch auf dem Pult): 300 m laufen 11 Minuten. Akt 4 begann 21:33 → Akt 5 (330 m, 12 Min.) um **21:44**, Akt 6 (220 m, 8 Min.) um **21:56**, Ende **22:04**.
+- **Alibis zu den Wechselzeiten:** Vera verkaufte um 21:43 und 21:56 Karten (Kassenbuch); Fritz brachte genau diese Nachzügler zu ihren Plätzen (Abrisse 412 und 413 in der Dose an der Saaltür). Damm behauptet, Haberland um 21:45 lebend gesehen zu haben, und kam um 22:06 außer Atem mit schwarzen Fingern zur Abrechnung.
+- **Tresor** in Damms Büro: **173** (Zettel „wo ich sitze“ + Messingschild im Saal: Saal 1, Reihe 7, Platz 3). Darin Vorführerschein und Feuerversicherung (im Januar von 40 000 auf 95 000 RM erhöht).
+- **Motiv:** Zwölf Akte Nitrofilm neben dem Ofen in Damms Büro, über dem Saal; Haberlands Entwurf an die Feuerpolizei steckt in seinem Mantel in der Kabine.
+- **Falsche Fährten:** Vera (Streit am Abend), Fritz (von Haberland aus der Kabine geworfen, kennt die Maschinen).
+- **Lösungsbogen:** Damm (Wechselzeiten oder Vorführerschein) · Kabel abgeschabt, Erdung gelöst (Kabel oder Schmirgelpapier) · Er wollte den geplanten Versicherungsbrand melden (Brief an die Feuerpolizei).

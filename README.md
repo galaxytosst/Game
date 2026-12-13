@@ -39,7 +39,12 @@ Auf Touch-Geräten erscheinen ein virtuelles Steuerkreuz und Aktionstasten.
 
 ## Spielprinzip
 
-- **Das Büro:** Das Spiel beginnt in der Detektei Lindner: Empfang und Gemeinschaftsraum, dahinter Voss' Zimmer und Brandts Zimmer. Die Büroräume werden näher herangezoomt und detaillierter gezeichnet als das Kolleg. An der **Pinnwand** hängt alles, was Voss über den Fall weiß. Mit drei Menschen kann man reden: Assistent **Paul Brandt**, Vermieterin **Greta Lindner** und die Reporterin **Ruth Adler**. Was Voss ihnen sagt, wird gespeichert und hat Folgen, schon im Prolog (Finale, Epilog) und später in Akte II. Nach dem Ende kehrt Voss ins Büro zurück (Januar 1932). Dort sieht es je nach Ende anders aus, und an der Pinnwand hängen die nächsten Fälle: die Fortsetzung der Geschichte und kleinere Rätselfälle. Diese Fälle sind noch nicht spielbar und als „in Vorbereitung“ markiert.
+- **Das Büro:** Das Spiel beginnt in der Detektei Lindner: Empfang und Gemeinschaftsraum, dahinter Voss' Zimmer und Brandts Zimmer. Die Büroräume werden näher herangezoomt und detaillierter gezeichnet als das Kolleg. An der **Pinnwand** hängt alles, was Voss über den Fall weiß. Mit drei Menschen kann man reden: Assistent **Paul Brandt**, Vermieterin **Greta Lindner** und die Reporterin **Ruth Adler**. Was Voss ihnen sagt, wird gespeichert und hat Folgen, schon im Prolog (Finale, Epilog) und später in Akte II. Nach dem Ende kehrt Voss ins Büro zurück (Januar 1932). Dort sieht es je nach Ende anders aus, und an der Pinnwand hängen die nächsten Fälle: die Fortsetzung der Geschichte (noch „in Vorbereitung“) und kleinere Nebenfälle.
+
+- **Nebenfälle der Detektei:** Drei kleine, spielbare Mordfälle, unabhängig von der Hauptgeschichte. Es geht weniger um Schlösser als um die Frage, wer es war: Spuren sammeln, Personen befragen, ihnen Beweise vorhalten (Fallakte, Taste **J**), Alibis gegeneinander halten, dazu ein, zwei kleine Rätsel je Fall. Am Ende füllt man einen **Lösungsbogen** aus (Wer? Wie? Warum? mit je einem Beleg). Die Anklage ist **endgültig**: Wer den Falschen beschuldigt, liest es in der Zeitung, später auch die Folgen, und die Leute im Büro reden darüber.
+  - *Zimmer 14* (Hotel Fortuna gegenüber): Greta am Empfang gibt den Fall weiter; als einziger Fall schon vor dem Prolog spielbar.
+  - *Mehl und Kohle* (Bäckerei in der Wrangelstraße): Nach dem Prolog wartet die Tochter des Toten im Empfang.
+  - *Der dritte Akt* (Kino am Kottbusser Damm): Nach dem Prolog, sobald ein anderer Fall abgeschlossen ist, bringt Greta einen Brief.
 
 - **Ansicht:** schräg von oben (3/4-Perspektive) wie in klassischen Top-down-Spielen.
 - **Perspektivwechsel:**
@@ -79,13 +84,16 @@ Wer feststeckt und auch die Stimme nicht fragen will, findet in [`LOESUNG.md`](L
 | `js/cutscenes.js` | Prolog, die Stimme, Überfall, Konfrontation, fünf Enden, Abspann |
 | `js/office_art.js` | Büro-Grafiken in doppelter Auflösung (Tapeten, Böden, Fenster, Glühbirnen, Türen, Möbel, sitzende Figuren) |
 | `js/office.js` | Büro: Räume, Figuren und Gespräche, Pinnwand, Fallauswahl, Übergabe an Akte II |
+| `js/cases.js` | Nebenfälle: Fallakte, Befragung mit Vorhalten, Lösungsbogen, Zeitungsmeldungen, Anbindung ans Büro |
+| `js/case_art.js` | Grafiken der Nebenfall-Schauplätze (Hotel, Bäckerei, Kino) in doppelter Auflösung |
+| `js/case_z14.js`, `js/case_mahlke.js`, `js/case_kino.js` | die drei Nebenfälle: Personen, Spuren, Räume, Rätsel, Folgen |
 | `js/main.js` | Titelbild, Speichern/Laden, Start |
 
 In der Browser-Konsole steht `RH.dbg` zur Verfügung (z. B. `RH.dbg.start()`, `RH.dbg.goto('kapelle')`, `RH.dbg.seals()`).
 
 ## Tests
 
-Automatische Browser-Tests mit Playwright liegen in `tests/` (Räume, Komplettdurchlauf, Erreichbarkeit, Enden). Aufruf z. B. `node tests/playthrough.js`. Näheres in `CLAUDE.md`.
+Automatische Browser-Tests mit Playwright liegen in `tests/` (Räume, Komplettdurchlauf, Erreichbarkeit, Enden, Büro, Nebenfälle). Aufruf z. B. `node tests/playthrough.js`. Näheres in `CLAUDE.md`.
 
 ## Ideen für Erweiterungen
 
