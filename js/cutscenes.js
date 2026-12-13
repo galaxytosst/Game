@@ -23,16 +23,18 @@
 
   /* -------------------------------------------------------------- Prolog */
   const voss = (t) => RH.say(t, { who: 'Voss' });
-  CS.intro = async function () {
-    const w = RH.world;
+  CS.intro = async function (opts) {
+    const w = RH.world, fromOffice = !!(opts && opts.fromOffice), fl = RH.S.f;
     RH.fadeA = 1;
     w.load('vorplatz', 14 * TS, 15 * TS - 2, 3);
     w.noHud = true; w.portalOpen = false;
     w.camHold = true; w.cam.y = 0;
     await RH.run(async () => {
       await RH.fade(0, 2.2);
-      await CS.caption(['Berlin, Dezember 1931', 'Sechs Tote in sechs Wochen'], 3.6);
-      await CS.caption(['Die Zeitungen nennen ihn', 'den LEHRMEISTER'], 3.6);
+      if (!fromOffice) {
+        await CS.caption(['Berlin, Dezember 1931', 'Sechs Tote in sechs Wochen'], 3.6);
+        await CS.caption(['Die Zeitungen nennen ihn', 'den LEHRMEISTER'], 3.6);
+      }
       await CS.caption(['21. Dezember, 22:30 Uhr', 'Kolleg Rabenhorst, Uckermark'], 3.6);
       await w.releaseCam(2.5);
       await w.walkTo(14 * TS, 7 * TS + 4, 34);
@@ -40,9 +42,15 @@
       await RH.wait(0.6);
       await voss('Rabenhorst. Zwölf Jahre war ich nicht mehr hier. Seit dem Brand.');
       await voss('Von jener Nacht weiß ich nichts mehr. Nur Schnee. Und den Geruch von Petroleum.');
-      await RH.say('Heute Morgen lag ein Brief auf deinem Schreibtisch im Präsidium. Kein Stempel, keine Marke. Nur: »Rabenhorst. 22:30 Uhr. Kommen Sie allein. – E. M.«');
-      await voss('E. M. Elias Morgenstern. Mein alter Lehrer. Aber Morgenstern ist im Sommer gestorben. Ich habe die Todesanzeige gelesen.');
-      await voss('Die Kollegen wissen nicht, dass ich hier bin. Das war vermutlich ein Fehler.');
+      if (fromOffice) {
+        await voss('»Kommen Sie allein.« Ein Toter lädt mich in das Haus ein, in dem ich zur Schule gegangen bin.');
+        if (fl.o_brandt === 'truth' || fl.o_brandt === 'insurance' || fl.o_greta === 'told') await voss('Wenigstens weiß jemand, wo ich bin. Hoffentlich bleibt Brandt, wo er ist.');
+        else await voss('Niemand weiß, dass ich hier bin. Das war vermutlich ein Fehler.');
+      } else {
+        await RH.say('Heute Morgen lag ein Brief auf deinem Schreibtisch im Präsidium. Kein Stempel, keine Marke. Nur: »Rabenhorst. 22:30 Uhr. Kommen Sie allein. – E. M.«');
+        await voss('E. M. Elias Morgenstern. Mein alter Lehrer. Aber Morgenstern ist im Sommer gestorben. Ich habe die Todesanzeige gelesen.');
+        await voss('Die Kollegen wissen nicht, dass ich hier bin. Das war vermutlich ein Fehler.');
+      }
       RH.audio.sfx('door');
       w.portalOpen = true;
       await RH.wait(0.8);
@@ -66,11 +74,11 @@
       await RH.say('Du ziehst die Taschenlampe aus dem Mantel. Der Lichtkegel tastet sich durch die Halle. Auf dem runden Tisch in der Mitte liegt ein Brief – daneben brennt eine Kerze, frisch angezündet.');
       await voss('Er weiß, dass ich hier bin. Er hat mich erwartet.');
       RH.S.f.tutorialShown = true;
-      RH.S.time = 0;
+      if (!fromOffice) RH.S.time = 0;
       RH.saveGame();
-      RH.toast('Gehe mit {WASD} oder den {Pfeiltasten}');
-      setTimeout(() => RH.toast('Die Lampe folgt der {Maus} · {[L]} an/aus'), 1800);
-      setTimeout(() => RH.toast('Untersuche Dinge mit {E} oder per Mausklick · {[R]} Revolver'), 3600);
+      if (!fromOffice) RH.toast('Gehe mit {WASD} oder den {Pfeiltasten}');
+      setTimeout(() => RH.toast('Die Lampe folgt der {Maus} · {[L]} an/aus'), fromOffice ? 200 : 1800);
+      setTimeout(() => RH.toast('Untersuche Dinge mit {E} oder per Mausklick · {[R]} Revolver'), fromOffice ? 2000 : 3600);
     });
   };
 
@@ -209,6 +217,13 @@
     }
     await RH.say('Sie hebt die Laterne. Ihr Licht fällt auf den Stuhl an der Wand, auf Brandt, auf die glänzende Lache unter ihm.', { who: '' });
     await clara('»Ihr Assistent ist Ihnen gefolgt. Treu, wie Sie damals. Er sitzt in Petroleum, Hagen. Ich halte die Laterne. Sie halten das Urteil.«');
+    const OFFICE_LINE = {
+      truth: '»Sie haben ihm gesagt, wohin Sie fahren, und ihm verboten mitzukommen. Als ob ein Verbot bei einem wie ihm je funktioniert hätte. Bei Ihnen hat es das auch nie.«',
+      lie: '»Nach Hause, schlafen. Sie lügen schlecht, Hagen. Er hat den Umschlag gelesen, während Sie Ihren Mantel holten.«',
+      insurance: '»Ein versiegelter Umschlag für Ihren Kriminalrat. Wie umsichtig. Er hat ihn nicht abgegeben. Er wollte Sie lieber selbst retten. Er hat ihn noch in der Innentasche. Er ist getränkt.«'
+    };
+    if (OFFICE_LINE[f.o_brandt]) await clara(OFFICE_LINE[f.o_brandt]);
+    if (f.o_press === 'tip') await clara('»Und Ihre Reporterin. Ich habe ihr Ihre Adresse geschickt, und Sie haben ihr erzählt, was alle sechs verband. Übermorgen steht Rabenhorst auf Seite eins. Endlich bekommt dieses Haus das Publikum, das es verdient.«');
     await clara('»Sieben Künste, sieben Lektionen. Die sechs waren Übung. Kessler war das Vergnügen. Die siebte ist {Dialectica}, die Kunst des Urteils. Urteilen Sie, Kommissar. Und sehen Sie zu, was es kostet.«');
     const opts = [
       'Clara Wendt festnehmen.',
@@ -304,7 +319,11 @@
       RH.pop(w);
       RH.push(new Epilogue());
       RH.fadeA = 0;
-      try { localStorage.removeItem(RH.SAVE_KEY); } catch (e) { }
+      try {
+        const hub = RH.makeHubState ? RH.makeHubState(S) : null;
+        if (hub) { localStorage.setItem(RH.SAVE_KEY, JSON.stringify(hub)); RH.writeAkte1(hub.f.akte1); }
+        else localStorage.removeItem(RH.SAVE_KEY);
+      } catch (e) { }
       RH.settings.completed = Math.max(RH.settings.completed || 0, 1);
       RH.settings['ending' + f.ending] = true;
       RH.saveSettings();
@@ -375,7 +394,8 @@
       if (S.f.ambush === 'spared' && S.f.ending !== 'E') this.lines.push('Die Visitenkarte liegt in deiner Brieftasche. Seelhorst. Du hast den Namen noch niemandem gesagt. Noch nicht.');
       if (S.f.ambush === 'stabbed') this.lines.push('Die Narbe unter deinen Rippen heilt schlecht. Bei Regen spürst du sie. In Berlin regnet es oft.');
       if (S.f.shotLock || S.f.ending === 'D') { const b = S.f.bullets === undefined ? 6 : S.f.bullets; this.lines.push('Im Präsidium fragt niemand nach der fehlenden Munition. Du zählst sie trotzdem manchmal nach, nachts, am Küchentisch. ' + (b === 5 ? 'Fünf.' : b === 4 ? 'Vier.' : b + '.') + ' Immer ' + (b === 5 ? 'fünf' : b === 4 ? 'vier' : b) + '.'); }
-      this.lines.push('{ENDE DES PROLOGS}\nKommissar Voss kehrt zurück in »Akte II: Das Haus in Hamburg«.');
+      if (S.f.o_brandt === 'insurance') this.lines.push(S.f.ending === 'C' ? 'Den versiegelten Umschlag findest du in Brandts Schreibtisch. Ungeöffnet. Darin ein einziges Wort: Rabenhorst. Er hätte ihn nur abgeben müssen.' : 'Den versiegelten Umschlag findest du Wochen später in Brandts Manteltasche. Ungeöffnet, steif vom Petroleum. Er hat ihn nie abgegeben.');
+      this.lines.push('{ENDE DES PROLOGS}\nIn Kreuzberg wartet die Pinnwand. Und Frau Lindner mit dem Tee.');
       this.creditsY = H + 10;
       this.snow = []; for (let i = 0; i < 70; i++) this.snow.push({ x: Math.random() * W, y: Math.random() * H, v: 6 + Math.random() * 14 });
     }
@@ -391,7 +411,7 @@
       } else if (this.stage === 1 && this.t > 1.5 && adv) { this.stage = 2; this.t = 0; }
       else if (this.stage === 2) {
         this.creditsY -= dt * 16 * (RH.held('act') ? 4 : 1);
-        if ((this.creditsY < -RH.CREDITS.length * 34 - 40) || (this.t > 2 && RH.hit('back'))) { RH.toTitle(); }
+        if ((this.creditsY < -RH.CREDITS.length * 34 - 40) || (this.t > 2 && RH.hit('back'))) { if (CS.afterCredits) CS.afterCredits(); else RH.toTitle(); }
       }
     }
     render(c) {

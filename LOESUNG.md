@@ -10,6 +10,22 @@
 - **Kommissar Voss** trug 1919 das Petroleum in den Ostflügel, aber auf einen gefälschten Zettel hin: Clara hatte Kesslers Unterschrift geübt. Wer alle Tagebuchseiten findet, erfährt außerdem: Voss trug Clara danach aus dem Feuer. Ohne ihn hätte es den Lehrmeister nie gegeben.
 - Dein Assistent **Paul Brandt** ist dir gefolgt. Seine Spuren: Dienstmarke im Innenhof, Hut in der Galerie, Notizbuch vor dem Tor in der Krypta. Im Sanktum sitzt er gefesselt in einer Lache Petroleum – Clara hält die Laterne.
 
+## 0. Das Büro (Detektei Lindner)
+
+Kein Rätsel, aber Entscheidungen mit Folgen. Pflicht ist nur: den **Umschlag auf dem Schreibtisch** lesen, dann durch die **Tür oben links** gehen. Alles andere ist freiwillig.
+
+| Gespräch | Wahl | Folge |
+|---|---|---|
+| Brandt: »Wie geht es Ihnen?« | Heimfahren (Befehl) / Ich brauche Sie / Ihre Mutter überlebt es | Brandts Haltung nach Ende I |
+| Brandt: Umschlag | Wahrheit / Lüge / versiegelter Umschlag für Dornbusch | Brandts Notizbuch im Prolog, ein Satz von Clara im Finale; beim Umschlag zusätzlich eine Epilogzeile |
+| Greta Lindner: ihr Mann | Kisten ansehen / liegen lassen | Nach dem Prolog: der Fall »Die Akte Lindner« (holt sie auch nachträglich) |
+| Greta Lindner: »Ich muss noch weg« | Rabenhorst nennen / schweigen | Satz am Portal; ihr Gruß nach Ende V |
+| Ruth Adler: »Was wollen Sie?« | Tipp geben / Tausch / Rauswurf | Tipp: Clara kommentiert es im Finale. Tipp oder Tausch: Ruth ist nach dem Prolog wieder da (außer nach Ende V). Den Fall »Der Freitagszug« gibt es nur nach dem Tausch, wenn man danach weiter mit ihr arbeitet |
+
+Kleinigkeiten: Wer nach dem Lesen des Briefs ans Telefon geht, hört eine Standuhr schlagen. Die Pinnwand (14 Karten) fasst den Fall vor Rabenhorst zusammen.
+
+Nach dem Abspann geht es zurück ins Büro (Januar 1932). Je nach Ende ist Brandt da (Ende I, mit Verband) oder es liegt etwas auf seinem Schreibtisch (Zettel, Hut, Telegramm, Drohung). Die Fälle an der Pinnwand sind noch nicht spielbar.
+
 ## Übersicht der Siegel
 
 Die Reihenfolge am Tor folgt den sieben freien Künsten: zuerst das Trivium, dann das Quadrivium in der Ordnung des Boethius.

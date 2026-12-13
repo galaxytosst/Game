@@ -198,7 +198,7 @@
         if (RH.hit('inv')) { RH.audio.sfx('select'); RH.openInventory(); return; }
         if (RH.hit('journal')) { RH.audio.sfx('select'); RH.openJournal(0); return; }
         if (RH.hit('hint')) { RH.run(() => RH.openHints()); return; }
-        if (RH.hit('torch')) RH.toggleTorch();
+        if (RH.hit('torch')) { if (this.def.flashlight === false) RH.toast('Hier brennt Licht genug.'); else RH.toggleTorch(); }
         if (RH.hit('gun')) RH.toggleGun();
         // Bewegung
         let mx = 0, my = 0;
@@ -740,8 +740,8 @@
       }
       if (S.time < 240 && S.f.tutorialShown && !RH.input.touch) {
         c.globalAlpha = Math.min(0.75, (240 - S.time) / 20);
-        F.draw(c, '[E] untersuchen  [I] Inventar  [J] Journal  [H] Hinweis  [Esc] Menü', 6, H - 23, P.p2, { shadow: P.k0 });
-        F.draw(c, '[L] Lampe an/aus  [R] Revolver  Maus: Lampe ausrichten', 6, H - 12, P.p2, { shadow: P.k0 });
+        F.draw(c, this.def.hub ? '[E] untersuchen, reden  [J] Journal  [H] Was steht an?  [Esc] Menü' : '[E] untersuchen  [I] Inventar  [J] Journal  [H] Hinweis  [Esc] Menü', 6, H - 23, P.p2, { shadow: P.k0 });
+        F.draw(c, this.def.hub ? '[R] Revolver  Maus: Dinge und Personen anklicken' : '[L] Lampe an/aus  [R] Revolver  Maus: Lampe ausrichten', 6, H - 12, P.p2, { shadow: P.k0 });
         c.globalAlpha = 1;
       }
     }
@@ -804,7 +804,7 @@
     const S = RH.S; if (!S) return;
     const ca = Math.cos(ang), sa = Math.sin(ang);
     const hx = x + ca * 4, hy = y - 11 + sa * 2 + (frame % 2);
-    if (RH.has('taschenlampe')) {
+    if (RH.has('taschenlampe') && !(RH.world && RH.world.def && RH.world.def.flashlight === false)) {
       for (let i = 0; i < 4; i++) RH.G.px(c, Math.round(hx + ca * i), Math.round(hy + sa * i * 0.7), i === 3 ? (RH.torchOn() ? '#fff4c8' : '#6a6a6a') : '#4a4a52');
     }
     if (S.f.gunDrawn) {

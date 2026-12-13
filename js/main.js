@@ -32,9 +32,9 @@
     RH.S.inv = RH.STARTING_ITEMS.slice();
     RH.world = new RH.World();
     RH.push(RH.world);
-    RH.CS.intro();
+    RH.CS.officeIntro();
   };
-  RH.continueGame = function (data) {
+  RH.continueGame = function (data, opts) {
     data = data || RH.readSave();
     if (!data) return RH.newGame();
     resetScenes();
@@ -54,7 +54,7 @@
       if (RH.world.boxBlocked(RH.world.player.x, RH.world.player.y)) RH.world.player.y += 0;
     }
     RH.fadeA = 1; RH.fade(0, 0.8);
-    RH.toast('Willkommen zurück. ' + RH.clockText());
+    if (!(opts && opts.quiet)) RH.toast(RH.ROOMS[RH.S.room] && RH.ROOMS[RH.S.room].hub && RH.S.f.prologDone ? 'Willkommen zurück in der Detektei.' : 'Willkommen zurück. ' + RH.clockText());
   };
   RH.toTitle = function () {
     if (RH.S && RH.S.playing) RH.saveGame();
@@ -173,7 +173,7 @@
       });
       if (RH.hasSave()) {
         const d = RH.readSave();
-        if (d) F.draw(c, 'Spielstand: ' + ((RH.ROOMS[d.room] && RH.ROOMS[d.room].name) || 'Uhrturm') + ' · ' + U.fmtTime(d.time || 0) + ' · ' + RH.ARTS.filter(x => (d.inv || []).includes('siegel_' + x)).length + '/7 Siegel', W / 2, 128, P.s4, { align: 'center', shadow: P.k0 });
+        if (d) F.draw(c, 'Spielstand: ' + ((RH.ROOMS[d.room] && RH.ROOMS[d.room].name) || 'Uhrturm') + ' · ' + U.fmtTime(d.time || 0) + ' · ' + (d.f && d.f.prologDone ? 'Prolog abgeschlossen' : RH.ARTS.filter(x => (d.inv || []).includes('siegel_' + x)).length + '/7 Siegel'), W / 2, 128, P.s4, { align: 'center', shadow: P.k0 });
       }
       const ends = ['A', 'B', 'C', 'D', 'E'].map((k, i) => RH.settings['ending' + k] ? ['I', 'II', 'III', 'IV', 'V'][i] : '–');
       const done = ends.some(e => e !== '–');
@@ -189,6 +189,14 @@
     give: (...ids) => ids.forEach(i => RH.give(i, true)),
     seals: () => RH.ARTS.forEach(a => RH.give('siegel_' + a, true)),
     flag: (k, v) => { RH.S.f[k] = v === undefined ? true : v; },
+    // Büro: RH.dbg.office() vor dem Prolog, RH.dbg.office('C') danach mit Ende C
+    office: (end) => {
+      resetScenes(); RH.S = RH.newState(); RH.S.inv = RH.STARTING_ITEMS.slice();
+      Object.assign(RH.S.f, { o_office: true, tutorialShown: true });
+      if (end) { RH.S.f.ending = end; RH.S.f.ambush = 'spared'; RH.S = RH.makeHubState(RH.S); RH.S.f.o2_intro = true; }
+      RH.S.playing = true; RH.S.clock = 20 * 60 + 15;
+      RH.world = new RH.World(); RH.push(RH.world); RH.world.load('buero', 10.5 * TS, 10.6 * TS, 3);
+    },
     start: () => { resetScenes(); RH.S = RH.newState(); RH.S.inv = RH.STARTING_ITEMS.slice(); RH.S.playing = true; RH.S.f.readLetter = RH.S.f.metCorvus = RH.S.f.tutorialShown = true; RH.world = new RH.World(); RH.push(RH.world); RH.world.load('halle', 12 * TS, 14 * TS, 3); }
   };
 

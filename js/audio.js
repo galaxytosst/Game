@@ -29,6 +29,7 @@
     lab: { inst: 'glass', root: 47, prog: ['i', 'ii0', 'VI', 'VII'], tempo: 38, dens: 0.12, pad: 0.08, amb: 'rainin' },
     observatory: { inst: 'glass', root: 52, prog: ['i', 'VI', 'III', 'ii0'], tempo: 36, dens: 0.16, pad: 0.12, amb: 'rain' },
     sanctum: { inst: 'glass', root: 45, prog: ['i', 'ii0', 'i', 'ii0'], tempo: 26, dens: 0.05, pad: 0.2, amb: 'drone', pulse: true },
+    office: { inst: 'piano', root: 41, prog: ['i', 'iv', 'VI', 'V'], tempo: 48, dens: 0.12, pad: 0.07, amb: 'rainin' },
     silence: { silent: true, amb: 'rain' }
   };
 
@@ -299,6 +300,7 @@
           this.noiseBurst(t, 0.12, 0.12, 'lowpass', 400, 200, 1);
           break;
         case 'tick': this.tone(1700, t, 0.02, 0.05, 'sine'); break;
+        case 'ring': for (let i = 0; i < 14; i++) this.tone(i % 2 ? 880 : 1040, t + i * 0.045, 0.04, 0.05, 'square'); break;
         case 'select': this.tone(900, t, 0.06, 0.08, 'sine', 1400); break;
         case 'back': this.tone(700, t, 0.06, 0.06, 'sine', 450); break;
         case 'click': this.noiseBurst(t, 0.03, 0.25, 'bandpass', 3000, 2500, 5, S, false); break;

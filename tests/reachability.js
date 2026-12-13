@@ -16,7 +16,7 @@ const OUT = process.env.OUT || fs.mkdtempSync(path.join(os.tmpdir(), 'rabenhorst
     RH.dbg.start();
     const out = { unreachable: [], acts: 0, fails: [], exitsBlocked: [] };
     RH.say = async () => {}; RH.corvus = async () => {}; RH.showDoc = async (id) => { if (typeof id === 'string' && !RH.DOCS[id]) out.fails.push('MISSING DOC ' + id); };
-    RH.choose = async () => 0; RH.puzzle = async () => false;
+    RH.choose = async () => 0; RH.puzzle = async () => false; RH.openPinboard = async () => {};
     RH.wait = async () => {};
     const rooms = Object.keys(RH.ROOMS).filter(r => r !== 'vorplatz');
     for (const r of rooms) {
