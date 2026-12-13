@@ -599,18 +599,47 @@
       }
       if (this.def.beams) for (const b of this.def.beams) {
         if (b.when && !b.when()) continue;
-        const x = (b.x * TS - this.cam.x + ox) / 2, y = (b.y * TS - this.cam.y + oy) / 2;
-        const len = b.len * TS / 2, w = b.w * TS / 2, sk = (b.skew || 0) * TS / 2;
-        const g = lc.createLinearGradient(x, y, x + sk, y + len);
-        g.addColorStop(0, 'rgba(130,160,235,' + (b.i || 0.32) + ')'); g.addColorStop(1, 'rgba(130,160,235,0)');
+        const q = this.beamGeom(b, ox, oy, 2); if (!q) continue;
+        const [R, Gc, B] = b.c || [130, 160, 235];
+        const g = lc.createLinearGradient(q.x, q.y, q.x + q.sk, q.y + q.len);
+        g.addColorStop(0, 'rgba(' + R + ',' + Gc + ',' + B + ',' + q.i + ')'); g.addColorStop(1, 'rgba(' + R + ',' + Gc + ',' + B + ',0)');
         lc.fillStyle = g;
-        lc.beginPath(); lc.moveTo(x, y); lc.lineTo(x + w, y); lc.lineTo(x + w + sk, y + len); lc.lineTo(x + sk, y + len); lc.closePath(); lc.fill();
+        lc.beginPath(); lc.moveTo(q.x, q.y); lc.lineTo(q.x + q.w, q.y); lc.lineTo(q.x + q.w + q.sk, q.y + q.len); lc.lineTo(q.x + q.sk, q.y + q.len); lc.closePath(); lc.fill();
       }
       if (this.drawLightExtra) this.drawLightExtra(lc, ox, oy);
       if (this.player.visible && this.def.flashlight !== false && RH.torchOn() && !(this.flickerT > 0 && Math.random() < 0.65)) RH.drawTorch(lc, (this.player.x + Math.cos(this.aim) * 5 - this.cam.x + ox) / 2, (this.player.y - 11 + Math.sin(this.aim) * 3 - this.cam.y + oy) / 2, this.aimSway(), this.t, 0.5, this.player.moving);
       c.globalCompositeOperation = 'multiply';
       c.drawImage(this.light, 0, 0, this.light.width * 2, this.light.height * 2);
       c.globalCompositeOperation = 'source-over';
+    }
+
+    // Lichtstrahl: Werte dürfen Funktionen der Zeit sein (dynamisches Fensterlicht). k = Maßstab (2 = Lichtkarte)
+    beamGeom(b, ox, oy, k) {
+      const v = n => (typeof b[n] === 'function' ? b[n](this.t) : b[n]);
+      const i = v('i') === undefined ? 0.32 : v('i');
+      if (i <= 0.003) return null;
+      return { x: (v('x') * TS - this.cam.x + ox) / k, y: (v('y') * TS - this.cam.y + oy) / k, len: v('len') * TS / k, w: v('w') * TS / k, sk: (v('skew') || 0) * TS / k, i };
+    }
+    // sichtbarer Lichtschein (additiv) mit Staubkörnern, für Strahlen mit glow
+    renderBeamGlow(c, ox, oy) {
+      if (!this.def.beams) return;
+      c.save(); c.globalCompositeOperation = 'lighter';
+      for (const b of this.def.beams) {
+        if (!b.glow || (b.when && !b.when())) continue;
+        const q = this.beamGeom(b, ox, oy, 1); if (!q) continue;
+        const [R, Gc, B] = b.c || [130, 160, 235], a = b.glow * q.i;
+        const g = c.createLinearGradient(q.x, q.y, q.x + q.sk, q.y + q.len);
+        g.addColorStop(0, 'rgba(' + R + ',' + Gc + ',' + B + ',' + a + ')'); g.addColorStop(1, 'rgba(' + R + ',' + Gc + ',' + B + ',0)');
+        c.fillStyle = g;
+        c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.x + q.w, q.y); c.lineTo(q.x + q.w + q.sk, q.y + q.len); c.lineTo(q.x + q.sk, q.y + q.len); c.closePath(); c.fill();
+        for (let k = 0; k < 10; k++) {
+          const u = (U.hash(k, 3, b.x * 7) + this.t * 0.02 * (1 + k % 3)) % 1, s = U.hash(k, 5, b.x * 7);
+          const px = q.x + q.sk * u + q.w * s + Math.sin(this.t * 0.7 + k) * 1.5, py = q.y + q.len * u;
+          c.globalAlpha = 0.5 * (1 - u) * Math.min(1, q.i * 3); G.px(c, Math.round(px), Math.round(py), 'rgb(' + R + ',' + Gc + ',' + B + ')');
+        }
+        c.globalAlpha = 1;
+      }
+      c.restore();
     }
 
     drawObj(c, o, X, Y) {
@@ -675,6 +704,7 @@
       if (this.drawOverExtra) this.drawOverExtra(c, X, Y);
       // Licht
       this.renderLights(c, -sh.x, -sh.y);
+      this.renderBeamGlow(c, -sh.x, -sh.y);
       // Glanzlichter von Flammen (additiv)
       c.globalCompositeOperation = 'lighter';
       for (const l of this.lightsList()) {
