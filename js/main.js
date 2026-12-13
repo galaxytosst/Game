@@ -79,9 +79,22 @@
       const it = [];
       if (RH.hasSave()) it.push({ label: 'Fortsetzen', action: () => RH.continueGame() });
       it.push({ label: 'Neues Spiel', action: () => this.confirmNew() });
+      if (location.hash === '#kapitel' || RH.settings.completed) it.push({ label: 'Kapitel wählen', action: () => this.chapters() });
       it.push({ label: 'Einstellungen', action: () => RH.openSettings() });
       it.push({ label: 'Steuerung', action: () => RH.openControls() });
       return it;
+    }
+    // Kapitelwahl (Titel mit #kapitel oder nach abgeschlossenem Prolog): Büro nach Akte I mit gewähltem Ende
+    async chapters() {
+      const ends = ['A', 'B', 'C', 'D', 'E'];
+      const i = await RH.choose('Wo willst du einsteigen? Ein vorhandener Spielstand wird überschrieben.', ['Büro nach Ende I – Feuer', 'Büro nach Ende II – Der Handel', 'Büro nach Ende III – Asche', 'Büro nach Ende IV – Die Stille Feder', 'Büro nach Ende V – Verbündete', 'Abbrechen']);
+      if (i < 0 || i > 4) return;
+      await RH.run(async () => { await RH.fade(1, 0.6); });
+      RH.dbg.office(ends[i]);
+      Object.assign(RH.S.f, { o_press: 'deal', o2_ruth: 'verbuendet' });
+      RH.saveGame(); if (RH.writeAkte1) RH.writeAkte1(RH.S.f.akte1);
+      RH.fadeA = 1; RH.fade(0, 0.8);
+      RH.toast('Büro, Januar 1932. Akte II hängt an der {Pinnwand}.');
     }
     async confirmNew() {
       if (RH.hasSave()) {
