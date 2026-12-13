@@ -195,13 +195,32 @@
     draw(c) { G.ellipse(c, 8, 7, 7, 2, '#3a3a40'); G.rect(c, 4, 3, 8, 4, '#4a4a52'); G.hl(c, 4, 5, 8, '#2a2a30'); G.hl(c, 5, 3, 6, '#5a5a62'); } });
   def('notebook', { w: 12, h: 10, layer: 'floor', foot: null, key: () => 'nb',
     draw(c) { G.rect(c, 2, 2, 8, 6, '#2a2a30'); G.vl(c, 2, 2, 6, '#5a1a1a'); G.hl(c, 3, 3, 6, '#3a3a44'); G.px(c, 8, 6, '#6a1a1a'); } });
-  // Geisel: an einen Stuhl gekettet, in einer Lache Petroleum
+  // Geisel Brandt: gefesselt, brennend, zusammengesackt (befreit) oder verkohlt
   def('hostage', {
     w: 24, h: 30, foot: [3, 20, 18, 10], anim: true,
     draw(c, o, t) {
-      const jerk = Math.sin(t * 7) > 0.85 ? 1 : 0;
-      c.globalAlpha = 0.55; G.ellipse(c, 12, 27, 12, 3, '#3a3a2a'); G.ellipse(c, 10, 27, 7, 2, '#5a5a3a'); c.globalAlpha = 1;
+      const mode = o.mode || 'tied';
+      const jerk = (mode === 'tied' && Math.sin(t * 7) > 0.85) || (mode === 'burn' && Math.sin(t * 21) > 0) ? 1 : 0;
+      c.globalAlpha = 0.55; G.ellipse(c, 12, 27, 12, 3, mode === 'charred' ? '#14100c' : '#3a3a2a'); G.ellipse(c, 10, 27, 7, 2, mode === 'charred' ? '#2a1c14' : '#5a5a3a'); c.globalAlpha = 1;
+      // Stuhl
       G.rect(c, 5, 6, 3, 22, P.w1); G.rect(c, 16, 6, 3, 22, P.w1); G.rect(c, 5, 18, 14, 3, P.w2);
+      if (mode === 'charred') {
+        // verkohlter Körper, vornübergesunken
+        G.rect(c, 7, 12, 11, 9, '#14100e'); G.hl(c, 7, 12, 11, '#2a2220'); G.rect(c, 8, 20, 3, 7, '#0e0a08'); G.rect(c, 13, 20, 3, 7, '#0e0a08');
+        G.rect(c, 8, 8, 7, 6, '#1a1210'); G.px(c, 10, 11, '#4a3a30'); G.px(c, 13, 10, '#4a3a30'); G.rect(c, 4, 14, 3, 8, '#14100e'); G.rect(c, 17, 14, 3, 8, '#14100e');
+        for (let k = 0; k < 3; k++) { const yy = 6 - ((t * 5 + k * 3) % 12); c.globalAlpha = 0.45 - ((t * 5 + k * 3) % 12) / 30; G.px(c, 11 + k * 2 + Math.round(Math.sin(t * 2 + k)), Math.round(yy), '#8a8a94'); }
+        c.globalAlpha = 1; G.px(c, 12, 13, '#c04a1a'); if (Math.sin(t * 4) > 0.3) G.px(c, 9, 16, '#e88a2a');
+        return;
+      }
+      if (mode === 'slump') {
+        // befreit, kraftlos nach vorn gesunken, Ketten liegen am Boden
+        G.rect(c, 7, 12, 10, 9, '#4a4a56'); G.hl(c, 7, 12, 10, '#6a6a78'); G.rect(c, 8, 20, 3, 7, '#2a2a30'); G.rect(c, 13, 20, 3, 7, '#2a2a30');
+        G.rect(c, 8, 8, 8, 6, '#d8b090'); G.rect(c, 8, 8, 8, 3, '#5a3a20');
+        G.rect(c, 4, 13, 3, 9, '#4a4a56'); G.rect(c, 17, 13, 3, 9, '#4a4a56'); G.rect(c, 4, 22, 3, 2, '#d8b090'); G.rect(c, 17, 22, 3, 2, '#d8b090');
+        for (let k = 0; k < 5; k++) G.px(c, 6 + k * 3, 25 + (k % 2), '#8a8a96');
+        if (Math.sin(t * 1.6) > 0.5) G.rect(c, 8, 12, 8, 1, '#5a5a66');
+        return;
+      }
       // Körper
       G.rect(c, 7 + jerk, 9, 10, 10, '#4a4a56'); G.rect(c, 8 + jerk, 19, 3, 8, '#2a2a30'); G.rect(c, 13 + jerk, 19, 3, 8, '#2a2a30');
       // Kopf mit Knebel
@@ -210,8 +229,65 @@
       // Ketten
       for (let x = 6; x < 18; x += 2) { G.px(c, x, 12, '#8a8a96'); G.px(c, x + 1, 16, '#8a8a96'); }
       G.vl(c, 6, 12, 5, '#8a8a96');
-    }
+      if (mode === 'burn') {
+        // Flammen schlagen vom Boden bis über den Kopf, Augen weit aufgerissen
+        G.px(c, 10 + jerk, 4, '#fff'); G.px(c, 13 + jerk, 4, '#fff');
+        for (let k = 0; k < 14; k++) {
+          const fx = 3 + k * 1.5, base = 27 - Math.round(U.hash(k, 1, 7) * 6);
+          const fh = 6 + Math.round(Math.abs(Math.sin(t * 9 + k * 1.9)) * 11) + (k > 3 && k < 10 ? 5 : 0);
+          G.rect(c, fx, base - fh, 3, fh, '#c8401a');
+          G.rect(c, fx + 0.5, base - fh + 2, 2, fh - 3, '#e8802a');
+          G.px(c, fx + 1, base - fh + 1, '#ffe080');
+        }
+        for (let k = 0; k < 4; k++) { const yy = 1 - ((t * 14 + k * 5) % 22); G.px(c, 6 + k * 4 + Math.round(Math.sin(t * 5 + k) * 2), Math.round(yy), '#ffc060'); }
+      }
+    },
+    light: o => o.mode === 'burn' ? [{ x: 12, y: 14, r: 78, c: [255, 150, 70], i: 1.0, flick: 1 }] : o.mode === 'charred' ? [{ x: 12, y: 22, r: 30, c: [255, 120, 50], i: 0.3, flick: 1 }] : []
   });
+
+  // Flammen auf der Petroleumlache; o.spread (0 bis 1) = Ausbreitung
+  def('floorfire', {
+    layer: 'floor', foot: null, anim: true, size: () => [56, 32],
+    draw(c, o, t) {
+      const s = o.spread || 0;
+      if (s <= 0) return;
+      c.globalAlpha = 0.6; G.ellipse(c, 28, 22, Math.round(26 * s), Math.round(8 * s), '#140a06'); c.globalAlpha = 1;
+      for (let i = 0; i < 34; i++) {
+        const gx = 3 + Math.floor(U.hash(i, 1, 5) * 50), gy = 12 + Math.floor(U.hash(i, 2, 5) * 16);
+        if (Math.hypot((gx - 28) / 27, (gy - 22) / 9) > s) continue;
+        const fh = 3 + Math.floor(Math.abs(Math.sin(t * 8 + i * 2.3)) * (5 + U.hash(i, 3, 5) * 7));
+        G.rect(c, gx, gy - fh, 3, fh, '#c8401a'); G.rect(c, gx + 0.5, gy - fh + 1, 2, Math.max(1, fh - 2), '#e8802a'); G.px(c, gx + 1, gy - fh, '#ffd878');
+      }
+    },
+    light: o => (o.spread || 0) > 0 ? [{ x: 28, y: 18, r: 40 + 50 * o.spread, c: [255, 140, 60], i: 0.35 + 0.7 * o.spread, flick: 1 }] : []
+  });
+
+  // Voss trägt Brandt über der Schulter (Feuerwehrgriff); RH.S.f.carry = true | 'burnt'
+  const carryCache = {};
+  RH.carryFrame = function (dir, frame) {
+    const burnt = RH.S && RH.S.f.carry === 'burnt';
+    const key = dir + '_' + frame + (burnt ? 'b' : '');
+    if (carryCache[key]) return carryCache[key];
+    const cv = U.makeCanvas(28, 33), x = cv.x;
+    x.drawImage(RH.playerFrame(dir, frame), 6, 3);
+    const face = (dir === 0 || dir === 1) ? -1 : 1;      // Seite, auf der die Beine hängen
+    const swing = frame % 2 ? 1 : 0, cx = 14;
+    const coat = burnt ? '#3a3640' : '#4a4a56', coatHi = burnt ? '#58525c' : '#6a6a78';
+    // Rumpf quer über den Schultern (Schulterhöhe von Voss)
+    G.rect(x, 3, 13, 22, 5, coat); G.hl(x, 3, 13, 22, coatHi); G.hl(x, 3, 17, 22, '#2a2a34');
+    // Beine hängen vorn herunter
+    const lx = cx + face * 11;
+    G.rect(x, lx - 2, 16 + swing, 3, 9, '#2a2a30'); G.rect(x, lx + 1, 16, 3, 9, '#2a2a30');
+    G.rect(x, lx - 3, 24 + swing, 4, 2, '#14141a'); G.rect(x, lx + 1, 24, 4, 2, '#14141a');
+    // Kopf (Haare unten, weil kopfüber) und Arme hängen hinten herab
+    const hx = cx - face * 11;
+    G.rect(x, hx - 2, 16, 5, 5 - swing, '#d8b090'); G.rect(x, hx - 2, 20 - swing, 5, 3, burnt ? '#2a1a10' : '#5a3a20');
+    G.rect(x, hx - face * 4 - 1, 15, 2, 8, coat); G.rect(x, hx - face * 4 - 1, 23, 2, 2, '#d8b090');
+    G.rect(x, hx + face * 3, 15, 2, 7 + swing, coat); G.rect(x, hx + face * 3, 22 + swing, 2, 2, '#d8b090');
+    if (burnt) { for (const [a, b] of [[8, 14], [13, 15], [18, 14], [lx, 19], [hx, 18]]) { x.fillStyle = '#0e0a08'; x.fillRect(a, b, 2, 1); } }
+    carryCache[key] = cv;
+    return cv;
+  };
 
   // Blutschrift am Boden
   def('bloodtext', {

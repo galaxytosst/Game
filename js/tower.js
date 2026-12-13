@@ -73,6 +73,30 @@
         { id: 'bell', x: 80, y: LEVEL_Y[3] - 30, w: 64, h: 60,
           act: async () => { await RH.say(RH.S.f.gearsSolved ? 'Die große Glocke. Auf ihrem Rand steht: »VOCO VIVOS · PLANGO MORTUOS« – Ich rufe die Lebenden, ich beklage die Toten.' : 'Eine riesige, grün angelaufene Glocke. Ihr Klöppel ist mit dem Uhrwerk unter dir verbunden.'); } },
         { id: 'brenner', x: 182, y: LEVEL_Y[3], w: 24, h: 18, act: async () => { await RH.TOWER_EXTRA.brenner(); } },
+        // Der erschossene Angreifer liegt unten neben dem Pendel; seine Funde gibt es nur beim Durchsuchen
+        { id: 'leiche', x: 134, y: LEVEL_Y[0], w: 34, h: 12, show: () => S().f.ambush === 'shot' && !S().f.bodySearched,
+          act: async () => {
+            const f = S().f;
+            await RH.say('Der Mann liegt verdreht neben dem Pendel, das Messer noch in der Hand. Ein Fremder, Mitte vierzig. Du kniest dich neben ihn.');
+            await RH.say('Du durchsuchst seine Taschen. Im Innenfutter des Mantels: ein schmales Notizbuch. Am Finger: ein Siegelring mit einer Feder.');
+            f.bodySearched = true;
+            RH.give('ordensring');
+            await RH.showDoc('aufraeumer_liste');
+            await RH.say('Mein Name. Auf seiner Liste. Gleich unter Clara.', { who: 'Voss' });
+            if (f.metCorvus) await RH.corvus('Jetzt hast du auch jemanden getötet, Hagen. Wie fühlt es sich an?');
+            RH.saveGame();
+          } },
+        // Die verlorene Visitenkarte liegt dort, wo der Flüchtende stand
+        { id: 'karte', get x() { const k = S().f.cardPos; return k ? k.x - 10 : -99; }, get y() { const k = S().f.cardPos; return k ? k.y : -99; }, w: 20, h: 14,
+          show: () => S().f.ambush === 'spared' && !!S().f.cardPos && !S().f.cardTaken,
+          act: async () => {
+            const f = S().f;
+            await RH.say('Eine Karte aus schwerem Büttenpapier, an einer Ecke blutig. Du hebst sie auf.');
+            f.cardTaken = true;
+            RH.give('visitenkarte');
+            await RH.showDoc('visitenkarte');
+            RH.saveGame();
+          } },
         { id: 'page', x: 28, y: LEVEL_Y[3], w: 18, h: 30, show: () => !RH.S.diary.includes('d7'),
           act: async () => { await RH.findDiary('d7', 'Auf einem Balken klemmt ein Tagebuchblatt, vom Wind halb hinausgeweht.'); } }
       ];
@@ -443,6 +467,11 @@
         else c.drawImage(RH.attackerFrame(A.dirSign > 0 ? 2 : 1, Math.floor(this.t * 3) % 2 ? 1 : 0), Math.round(A.x - 8 - X), Math.round(A.y - 24 + fy - Y));
       }
       if (S.f.ambush === 'shot') RH.drawFallen(c, 150 - X, LEVEL_Y[0] - Y);
+      if (S.f.ambush === 'spared' && S.f.cardPos && !S.f.cardTaken) {
+        const kx = Math.round(S.f.cardPos.x - X), ky = Math.round(S.f.cardPos.y - Y);
+        G.rect(c, kx - 3, ky - 4, 7, 4, '#f0ece0'); G.hl(c, kx - 2, ky - 3, 4, '#8a8070'); G.px(c, kx + 2, ky - 4, '#8a1418');
+        if (Math.sin(this.t * 3) > 0.7) G.px(c, kx - 3, ky - 5, '#fff');
+      }
       // Licht
       this.renderLights(c, X, Y);
       // Schnee draußen (vor dem Himmel, nicht im Turm)

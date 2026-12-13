@@ -112,12 +112,7 @@
       await RH.wait(0.8);
       await RH.say('Der Mann kippt rückwärts über die Kante der Plattform. Ein dumpfer Aufprall, tief unten. Dann nur noch das Ticken des Uhrwerks.');
       await voss('…');
-      await RH.say('Du kletterst hinunter. Er liegt neben dem Pendel, das Messer noch in der Hand. Ein Fremder. Mitte vierzig. Ein Siegelring mit einer Feder.');
-      RH.give('ordensring');
-      await RH.showDoc('aufraeumer_liste');
-      await voss('Mein Name. Auf seiner Liste. Gleich unter Clara.');
-      if (f.metCorvus) await RH.corvus('Jetzt hast du auch jemanden getötet, Hagen. Wie fühlt es sich an?');
-      p.x = 150 + 18; p.y = RH.TOWER_LEVEL_Y[0]; p.climb = false;
+      RH.toast('Er liegt unten neben dem Pendel. Klettere hinab und sieh nach.');
       tw.ambush = null;
     } else if (outcome === 'spared') {
       await voss('Polizei! Messer weg! Sofort!');
@@ -127,9 +122,9 @@
       await RH.say('Der Mann taumelt, schreit, umklammert seinen Arm. Dann wirft er sich durch das Turmfenster hinaus aufs Dach. Glas splittert. Regen weht herein.');
       A.gone = true;
       await RH.wait(0.6);
-      await RH.say('Auf den Dielen, wo er stand, liegt eine Karte. Sie ist an einer Ecke blutig.');
-      RH.give('visitenkarte');
-      await RH.showDoc('visitenkarte');
+      await RH.say('Auf den Dielen, wo er stand, liegt etwas Weißes. Eine Karte, an einer Ecke blutig.');
+      f.cardPos = { x: Math.round(A.x), y: A.y };
+      RH.toast('Auf dem Boden liegt etwas. Untersuche es mit {E}.');
       await RH.say('Oben auf dem Balken, für einen Herzschlag im Licht deiner Lampe: eine Gestalt mit einer Laterne. Dann ist sie fort.');
       await voss('Jemand hat die Kette gelöst. Jemand hat mir gerade das Leben gerettet.');
       tw.ambush = null;
@@ -172,12 +167,74 @@
 
   /* -------------------------------------------------- Konfrontation & Wahl */
   const clara = t => RH.say(t, { who: 'Clara Wendt' });
-  async function fireFlash() {
-    RH.audio.sfx('ignite'); RH.audio.sfx('rumble'); RH.shake(4, 1.2);
-    await RH.fade(0.75, 0.25, '#ff5a1e');
-    await RH.wait(0.25);
-    await RH.fade(0, 1.2, '#ff5a1e');
+  /* ---- Brandt-Animationen im Sanktum ---- */
+  const BX = 146, BY = 128;   // Standpunkt vor Brandts Stuhl
+  async function lanternThrow(w) {
+    const from = { x: 90, y: 50 }, to = { x: 146, y: 114 }, L = { x: from.x, y: from.y };
+    const trail = [];
+    const spr = { y: 9999, draw: (c, X, Y, t) => {
+      trail.forEach((q, n) => { c.globalAlpha = (n + 1) / trail.length * 0.6; G.rect(c, Math.round(q.x - X) - 1, Math.round(q.y - Y) - 1, 2, 2, n % 2 ? '#ffb040' : '#ff7a20'); }); c.globalAlpha = 1;
+      const x = Math.round(L.x - X), y = Math.round(L.y - Y);
+      G.rect(c, x - 3, y - 4, 6, 8, '#2a2a30'); G.rect(c, x - 2, y - 3, 4, 6, Math.floor(t * 20) % 2 ? '#ffc060' : '#ff9a30'); G.hl(c, x - 3, y - 5, 6, '#5a5a66'); G.px(c, x, y - 6, '#5a5a66');
+    } };
+    const glow = { x: L.x, y: L.y, r: 44, c: [255, 170, 80], i: 0.9, flick: 1 };
+    w.extraSprites = (w.extraSprites || []).concat([spr]);
+    w.extraLights = (w.extraLights || []).concat([glow]);
+    RH.audio.sfx('flutter');
+    for (let n = 1; n <= 40; n++) { const k = n / 40; L.x = U.lerp(from.x, to.x, k); L.y = U.lerp(from.y, to.y, k) - Math.sin(k * Math.PI) * 30; glow.x = L.x; glow.y = L.y; if (n % 2 === 0) { trail.push({ x: L.x, y: L.y }); if (trail.length > 7) trail.shift(); } await RH.wait(1 / 60); }
+    w.extraSprites = w.extraSprites.filter(e => e !== spr);
+    w.extraLights = w.extraLights.filter(e => e !== glow);
+  }
+  async function ignite() {
+    const f = RH.S.f;
+    RH.audio.sfx('glass'); RH.audio.sfx('ignite'); RH.shake(3, 0.8);
+    await RH.fade(0.5, 0.1, '#ff7a2a');
+    await RH.fade(0, 0.45, '#ff7a2a');
     RH.fadeColor = '#000';
+    for (let n = 1; n <= 26; n++) {
+      f.fireSpread = n / 26;
+      if (n === 9) { f.brandtMode = 'burn'; RH.audio.sfx('scream'); RH.shake(2, 1.2); }
+      if (n % 6 === 0) RH.audio.sfx('ignite');
+      await RH.wait(0.06);
+    }
+  }
+  async function runToBrandt(w) { await w.walkTo(BX, BY, 85); w.player.dir = 3; }
+  async function beatOut(w) {
+    const f = RH.S.f;
+    RH.audio.sfx('slam'); RH.shake(2, 1.5);
+    for (let n = 1; n <= 20; n++) { f.fireSpread = Math.max(0, 1 - n / 20); if (n === 8) f.brandtMode = 'slump'; if (n % 5 === 0) RH.audio.sfx('step', 'carpet'); await RH.wait(0.06); }
+    f.fireSpread = 0;
+  }
+  async function unchain(w) {
+    const f = RH.S.f;
+    await runToBrandt(w);
+    for (let n = 0; n < 3; n++) { RH.audio.sfx('locked'); await RH.wait(0.28); }
+    RH.audio.sfx('unlock');
+    f.brandtMode = 'slump';
+    await RH.wait(0.5);
+  }
+  async function liftBrandt(burnt) {
+    const f = RH.S.f;
+    RH.audio.sfx('pickup'); RH.shake(1, 0.3);
+    await RH.wait(0.35);
+    f.brandtGone = true; f.carry = burnt ? 'burnt' : true; f.gunDrawn = false;
+    RH.toast('Du trägst Brandt über der Schulter.');
+    RH.audio.sfx('step', 'stone');
+    await RH.wait(0.4);
+  }
+  async function heatDrivesBack(w) {
+    await w.walkTo(120, 126, 85);
+    RH.audio.sfx('rumble'); RH.shake(4, 0.9);
+    await w.walkTo(96, 124, 130);
+    w.player.dir = 3;
+  }
+  async function burnToDeath() {
+    const f = RH.S.f;
+    RH.audio.sfx('scream'); await RH.wait(0.9);
+    RH.audio.sfx('scream'); RH.shake(2, 0.8); await RH.wait(0.9);
+    f.brandtMode = 'charred';
+    for (let n = 1; n <= 20; n++) { f.fireSpread = Math.max(0.35, 1 - n * 0.04); await RH.wait(0.05); }
+    RH.audio.sfx('rumble');
   }
   CS.confront = async function () {
     const f = RH.S.f, w = RH.world;
@@ -238,35 +295,43 @@
     f.ending = keys[i];
     if (f.ending === 'A') {
       await voss('Clara Wendt, ich verhafte Sie wegen Mordes in zehn Fällen.');
-      await clara('»Verhaften. Durch ein Gitter. Mit einem Kopf voller Pflicht.« Sie öffnet die Finger.');
-      await RH.say('Die Laterne fällt. Sie zerschellt auf dem Boden, und das Feuer läuft wie lebendig über die Lache – zum Stuhl.');
-      await fireFlash();
-      await RH.say('Du wirfst dich auf Brandt, reißt den Stuhl um, schlägt mit dem Mantel auf die Flammen ein, schreist, ohne es zu merken. Die Ketten geben nach, als das Holz verkohlt.');
+      await clara('»Verhaften. Durch ein Gitter. Mit einem Kopf voller Pflicht.« Sie lächelt. »Fangen Sie.«');
+      await lanternThrow(w);
+      await RH.say('Die Laterne zerschellt in der Lache. Das Feuer läuft wie lebendig über den Boden, zum Stuhl hin. Brandt schreit in seinen Knebel.');
+      await ignite();
+      await runToBrandt(w);
+      await RH.say('Du wirfst dich auf Brandt, schlägst mit dem Mantel auf die Flammen ein, schreist, ohne es zu merken.');
+      await beatOut(w);
+      await RH.say('Die Ketten geben nach, als das Holz verkohlt. Brandt sackt dir in die Arme. Sein Haar ist versengt, seine Hände sind rot und blank. Er atmet.');
+      await liftBrandt(true);
       await RH.say('Als du aufsiehst, ist der Gang hinter dem Gitter leer. Nur ihr Lachen hallt noch nach, irgendwo weit oben.');
-      f.brandtGone = true;
       RH.give('liber', true);
     } else if (f.ending === 'B') {
       await voss('Lassen Sie ihn gehen, und Sie gehen auch. Ich halte Sie nicht auf. Das Buch bleibt bei mir.');
       await clara('»Ein Handel. Wie vernünftig.« Sie stellt die Laterne behutsam auf den Boden und wirft einen Schlüssel durch die Stäbe.');
-      await RH.say('Du schließt Brandts Ketten auf. Er zittert so sehr, dass er nicht stehen kann.');
+      await unchain(w);
+      await RH.say('Du schließt Brandts Ketten auf. Er zittert so sehr, dass er nicht stehen kann. Als du ihn hochziehst, knicken seine Beine ein.');
+      await liftBrandt(false);
       await clara('»Behalten Sie das Buch. Veröffentlichen Sie es. Aber lesen Sie die Seite mit Ihrem Namen vorher noch einmal genau, Hagen. Die Tinte. Sehen Sie sich die Tinte an.«');
       RH.give('liber', true);
-      f.brandtGone = true;
     } else if (f.ending === 'C') {
       await RH.say('Du hältst das Buch über die Kerzen. Das alte Papier fängt sofort Feuer. Die Namen der Jungen von 1871 verbrennen. Dein Name verbrennt.');
       await clara('»Sie wählen sich selbst. Wie damals.« Ihre Stimme ist ganz ruhig. »Dann wähle ich auch.«');
-      await RH.say('Die Laterne fällt.');
-      await fireFlash();
-      await RH.say('Das Feuer ist schneller als du. Du erreichst den Stuhl, du reißt an den Ketten, und dann reißt dich die Hitze zurück.');
+      await RH.say('Sie wirft die Laterne durch die Stäbe.');
+      await lanternThrow(w);
+      await ignite();
+      await RH.say('Das Feuer ist schneller als du. Du rennst los.');
+      await heatDrivesBack(w);
+      await RH.say('Die Hitze reißt dich zurück. Du kommst keinen Schritt näher. Du schreist seinen Namen.');
+      await burnToDeath();
       await RH.say('Brandt schreit nicht lange.');
-      f.brandtGone = true;
     } else if (f.ending === 'E') {
       await voss('Seelhorst. Hamburg. Sie wissen, wo er ist, ich weiß, wie man an ihn herankommt. Lassen Sie Brandt frei. Dann gehe ich mit Ihnen.');
       await RH.say('Lange sagt sie nichts. Sie mustert dich wie ein Pferd, das man kaufen will. Dann wirft sie einen Schlüssel durch die Stäbe.', { who: '' });
       await clara('»Ein Kommissar, der mir gehört. Das ist besser als jede Lektion.«');
+      await unchain(w);
       await RH.say('Du schließt Brandts Ketten auf. Er packt deinen Ärmel. »Tun Sie das nicht«, flüstert er. »Herr Kommissar. Bitte.«');
       RH.give('liber', true);
-      f.brandtGone = true;
     } else {
       await RH.say('Der Revolver liegt schwer in deiner Hand. Clara sieht ihn an, dann dich. Sie hebt die Laterne ein wenig höher.');
       await clara('»Natürlich«, sagt sie leise. »Die Stille Feder schreibt immer mit Blut.«');
@@ -275,8 +340,10 @@
       await RH.wait(1.0);
       await RH.say('Sie fällt. Die Laterne fällt mit ihr, auf der anderen Seite des Gitters, weit genug weg von der Lache. Gerade weit genug.');
       await RH.say('Der Schuss hallt endlos durch die Gewölbe. Dann ist es still. Nur Brandts Atem, schnell und flach, hinter seinem Knebel.');
+      await unchain(w);
+      await RH.say('Du löst die Ketten, ziehst ihm den Knebel aus dem Mund. Er sagt nichts. Er sieht dich nur an, so, wie man jemanden ansieht, den man nicht mehr kennt.');
+      await liftBrandt(false);
       RH.give('liber', true);
-      f.brandtGone = true;
     }
     f.leverPulled = true;
     RH.audio.sfx('portcullis'); RH.shake(2, 1.2);
@@ -308,10 +375,10 @@
       await w.panTo(14 * TS, 4 * TS, 3);
       const DAWN = {
         A: 'Brandt hängt an deiner Schulter, in deinen Mantel gewickelt. Er riecht nach verbranntem Haar. Er sagt kein Wort.',
-        B: 'Brandt geht neben dir, die Handgelenke wund. Er sieht dich nicht an. Unter deinem Arm: das Buch.',
+        B: 'Brandt hängt über deiner Schulter, die Handgelenke wund. Er sieht dich nicht an. Unter deinem freien Arm: das Buch.',
         C: 'Du kommst allein aus dem Gang. Deine Hände sind schwarz von Ruß. Hinter dir steigt Rauch aus dem Boden.',
-        D: 'Brandt stützt sich auf dich. Unter deinem Mantel trägst du das Buch. Es ist warm, als hätte es Fieber.',
-        E: 'Brandt bleibt am Tor zurück und sieht euch nach. Neben dir geht Clara, die Kapuze tief im Gesicht. Sie summt.'
+        D: 'Brandt hängt über deiner Schulter, bei Bewusstsein, aber stumm. Unter deinem Mantel trägst du das Buch. Es ist warm, als hätte es Fieber.',
+        E: 'Brandt bleibt zurück, an den Stuhl gelehnt, und sieht euch nach. Neben dir geht Clara, die Kapuze tief im Gesicht. Sie summt.'
       };
       await RH.say('Hinter dir liegt Rabenhorst im ersten Grau der Morgendämmerung. ' + (DAWN[f.ending] || ''));
       await RH.wait(0.6);

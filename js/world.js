@@ -248,7 +248,7 @@
         if (this.tiedMsgT > 0) this.tiedMsgT -= dt;
         if (mx || my) {
           const len = Math.hypot(mx, my);
-          const sp = (RH.held('run') && !RH.S.f.wounded ? 105 : 68) * (RH.S.f.gunDrawn ? 0.82 : 1) * (RH.S.f.wounded ? 0.78 : 1) * dt;
+          const sp = (RH.held('run') && !RH.S.f.wounded && !RH.S.f.carry ? 105 : 68) * (RH.S.f.gunDrawn ? 0.82 : 1) * (RH.S.f.wounded ? 0.78 : 1) * (RH.S.f.carry ? 0.78 : 1) * dt;
           const vx = mx / len * sp, vy = my / len * sp;
           if (Math.abs(mx) > 0 && (Math.abs(mx) >= Math.abs(my) || !my)) pl.dir = mx < 0 ? 1 : 2;
           if (my && !mx) pl.dir = my < 0 ? 3 : 0;
@@ -761,7 +761,8 @@
           const behind = Math.sin(this.aim) < -0.35;
           if (behind) RH.drawHeld(c, pl.x - X, pl.y - Y, this.aim, pl.moving ? pl.frame : 0);
           const pf = RH.playerFrame(pl.dir, pl.moving ? pl.frame : 0);
-          if (this.hi) c.drawImage(RH.playerFrameHi(pl.dir, pl.moving ? pl.frame : 0), Math.round(pl.x - 8 - X), Math.round(pl.y - 24 - Y), 16, 25);
+          if (RH.S.f.carry && !this.hi) c.drawImage(RH.carryFrame(pl.dir, pl.moving ? pl.frame : 0), Math.round(pl.x - 14 - X), Math.round(pl.y - 27 - Y));
+          else if (this.hi) c.drawImage(RH.playerFrameHi(pl.dir, pl.moving ? pl.frame : 0), Math.round(pl.x - 8 - X), Math.round(pl.y - 24 - Y), 16, 25);
           else c.drawImage(pf, Math.round(pl.x - 8 - X), Math.round(pl.y - 24 - Y));
           if (!behind) RH.drawHeld(c, pl.x - X, pl.y - Y, this.aim, pl.moving ? pl.frame : 0);
         } else if (e.raven) {

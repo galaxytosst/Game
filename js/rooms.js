@@ -745,9 +745,15 @@
           act: async () => { if (!F().leverPulled) await say('Ein Fallgitter versperrt einen schmalen Gang. Dahinter weht kalte, frische Luft – ein Weg nach draußen!'); } },
         { id: 'hebel', t: 'lever', x: 9.5, y: 3, oy: -4, sync: o => { o.down = !!F().leverPulled; },
           act: async () => { await say(F().leverPulled ? 'Der Hebel ist umgelegt.' : 'Ein eiserner Hebel. Er ist mit einer Kette gesichert, deren Schloss auf der anderen Seite des Gitters hängt.'); } },
-        { id: 'brandt', t: 'hostage', x: 8.4, y: 6.4, show: () => !F().brandtGone,
+        { id: 'bfire', t: 'floorfire', x: 7.4, y: 6.0, solid: false, show: () => (F().fireSpread || 0) > 0, sync: o => { o.spread = F().fireSpread || 0; } },
+        { id: 'brandt', t: 'hostage', x: 8.4, y: 6.4, show: () => !F().brandtGone, sync: o => { o.mode = F().brandtMode || 'tied'; },
           act: async () => {
-            if (F().choiceMade) return;
+            const f = F();
+            if (f.choiceMade) {
+              if (f.brandtMode === 'charred') await say('Was von Brandt geblieben ist, kannst du nicht ansehen. Du siehst trotzdem hin. Das bist du ihm schuldig.');
+              else if (f.ending === 'E') { await say('Brandt sitzt auf dem Stuhl, die Handgelenke wund. »Gehen Sie nicht mit ihr«, flüstert er. »Bitte.«'); await say('Du kannst ihn nicht überzeugen. Und du kannst ihn nicht dazu zwingen, dich gehen zu lassen.'); }
+              return;
+            }
             await say('Brandt reißt an den Ketten, als du ihn berührst. Die Schlösser sind schwer, der Schlüssel fehlt. Seine Kleidung ist mit Petroleum getränkt.');
             await say('Er schüttelt heftig den Kopf und starrt auf das Pult mit dem großen Buch. Dann auf das Gitter. Dann wieder auf dich.');
           } },

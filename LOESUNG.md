@@ -142,14 +142,21 @@ Strahl: Süden → Osten → Mittelgang nach Süden → unten nach Osten → rec
    - **Ende V – Verbündete:** nur wenn du den Angreifer im Turm nicht erschossen hast. Du gehst mit Clara nach Hamburg und wirst ihr Werkzeug.
 4. Das Fallgitter hebt sich. Den Gang nach oben nehmen.
 
+## Brandt im Finale (Animationen)
+
+- **Ende I (festnehmen):** Clara wirft die Laterne durch das Gitter, die Petroleumlache und Brandt fangen Feuer. Voss löscht ihn mit dem Mantel und wirft ihn sich über die Schulter. Er trägt Brandt (versengt) bis nach draußen.
+- **Ende II (Handel) und IV (Schuss):** Voss schließt Brandts Ketten auf und trägt ihn über der Schulter hinaus.
+- **Ende III (Buch verbrennen):** Clara wirft die Laterne, Voss kommt nicht durch die Hitze, Brandt verbrennt. Seine verkohlten Überreste bleiben auf dem Stuhl.
+- **Ende V:** Voss befreit Brandt, der bleibt erschöpft auf dem Stuhl zurück.
+
 ## Der Überfall im Uhrturm
 
 Nach der Reparatur des Uhrwerks (oder früher, falls du das Turmschloss aufgeschossen hast) geht im Turm das Licht aus, und ein Mann des Ordens kommt mit einem Messer auf dich zu. Du hast ein paar Sekunden:
 
 | Aktion | Ausgang | Folgen |
 |---|---|---|
-| **R** (Revolver ziehen), mit der Lampe auf ihn zielen, **Klick** oder nochmals **R** | Du erschießt ihn. | Ordensring und Notizbuch mit seiner Liste (auch dein Name). Clara: „Willkommen auf der Liste.“ |
-| **E** („Polizei! Messer weg!“) | Jemand löst oben die Kette, das Gegengewicht trifft ihn, er flieht durchs Fenster. | Visitenkarte von Senator Seelhorst („S.“). Ende V wird freigeschaltet. |
+| **R** (Revolver ziehen), mit der Lampe auf ihn zielen, **Klick** oder nochmals **R** | Du erschießt ihn. Er stürzt hinunter, du bleibst oben. | Die Leiche liegt unten neben dem Pendel. Erst **beim Durchsuchen** (E) findest du Ordensring und Notizbuch mit seiner Liste (auch dein Name). Clara: „Willkommen auf der Liste.“ |
+| **E** („Polizei! Messer weg!“) | Jemand löst oben die Kette, das Gegengewicht trifft ihn, er flieht durchs Fenster. | Seine Visitenkarte liegt am Boden und muss aufgehoben werden (Senator Seelhorst, „S.“). Ende V wird freigeschaltet. |
 | Nichts tun / zu langsam | Er sticht zu, du wirst ohnmächtig. | Du wachst gefesselt im **Kohlenkeller** auf, verwundet (langsamer, Blutspur). Revolver weg (Clara gibt ihn im Finale zurück). Ende V wird freigeschaltet. |
 
 ### Flucht aus dem Kohlenkeller

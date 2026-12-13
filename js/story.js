@@ -344,6 +344,14 @@
         () => !RH.S.f.ropesCut ? 'Du bist gefesselt. Neben dir glitzert etwas auf dem Boden. Glas?' : !RH.has('taschenlampe') ? 'Deine Lampe muss hier irgendwo liegen. Taste dich zur Treppe vor.' : !RH.has('brechstange') ? 'Brenners Werkzeugschrank hat ein Zahlenschloss. An der Kellertür steht mit Kreide, was er bestellt hat. Und auf dem Schrank steht die Reihenfolge.' : 'Die Kohlenrutsche führt nach draußen. Die Luke klemmt – dafür ist die Brechstange.',
         'Der Schrank trägt das Schild »Kohle – Holz – Koks«. Die Kreide an der Tür nennt die Mengen.',
         'Der Code ist {739}: Kohle 7, Holz 3, Koks 9. Mit der Brechstange öffnest du die Luke der Kohlenrutsche.'] },
+    { id: 'leiche', title: 'Der Mann aus dem Turm', when: () => f().ambush === 'shot' && !f().bodySearched,
+      tiers: [
+        'Der Mann, den du erschossen hast, liegt noch im Turm. Vielleicht trug er etwas bei sich.',
+        'Seine Leiche liegt ganz unten im Uhrturm, neben dem Pendel. Steig die Leitern hinab und untersuche ihn.'] },
+    { id: 'karte', title: 'Die Karte im Turm', when: () => f().ambush === 'spared' && !f().cardTaken,
+      tiers: [
+        'Der Angreifer hat im Turm etwas verloren. Sieh dich dort noch einmal um.',
+        'Auf den Dielen der Ebene, auf der du angegriffen wurdest, liegt eine blutige Karte. Untersuche sie.'] },
     { id: 'wohin', title: 'Wo geht es weiter?', when: () => {
       const F = f();
       return F.readLetter && F.clockSolved && !RH.HINTS.some(h => h.id !== 'wohin' && h.id !== 'kerzen' && h.id !== 'blatt' && h.id !== 'brief' && h.when());
