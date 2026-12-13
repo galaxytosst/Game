@@ -209,6 +209,7 @@ Die Nebenfälle haben keinen Einfluss auf die Hauptgeschichte. Jeder endet mit d
 - **Wertung:** Ist die erste Antwort (Wer) falsch, gilt der Fall als *FALSCH* (bei „Unfall“: *UNFALL?*). Stimmt sie, sind aber nicht alle drei Antworten mit passendem Beleg richtig, gilt er als *UNBEWIESEN*: Der Täter kommt frei. Alles richtig: *GELÖST*.
 - **Folgen:** sofort eine Zeitungsmeldung; eine zweite erscheint, sobald ein weiterer Fall abgeschlossen ist (bei *Zimmer 14* vor dem Prolog: nach dem Prolog). Greta und Ruth sprechen im Büro darüber; der Ruf der Detektei (`c_rep`) ändert Gretas Begrüßung. Die Ergebnisse werden für spätere Akten gespeichert.
 - **Fallakte:** Taste **J**. Personen lassen sich im Gespräch mit „Etwas vorhalten …“ mit Spuren konfrontieren; manche Aussagen gibt es nur so. **H** zeigt gestufte Hinweise zum jeweiligen Fall.
+- **Leichenschau:** In der Fallakte (Reiter „Der Fall“) liegt die Akte des Polizeiarztes: ein Gesamtfoto vom Fundort mit roten Markierungen, zu jeder Markierung eine Nahaufnahme mit Befund. Jeder angesehene Befund kommt als Spur in die Fallakte; einige taugen als Beleg im Lösungsbogen.
 
 ### Zimmer 14 (Hotel Fortuna, gegenüber)
 
@@ -217,8 +218,9 @@ Annahme über Greta (vor oder nach dem Prolog). Opfer: Handelsvertreter Konrad F
 - **Täter:** Nachtportier **Albert Kranz**. Er schuldete Fehling 240 RM; Fehling wollte zur Wirtin gehen.
 - **Weg:** Während Dr. Wolter in der Weinstube saß (22:58–0:34, Rechnung), hing der Schlüssel zu Zimmer 15 an Kranz’ Brett. Hinter Wolters Kleiderschrank liegt eine zutapezierte Verbindungstür nach Zimmer 14 (Umbau 1925, nur altes Personal weiß davon). Kranz erschlug Fehling mit dem Schürhaken und stellte das umgefallene Schachbrett falsch wieder auf.
 - **Wichtige Spuren:** Pfeifenasche vor Wolters Schrank (Wolter raucht nicht) und Kranz’ Tabak in der Loge; Kratzspuren vor dem Schrank → Schrank verschieben → Tapetentür; Bleistift-Durchreibung des Schreibblocks („A. K. – 240 RM“); Schuldbuch im Musterkoffer.
+- **Leichenschau (Dr. Brehm):** Kopfwunde hakenförmig und *über* der Hutkrempe (Schlag, kein Sturz; Schürhaken statt Kaminkante) · Handflächen ohne Schürfungen (er hat sich nicht abgefangen) · unter den Nägeln dunkelblaue Uniformwolle (Kranz’ Livree; Wolter trägt Braun) · Weinbrand nur außen auf Kinn und Hemd, kein Alkohol im Mund (übergegossen).
 - **Rätsel:** Schachbrett (falsch sind die weiße Dame auf d1 und der weiße Bauer auf f1), Durchreibung des Blocks, Kofferschloss **413** (Taschenkalender: „3 – 1 – 4, rückwärts“).
-- **Lösungsbogen:** Kranz (Beleg z. B. Pfeifenasche) · Tapetentür aus Zimmer 15 (Tapetentür) · Schulden (Schreibblock oder Schuldbuch).
+- **Lösungsbogen:** Kranz (Beleg z. B. Pfeifenasche oder Wollfasern unter den Nägeln) · Tapetentür aus Zimmer 15 (Tapetentür) · Schulden (Schreibblock oder Schuldbuch).
 
 ### Mehl und Kohle (Bäckerei Mahlke, Wrangelstraße)
 
@@ -227,8 +229,9 @@ Nach dem Prolog wartet Anni Mahlke im Empfang. Opfer: Bäckermeister Heinrich Ma
 - **Täter:** Geselle **Otto Rummel**. Während Mahlke schlief, schloss er mit dem Schieberhaken den Ofenschieber und band die Lüftungsklappe zu. Den Haken versteckte er im Kohlenverschlag (Mehl am Griff), den Brief an die Innung verbrannte er im Ofen.
 - **Lüge:** Otto will zwischen zwei und drei Mehl abgeladen haben; laut Lieferschein am Brett lieferte Prill um 4:10. Die Schrippen sind breit gelaufen, weil niemand sie um Viertel vor drei in den Ofen geschoben hat.
 - **Rätsel:** verkohlte Briefstreifen im Ofen in die richtige Reihenfolge tauschen; Geldkassette in der Wohnung **0603** (Hochzeitsdatum auf der Rückseite des Fotos, 6. März 1926).
+- **Leichenschau (Dr. Seiler):** hellrote Totenflecken (Kohlenoxid) · an der rechten Hand fehlen die Endglieder von Zeige- und Mittelfinger (Knetmaschine 1924), am Schieberhaken sind aber Abdrücke von vier ganzen Fingern: Mahlke hat den Schieber nicht selbst geschlossen · Abdruck der Sacknaht auf der Wange: Er ist im Schlaf gestorben und nicht mehr aufgestanden.
 - **Falsche Fährten:** Witwe Hedwig (Lebensversicherung 3000 RM, schläft mit Veronal), Mehlhändler Prill (Wechsel, durch Grundschuld gesichert).
-- **Lösungsbogen:** Otto (Lieferschein) · Schieber mit dem Haken geschlossen, Klappe zugebunden (Schieberhaken) · Mahlke verweigerte Zeugnis und Heirat (Brief).
+- **Lösungsbogen:** Otto (Lieferschein) · Schieber mit dem Haken geschlossen, Klappe zugebunden (Schieberhaken, fehlende Fingerglieder oder Sacknaht-Abdruck) · Mahlke verweigerte Zeugnis und Heirat (Brief).
 
 ### Der dritte Akt (Kristall-Lichtspiele, Kottbusser Damm)
 
@@ -239,5 +242,6 @@ Nach dem Prolog, sobald ein anderer Nebenfall abgeschlossen ist, bringt Greta de
 - **Alibis zu den Wechselzeiten:** Vera verkaufte um 21:43 und 21:56 Karten (Kassenbuch); Fritz brachte genau diese Nachzügler zu ihren Plätzen (Abrisse 412 und 413 in der Dose an der Saaltür). Damm behauptet, Haberland um 21:45 lebend gesehen zu haben, und kam um 22:06 außer Atem mit schwarzen Fingern zur Abrechnung.
 - **Tresor** in Damms Büro: **173** (Zettel „wo ich sitze“ + Messingschild im Saal: Saal 1, Reihe 7, Platz 3). Darin Vorführerschein und Feuerversicherung (im Januar von 40 000 auf 95 000 RM erhöht).
 - **Motiv:** Zwölf Akte Nitrofilm neben dem Ofen in Damms Büro, über dem Saal; Haberlands Entwurf an die Feuerpolizei steckt in seinem Mantel in der Kabine.
+- **Leichenschau (Dr. Kampe):** Strommarke in der rechten Handfläche mit dem Rautenmuster des Drehknopfs am Lampenhaus · Austrittsmarke am Fuß, Schuhnägel angeschmort (Strom durch den Körper zur Erde, also über das Eisenblech) · Taschenuhr beim Sturz stehengeblieben auf **21:38** (Dr. Kampe: mit Vorsicht bewerten). Widerspricht Damms Behauptung, Haberland um 21:45 lebend gesehen zu haben.
 - **Falsche Fährten:** Vera (Streit am Abend), Fritz (von Haberland aus der Kabine geworfen, kennt die Maschinen).
-- **Lösungsbogen:** Damm (Wechselzeiten oder Vorführerschein) · Kabel abgeschabt, Erdung gelöst (Kabel oder Schmirgelpapier) · Er wollte den geplanten Versicherungsbrand melden (Brief an die Feuerpolizei).
+- **Lösungsbogen:** Damm (Wechselzeiten, Vorführerschein oder Taschenuhr) · Kabel abgeschabt, Erdung gelöst (Kabel, Schmirgelpapier, Strom- oder Austrittsmarke) · Er wollte den geplanten Versicherungsbrand melden (Brief an die Feuerpolizei).

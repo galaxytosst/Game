@@ -186,12 +186,16 @@
       const s = st(this.cid), sp = this.sp;
       if (this.tab === 0) return s.order.filter(id => sp.clues[id]).map(id => ({ id, t: sp.clues[id].t, cat: sp.clues[id].cat || 'spur', text: () => RH.caseText(this.cid, id) }));
       if (this.tab === 1) return Object.keys(sp.people).filter(p => s.met[p]).map(p => { const q = sp.people[p]; return { id: p, t: q.name, cat: 'person', text: () => '{' + q.role + '}\n\n' + (typeof q.bio === 'function' ? q.bio(s) : (q.bio || '')) }; });
-      return [{ id: 'fall', t: sp.title, cat: 'fall', text: () => sp.summary(s) }];
+      const out = [{ id: 'fall', t: sp.title, cat: 'fall', text: () => sp.summary(s) }];
+      if (sp.autopsy) out.push({ id: 'leiche', t: 'Leichenschau: Akte des Polizeiarztes', cat: 'fall', open: true,
+        text: () => '{Fotos und Befunde}\n\n' + sp.autopsy.head + '\n\nEin Tatortfoto und Nahaufnahmen von der Leichenschau. Gesehen: ' + autopsySeen(this.cid) + ' von ' + sp.autopsy.finds.length + ' Befunden.\n\n[E] Akte öffnen' });
+      return out;
     }
     close(v) { RH.audio.sfx('back'); RH.pop(this); this.res(v === undefined ? null : v); }
     choose(e) {
       if (!e) return;
       if (this.pick) { RH.audio.sfx('select'); RH.pop(this); this.res(e.id); return; }
+      if (e.open) { RH.openAutopsy(this.cid); return; }
       RH.showDoc({ title: e.t, text: e.text() });
     }
     update(dt, top) {
@@ -252,6 +256,100 @@
     }
   }
   const ROWS = 14;
+
+  /* ============================================ Leichenschau: Fotos und Befunde */
+  // spec.autopsy = { name, head, scene(c, x, y, w, h, SEP), finds: [{ x, y, label, clue, draw(c, x, y, w, h, SEP) }] }
+  // Gesamtbild 160×108, Nahaufnahme 176×84 (Pixel der Ansicht). Jede gesehene Nahaufnahme gibt ihre Spur.
+  const SEP = ['#140e0a', '#2a2016', '#463626', '#665034', '#8a7050', '#ad9470', '#ccb690', '#e6d6b2'];
+  RH.SEPIA = SEP;
+  const autopsySeen = cid => { const a = st(cid).x.aut || {}; return Object.keys(a).length; };
+  RH.sepiaPhoto = (c, x, y, w, h, fn, seed) => {
+    R(c, x - 4, y - 4, w + 8, h + 8, '#efe6d2'); G.hl(c, x - 4, y + h + 3, w + 8, '#c8bca0');
+    c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+    R(c, x, y, w, h, SEP[3]);
+    fn(c, x, y, w, h, SEP);
+    // Korn und Vignette
+    for (let i = 0; i < w * h / 18; i++) { const k = U.hash(i, seed || 1, 7); G.px(c, x + Math.floor(U.hash(i, 2, seed || 1) * w), y + Math.floor(k * h), k < 0.5 ? 'rgba(20,14,10,0.35)' : 'rgba(240,226,190,0.18)'); }
+    for (let r = 0; r < 6; r++) { c.globalAlpha = 0.09; G.frame(c, x + r, y + r, w - 2 * r, h - 2 * r, SEP[0]); }
+    c.globalAlpha = 1; c.restore();
+    // Fotoecken
+    for (const [cx, cy] of [[x - 5, y - 5], [x + w - 1, y - 5], [x - 5, y + h - 1], [x + w - 1, y + h - 1]]) R(c, cx, cy, 6, 6, '#3a2e22');
+  };
+  // Liegende Figur in Aufsicht, Kopf links; o: { coat, shirt, legs, hair, apron, armUp, legBent } (Indizes in SEP)
+  RH.drawCorpse = (c, x, y, o) => {
+    o = o || {};
+    const coat = SEP[o.coat !== undefined ? o.coat : 2], coatHi = SEP[Math.min(7, (o.coat !== undefined ? o.coat : 2) + 1)], coatLo = SEP[Math.max(0, (o.coat !== undefined ? o.coat : 2) - 1)];
+    const legs = SEP[o.legs !== undefined ? o.legs : 1], skin = SEP[6], hair = SEP[o.hair !== undefined ? o.hair : 1];
+    const part = (px, py, w, h, col, hi) => { R(c, px - 1, py - 1, w + 2, h + 2, SEP[0]); R(c, px, py, w, h, col); if (hi) G.hl(c, px, py, w, hi); };
+    // Schatten
+    c.globalAlpha = 0.45; G.ellipse(c, x + 54, y + 5, 58, 24, SEP[0]); c.globalAlpha = 1;
+    // Beine und Schuhe
+    part(x + 58, y - 12, 40, 11, legs, SEP[Math.min(7, (o.legs || 1) + 1)]);
+    if (o.legBent) { part(x + 58, y + 1, 26, 11, legs); part(x + 80, y + 6, 11, 16, legs); part(x + 86, y + 20, 9, 7, SEP[0]); }
+    else { part(x + 58, y + 1, 40, 11, legs); part(x + 98, y + 1, 8, 11, SEP[0]); }
+    part(x + 98, y - 12, 8, 11, SEP[0]); G.vl(c, x + 105, y - 10, 7, SEP[3]);
+    // Rumpf mit Schultern
+    part(x + 16, y - 15, 44, 30, coat, coatHi); G.hl(c, x + 16, y + 14, 44, coatLo);
+    if (o.apron) { R(c, x + 30, y - 12, 32, 24, SEP[7]); G.hl(c, x + 30, y - 12, 32, SEP[6]); G.vl(c, x + 30, y - 12, 24, SEP[5]); }
+    R(c, x + 17, y - 5, 13, 10, SEP[o.shirt !== undefined ? o.shirt : 6]); G.vl(c, x + 23, y - 4, 8, SEP[1]); G.px(c, x + 23, y - 5, SEP[0]);
+    G.vl(c, x + 30, y - 14, 28, coatLo);
+    // Arme
+    part(x + 20, y + 15, 30, 8, coat, coatHi); part(x + 50, y + 15, 8, 8, skin);
+    if (o.armUp) { for (let i = 0; i < 22; i++) { R(c, x + 21 + i, y - 18 - Math.round(i * 0.9), 9, 9, SEP[0]); } for (let i = 0; i < 22; i++) R(c, x + 22 + i, y - 17 - Math.round(i * 0.9), 7, 7, coat); part(x + 44, y - 44, 9, 9, skin); }
+    else { part(x + 20, y - 23, 30, 8, coat, coatHi); part(x + 50, y - 23, 8, 8, skin); }
+    // Kopf
+    G.ellipse(c, x + 8, y, 10, 9, SEP[0]); G.ellipse(c, x + 8, y, 9, 8, skin);
+    G.ellipse(c, x + 2, y, 5, 8, hair); G.px(c, x + 12, y - 3, SEP[2]); G.px(c, x + 12, y + 3, SEP[2]); G.hl(c, x + 15, y - 1, 2, SEP[3]); G.px(c, x + 15, y + 1, SEP[3]);
+  };
+  // Rote Kreismarkierung mit Ziffer, wie mit Fettstift auf den Abzug gemalt
+  const marker = (c, x, y, n, on) => {
+    G.ring(c, x, y, 6, on ? '#e8c060' : '#c03a2a'); G.ring(c, x, y, 5, on ? '#e8c060' : '#a02a1e');
+    F.draw(c, String(n), x + 7, y - 9, on ? '#e8c060' : '#c03a2a', { shadow: '#140e0a' });
+  };
+  RH.PUZZLES.autopsy = class extends RH.Puzzle {
+    init() { this.cid = this.opts.cid; this.sp = CASES[this.cid]; this.A = this.sp.autopsy; this.cur = -1; const s = st(this.cid); this.seen = s.x.aut || (s.x.aut = {}); }
+    view(i) {
+      this.cur = i; RH.audio.sfx('paper');
+      const fd = this.A.finds[i];
+      this.seen[i] = true;
+      if (fd.clue && !RH.hasClue(this.cid, fd.clue)) RH.clue(this.cid, fd.clue);
+    }
+    layout() {
+      this.A.finds.forEach((fd, i) => this.hs(22 + fd.x - 7, 30 + fd.y - 7, 14, 14, { click: () => this.view(i) }));
+      if (this.cur >= 0) this.hs(300, 203, 86, 15, { click: () => { const fd = this.A.finds[this.cur]; RH.showDoc({ title: 'Abb. ' + (this.cur + 2) + ' · ' + fd.label, text: RH.caseText(this.cid, fd.clue) }); } });
+    }
+    draw(c) {
+      const A = this.A;
+      this.title(c, 'Akte des Polizeiarztes · ' + A.name);
+      R(c, 8, 16, 384, 184, '#9a7a48'); R(c, 11, 19, 378, 178, '#e4d6b6'); G.hl(c, 11, 19, 378, '#f2e8cc');
+      for (let i = 0; i < 40; i++) G.px(c, 12 + Math.floor(U.hash(i, 3, 9) * 376), 20 + Math.floor(U.hash(i, 5, 9) * 176), '#cfc0a0');
+      // Gesamtbild
+      RH.sepiaPhoto(c, 22, 30, 160, 108, (c2, x, y, w, h) => A.scene(c2, x, y, w, h, SEP), 3);
+      A.finds.forEach((fd, i) => marker(c, 22 + fd.x, 30 + fd.y, i + 2, this.cur === i || this.isHover(this.hot[i]) || this.focus === i));
+      F.draw(c, 'Abb. 1 · Fundort', 22, 144, '#5a3a20');
+      F.draw(c, F.wrap(A.tod || '', 168).slice(0, 4).join('\n'), 18, 156, '#2a1a10', { lh: 9 });
+      // Nahaufnahme oder Übersicht
+      G.vl(c, 192, 26, 168, '#b8a47e');
+      if (this.cur < 0) {
+        const hl = F.wrap(A.head, 182).slice(0, 7);
+        F.draw(c, hl.join('\n'), 200, 28, '#2a1a10', { lh: 9 });
+        const y0 = 34 + hl.length * 9;
+        F.draw(c, 'Befunde', 200, y0, '#6a2a1a');
+        A.finds.forEach((fd, i) => { F.draw(c, (i + 2) + '  ' + fd.label, 204, y0 + 12 + i * 11, '#2a1a10'); F.draw(c, this.seen[i] ? '✓' : '–', 378, y0 + 12 + i * 11, this.seen[i] ? '#3a6a3a' : '#8a7a5a', { align: 'right' }); });
+        F.draw(c, F.wrap('Eine rote Markierung auf dem Foto anklicken: Nahaufnahme von der Leichenschau.', 182).join('\n'), 200, y0 + 16 + A.finds.length * 11, '#6a5a40', { lh: 9 });
+      } else {
+        const fd = A.finds[this.cur];
+        RH.sepiaPhoto(c, 202, 30, 176, 84, (c2, x, y, w, h) => fd.draw(c2, x, y, w, h, SEP), 7 + this.cur);
+        F.draw(c, 'Abb. ' + (this.cur + 2) + ' · ' + fd.label, 202, 119, '#5a3a20');
+        const lines = F.wrap(RH.caseText(this.cid, fd.clue), 184);
+        F.draw(c, lines.slice(0, 8).join('\n'), 199, 129, '#2a1a10', { lh: 8.5 });
+        const bh = this.hot[A.finds.length], on = bh && (this.isHover(bh) || this.focus === A.finds.length);
+        F.draw(c, '[E] ganz lesen', 384, 206, on ? P.y3 : P.p2, { align: 'right' });
+      }
+    }
+  };
+  RH.openAutopsy = cid => new RH.PUZZLES.autopsy({ cid }).open();
+
   RH.openCaseFile = (cid, pick) => new Promise(res => RH.push(new CaseFile(cid, pick, res)));
   const openJournal0 = RH.openJournal;
   RH.openJournal = function (tab) { if (RH.caseActive()) return RH.openCaseFile(curCase().id, false); return openJournal0(tab); };
@@ -268,7 +366,7 @@
     const g = first && p.meet ? p.meet : p.greet;
     if (g) await say(typeof g === 'function' ? g(s) : g);
     if (first && p.onMeet) await p.onMeet(say, s);
-    for (let n = 0; n < 20; n++) {
+    for (let n = 0; n < 60; n++) {
       const av = (p.topics || []).filter(t => !s.talk[pid + '.' + t.id] && (!t.when || t.when(s)));
       const opts = av.map(t => t.label), canShow = s.order.length > 0;
       if (canShow) opts.push('Etwas vorhalten …');
@@ -320,6 +418,7 @@
       w.noHud = true;
       await RH.fade(0, 1.0);
       await sp.intro(s);
+      if (sp.autopsy) await RH.say('Die Akte des Polizeiarztes liegt in meiner Fallakte. Mit Fotos. Ein Toter erzählt mehr als die, die ihn gefunden haben.', { who: 'Voss' });
       w.noHud = false;
     } else {
       await RH.fade(0, 0.6);
@@ -432,7 +531,8 @@
     const sp = curCase();
     if (!sp) return hubGoals0();
     const s = st(sp.id);
-    return sp.goals(s).filter(g => !g.when || g.when(s));
+    const extra = sp.autopsy && autopsySeen(sp.id) < sp.autopsy.finds.length ? [{ title: 'Die Leichenschau-Akte ansehen', tiers: ['In der Fallakte ([J]), Reiter „Der Fall“: die Akte des Polizeiarztes mit dem Tatortfoto. Jede rote Markierung hat eine Nahaufnahme von der Leichenschau.'] }] : [];
+    return extra.concat(sp.goals(s).filter(g => !g.when || g.when(s)));
   };
   RH.hubHint = async function () {
     const sp = curCase();

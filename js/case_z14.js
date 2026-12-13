@@ -77,6 +77,8 @@
           } }
         ],
         show: {
+          b_kopf: async s => { await s('Sie sieht das Foto nur kurz an und dreht es um. »Er war ein ordentlicher Mensch. Er hätte sich nie den Kopf am Kamin angeschlagen. Er hat nie getrunken, das sage ich doch die ganze Zeit.«'); },
+          b_weinbrand: async s => { await s('»Übergossen?« Sie presst die Hand auf den Mund. »Dann hat es jemand gewollt, dass es so aussieht. Jemand, der wusste, dass das Revier es glaubt.«'); },
           block: async s => { await s('Sie liest die Zeile zweimal. »A. K. Zweihundertvierzig Mark.« Sie setzt sich. »Albert. Das ist mehr, als er in drei Monaten verdient.«'); },
           schuldbuch: async s => { await s('»Lene, zwanzig Mark, erlassen. Das sieht ihm ähnlich, zu Weihnachten den Großzügigen zu spielen.« Ihr Finger bleibt auf der anderen Zeile liegen. »Und Kranz. Dreimal gemahnt.«'); },
           tapetentuer: async s => { await s('»Die Tür ist also noch da.« Sie ist blass. »Ich hätte sie zumauern lassen sollen. Mein Mann wollte das Geld sparen.«'); },
@@ -109,6 +111,8 @@
           } }
         ],
         show: {
+          b_fasern: async s => { await s('»Fasern. Wolle gibt es überall.« Er zieht den Ärmel seiner Livree über das Handgelenk. Am Aufschlag ist das blaue Tuch aufgeraut, als hätte jemand daran gezerrt.'); },
+          b_kopf: async s => { await s('»Der Kamin hat scharfe Kanten. Das habe ich Frau Ostrowski oft gesagt.« Er stopft seine Pfeife. Es dauert lange.'); },
           block: async s => {
             await s('Er sieht das Blatt an und dann dich. »A. K. Das kann jeder sein.«');
             await voss('A. K., 240 Mark, fällig zum Monatsende. Wie viele A. K. arbeiten in diesem Hotel?');
@@ -176,6 +180,7 @@
           } }
         ],
         show: {
+          b_fasern: async s => { await s('»Dunkelblaue Wolle.« Er tippt auf seinen braunen Ärmel. »Ich trage seit dreißig Jahren Braun. Blau trägt in diesem Haus nur einer, und der hat Messingknöpfe.«'); },
           schach: async s => { await s('Er sieht lange auf deine Skizze. »Ein Bauer auf der Grundreihe. Die Dame auf d1.« Er lacht leise. »Das hat ein Mensch aufgestellt, der nie im Leben gespielt hat. Fehling hätte sich im Grab umgedreht. Er wird sich noch umdrehen.«'); },
           tapetentuer: async s => { await s('»Eine Tür hinter meinem Schrank?« Er steht auf, sieht nach, setzt sich wieder. »Ich habe zwei Wochen neben einer Tür geschlafen. Wie im Märchen. In einem schlechten Märchen.«'); },
           asche: async s => { await s('»Sehen Sie. Ich sagte doch, es roch nach Pfeife. Ich bilde mir nichts ein.«'); },
@@ -185,6 +190,10 @@
         bye: '»Schließen Sie die Tür hinter sich. Ich traue diesem Haus nicht mehr.«' }
     },
     clues: {
+      b_kopf: { t: 'Kopfwunde: hakenförmig, über der Hutkrempe', cat: 'spur', text: 'Platzwunde am Scheitel, 4 cm, hakenförmig, am Ende ein tiefer Einstich. Sie liegt über der Hutkrempe. Hutkrempenregel: Sturzwunden liegen meist darunter, Schlagwunden darüber. Die Kante des Kaminsimses ist gerade. Der Schürhaken nicht.' },
+      b_haende: { t: 'Hände: keine Schürfungen', cat: 'spur', text: 'Handflächen und Handballen ohne Schürfung, ohne Prellung. Wer stolpert, fängt sich mit den Händen ab. Fehling hat das nicht getan. Er war schon bewusstlos, als er auf den Teppich fiel.' },
+      b_fasern: { t: 'Unter den Nägeln: dunkelblaue Wollfasern', cat: 'spur', text: 'Unter den Nägeln der rechten Hand dunkle Wollfasern, grob gewebt wie Uniformtuch, laut Bericht dunkelblau. Fehling trug einen grauen Anzug. Er hat im letzten Moment nach jemandem gegriffen.' },
+      b_weinbrand: { t: 'Weinbrand nur außen', cat: 'spur', text: 'Weinbrand an Kinn, Kragen und Hemdbrust, in Streifen nach unten gelaufen. Aus dem Mund kein Alkoholgeruch, notiert der Polizeiarzt. Fehling hat nicht getrunken. Jemand hat ihm den Weinbrand übergegossen, als er schon lag.' },
       a_ostrowski: { t: 'Frau Ostrowski: Fehling trank nie', cat: 'aussage', text: 'Fehling trank nie mehr als ein Glas. In vierzehn Jahren ist er nicht ein einziges Mal gestolpert. Das Revier hat eine Weinbrandflasche gefunden und daraus einen Unfall gemacht.' },
       a_umbau: { t: 'Frau Ostrowski: der Umbau 1925', cat: 'aussage', text: 'Bis 1925 waren Zimmer 14 und 15 ein Appartement. Die Verbindungstür wurde nur zutapeziert. Davon weiß kaum jemand: die Wirtin und das Personal, das schon vor 1925 im Haus war. Kranz ist seit 1919 da, Lene erst seit zwei Jahren.' },
       riegel: { t: 'Tür 14: von innen verriegelt', cat: 'spur', text: 'Der Riegel war innen vorgeschoben, nicht nur das Schloss zu. Kranz hat die Tür am Morgen aufgebrochen, der Rahmen ist gesplittert. Durch diese Tür ist in der Nacht niemand hinausgegangen.' },
@@ -210,8 +219,49 @@
       a_wolter: { t: 'Wolter: Streit um einen Zug', cat: 'aussage', text: 'Wolter und Fehling haben gestern Abend um einen Zug gestritten. Danach ging Wolter in die Weinstube, „um sich zu beruhigen“.' },
       a_wolter_rauch: { t: 'Wolter: Pfeifengeruch in Zimmer 15', cat: 'aussage', text: 'Als Wolter um 0:40 zurückkam, roch sein Zimmer nach Pfeife. Er raucht nicht und hat das Fenster aufgerissen.' }
     },
+    autopsy: {
+      name: 'Konrad Fehling', tod: 'Tod zwischen 23 und 1 Uhr. Laut Revier: Sturz gegen den Kamin, betrunken.',
+      head: 'Konrad Fehling, 52, Handelsvertreter. Leichenschau am Fundort, Hotel Fortuna, Zimmer 14, 7:40 Uhr, Dr. Brehm, Polizeiarzt. Tod zwischen 23 und 1 Uhr. Vermerk des Reviers: „Sturz gegen den Kamin, betrunken.“',
+      scene: (c, x, y, w, h, S) => {
+        R(c, x, y, w, h, S[3]);
+        for (let j = 0; j < h; j += 8) for (let i = (j / 8) % 2 * 8; i < w; i += 16) { G.px(c, x + i + 4, y + j + 4, S[2]); G.px(c, x + i + 3, y + j + 4, S[2]); G.px(c, x + i + 5, y + j + 4, S[2]); G.px(c, x + i + 4, y + j + 3, S[2]); G.px(c, x + i + 4, y + j + 5, S[2]); }
+        R(c, x, y, 70, 26, S[1]); R(c, x, y + 22, 74, 5, S[5]); G.hl(c, x, y + 22, 74, S[7]); R(c, x + 18, y + 4, 32, 18, S[0]);
+        c.globalAlpha = 0.8; G.ellipse(c, x + 30, y + 62, 11, 7, S[0]); G.ellipse(c, x + 38, y + 50, 5, 3, S[1]); c.globalAlpha = 1;
+        RH.drawCorpse(c, x + 30, y + 58, { coat: 5, legs: 4, hair: 1, shirt: 7 });
+        for (let k = 0; k < 3; k++) G.line(c, x + 120 + k, y + 82, x + 136 + k, y + 72, S[k === 1 ? 7 : 5]);
+        R(c, x + 134, y + 70, 4, 3, S[1]);
+        R(c, x + 122, y + 24, 30, 4, S[1]); G.vl(c, x + 126, y + 28, 22, S[1]); G.vl(c, x + 148, y + 28, 22, S[1]);
+      },
+      finds: [
+        { x: 36, y: 52, label: 'Scheitel', clue: 'b_kopf', draw: (c, x, y, w, h, S) => {
+          R(c, x, y, w, h, S[5]);
+          for (let i = 0; i < 70; i++) { const a = (i * 37) % w, b = (i * 53) % h; if (Math.abs(a - 88) < 26 && Math.abs(b - 38) < 14) continue; G.line(c, x + a, y + b, x + a + 9, y + b + 3, S[1]); }
+          for (let k = 0; k < 3; k++) { G.line(c, x + 62, y + 30 + k, x + 98, y + 32 + k, S[0]); G.line(c, x + 98, y + 32 + k, x + 108 - k, y + 46, S[0]); }
+          G.circle(c, x + 106, y + 48, 3, S[0]); G.ring(c, x + 106, y + 48, 4, S[2]);
+          for (let i = 0; i < w; i += 8) G.hl(c, x + i, y + 64, 5, S[7]);
+          F.draw(c, 'Hutkrempe', x + w - 6, y + 66, S[7], { align: 'right' });
+          R(c, x + 8, y + 72, 50, 6, S[7]); for (let i = 0; i <= 5; i++) G.vl(c, x + 8 + i * 10, y + 72, 3, S[0]); F.draw(c, 'cm', x + 62, y + 71, S[7]);
+        } },
+        { x: 82, y: 74, label: 'Handflächen', clue: 'b_haende', draw: (c, x, y, w, h, S) => {
+          R(c, x, y, w, h, S[1]);
+          for (const hx of [40, 120]) { G.ellipse(c, x + hx, y + 50, 22, 18, S[6]); for (let f = 0; f < 4; f++) R(c, x + hx - 18 + f * 10, y + 10 + Math.abs(f - 1.5) * 3, 7, 26, S[6]); R(c, x + hx + (hx < 80 ? 18 : -30), y + 40, 12, 7, S[6]); G.line(c, x + hx - 12, y + 46, x + hx + 10, y + 52, S[4]); G.line(c, x + hx - 8, y + 56, x + hx + 12, y + 54, S[4]); }
+        } },
+        { x: 82, y: 36, label: 'Fingernägel', clue: 'b_fasern', draw: (c, x, y, w, h, S) => {
+          R(c, x, y, w, h, S[2]);
+          for (let f = 0; f < 4; f++) { const fy = y + 14 + f * 16; R(c, x, fy, 120, 12, S[6]); G.ellipse(c, x + 120, fy + 6, 6, 6, S[6]); R(c, x + 110, fy + 2, 14, 8, S[7]); G.hl(c, x + 110, fy + 9, 14, S[3]);
+            for (let k = 0; k < 4; k++) G.line(c, x + 112 + k * 3, fy + 9, x + 114 + k * 3, fy + 11, S[0]); }
+          G.line(c, x + 150, y + 4, x + 128, y + 24, S[7]); G.line(c, x + 156, y + 8, x + 130, y + 26, S[7]); for (let k = 0; k < 6; k++) G.px(c, x + 126 - k, y + 26 + (k % 2), S[0]);
+        } },
+        { x: 54, y: 62, label: 'Kinn und Hemd', clue: 'b_weinbrand', draw: (c, x, y, w, h, S) => {
+          R(c, x, y, w, h, S[7]); G.ellipse(c, x + 88, y + 4, 40, 22, S[5]); G.hl(c, x + 70, y + 14, 36, S[3]);
+          R(c, x + 50, y + 22, 76, 10, S[6]); G.line(c, x + 50, y + 22, x + 88, y + 40, S[4]); G.line(c, x + 126, y + 22, x + 88, y + 40, S[4]);
+          c.globalAlpha = 0.6; for (let i = 0; i < 9; i++) R(c, x + 74 + i * 3 + (i % 3), y + 20 + (i % 2) * 4, 3, 30 + (i * 7) % 26, S[3]); G.ellipse(c, x + 88, y + 26, 16, 6, S[3]); c.globalAlpha = 1;
+          for (let k = 0; k < 4; k++) G.circle(c, x + 88, y + 46 + k * 10, 2, S[4]);
+        } }
+      ]
+    },
     questions: [
-      { q: 'Wer hat Konrad Fehling getötet?', ans: 'kranz', ev: ['asche', 'pfeife', 'a_wolter_rauch', 'nachtbuch'],
+      { q: 'Wer hat Konrad Fehling getötet?', ans: 'kranz', ev: ['asche', 'pfeife', 'a_wolter_rauch', 'nachtbuch', 'b_fasern'],
         opts: [{ id: 'kranz', label: 'Albert Kranz, der Nachtportier' }, { id: 'lene', label: 'Lene Brückner, das Zimmermädchen' }, { id: 'wolter', label: 'Dr. Wolter, der Schachpartner' }, { id: 'unfall', label: 'Niemand. Es war ein Unfall.' }] },
       { q: 'Wie kam der Täter in das verriegelte Zimmer?', ans: 'tuer', ev: ['tapetentuer', 'kratzer', 'a_umbau'],
         opts: [{ id: 'tuer', label: 'Über die Tapetentür aus Zimmer 15' }, { id: 'schluessel', label: 'Durch die Tür, mit dem Generalschlüssel' }, { id: 'fenster', label: 'Durch das Fenster' }, { id: 'gast', label: 'Fehling hat ihn selbst eingelassen' }] },

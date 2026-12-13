@@ -78,6 +78,7 @@
           } }
         ],
         show: {
+          b_finger: async s => { await s('»Die Knetmaschine. 1924.« Sie sieht auf das Foto, nicht auf die Hand. »Danach hat er nur noch mit der Hand geknetet. Er sagte, eine Maschine nimmt einem mehr, als sie gibt.«'); },
           versicherung: async s => { await s('»Dreitausend Mark. Ja.« Sie sieht dich ruhig an. »Die hat Heinrich selbst abgeschlossen, 1928, nach seinem ersten Herzanfall. Damit der Laden weiterläuft. Glauben Sie, ich vergifte meinen Mann für einen Laden, der mir ohnehin gehört?«'); },
           veronal: async s => { await s('»Zwei Tabletten. Jeden Abend. Sie können die Flasche zählen.«'); },
           brief: async s => { await s('»Das war also der Brief.« Sie liest ihn zweimal. »Dann hat er es also wirklich getan. Der Junge wird nie wieder irgendwo Bäcker sein.«'); }
@@ -112,6 +113,8 @@
             await s('»Ich … war im Kohlenverschlag. Kohlen holen. Ich habe mich in der Zeit vertan.«');
             clue('a_otto_luege');
           },
+          b_finger: async s => { await voss('Vier ganze Finger im Mehl am Haken, Otto. Ihr Meister hatte nur drei an dieser Hand.'); await s('Er sieht auf seine Hände. Dann steckt er sie in die Schürzentasche und lässt sie dort.'); },
+          b_wange: async s => { await s('»Er hat immer fest geschlafen. Wie ein Stein.« Er sagt es zu schnell.'); },
           haken: async s => { await s('»Der Haken? Der lag im Verschlag?« Er wischt sich die Hände an der Schürze ab, obwohl sie sauber sind. »Dann hat der Meister ihn dort vergessen.«'); },
           brief: async s => { await s('Er wird weiß unter dem Mehlstaub. »Den hat er abgeschickt?« Eine Pause. »Nein. Den hat er nicht abgeschickt. Der war im Ofen. Woher haben Sie den?«'); await voss('Aus der Asche. Wer hat ihn verbrannt, Otto?'); await s('Er antwortet nicht.'); },
           broetchen: async s => { await s('»Die sind breit gelaufen, ja. Die hätten um Viertel vor drei in den Ofen gemusst. Ich war …« Er bricht ab. »Ich habe sie vergessen. Wegen dem Meister.«'); },
@@ -144,6 +147,9 @@
         bye: '»Mein Beileid. Habe ich schon gesagt.«' }
     },
     clues: {
+      b_co: { t: 'Totenflecken: hellrot (Kohlenoxid)', cat: 'spur', text: 'Totenflecken an Rücken und Gesäß, laut Bericht auffallend hellrot, kirschrot; auf dem Foto erscheinen sie nur hell. Typisch für eine Kohlenoxidvergiftung. Keine Abwehrverletzungen, keine Kampfspuren: Mahlke hat geschlafen, als das Gas kam.' },
+      b_finger: { t: 'Mahlkes Hand: zwei Fingerkuppen fehlen', cat: 'spur', text: 'An der rechten Hand fehlen Zeige- und Mittelfinger die Endglieder, eine alte Verletzung aus der Knetmaschine. Mahlke griff mit Daumen, Ring- und kleinem Finger. Wer den Schieberhaken zuletzt hielt, hatte vier ganze Finger.' },
+      b_wange: { t: 'Abdruck der Sacknaht auf der Wange', cat: 'spur', text: 'Auf der linken Wange der tiefe Abdruck einer Sacknaht, mit Mehl darin. So ein Abdruck entsteht, wenn man lange reglos liegt. Mahlke ist nach dem Hinlegen nicht mehr aufgestanden, auch nicht, um an den Schieber zu gehen.' },
       a_anni: { t: 'Anni: die Hoftür um 1:45', cat: 'aussage', text: 'Anni lag wach. Um 1:45 (die Kirchturmuhr schlug drei Viertel) ging die Hoftür, dann leise Schritte in der Backstube, dann wieder die Hoftür. Danach lange nichts. Ihre Mutter schnarchte, wie immer, wenn sie ihre Tabletten nimmt.' },
       a_hedwig: { t: 'Hedwig: Veronal um zehn', cat: 'aussage', text: 'Hedwig nimmt seit einem Jahr zwei Tabletten Veronal um 22 Uhr. Sie hat nichts gehört, bis Otto um Viertel nach drei an die Tür hämmerte.' },
       a_hedwig_kasse: { t: 'Hedwig: Otto und die Ladenkasse', cat: 'aussage', text: 'Mahlke hat Otto letzte Woche beim Griff in die Ladenkasse erwischt. Danach schrieb er einen Brief. An wen, weiß Hedwig nicht.' },
@@ -151,7 +157,7 @@
       a_otto_luege: { t: 'Otto ändert seine Aussage', cat: 'aussage', text: 'Mit dem Lieferschein konfrontiert, sagt Otto plötzlich, er sei „im Kohlenverschlag“ gewesen und habe sich in der Zeit vertan.' },
       schieber: { t: 'Ofenschieber: geschlossen', cat: 'spur', text: 'Der Schieber im Abzug des Backofens ist geschlossen. Der Hebel sitzt über zwei Meter hoch. Man erreicht ihn nur mit dem Schieberhaken, einem eisernen Stab mit Haken.' },
       nagel: { t: 'Der leere Nagel am Ofen', cat: 'spur', text: 'Neben dem Ofen ein blanker Nagel, darunter ein heller Fleck auf den Kacheln, wo jahrelang etwas hing. Der Schieberhaken ist nicht da.' },
-      haken: { t: 'Schieberhaken im Kohlenverschlag', cat: 'spur', text: 'Der Schieberhaken liegt im Kohlenverschlag im Hof, halb unter Briketts geschoben. Am Griff weiße Abdrücke: Mehl von Händen, die gerade Teig geknetet haben.' },
+      haken: { t: 'Schieberhaken im Kohlenverschlag', cat: 'spur', text: 'Der Schieberhaken liegt im Kohlenverschlag im Hof, halb unter Briketts geschoben. Am Griff weiße Abdrücke von vier ganzen Fingern: Mehl von Händen, die gerade Teig geknetet haben.' },
       klappe: { t: 'Lüftungsklappe: zugebunden', cat: 'spur', text: 'Die Lüftungsklappe über der Hoftür ist mit Bindfaden zugebunden, mit dem Faden, mit dem man Mehlsäcke verschnürt. So schließt sie dicht. Frische Knoten.' },
       broetchen: { t: 'Die Schrippen: breit gelaufen', cat: 'spur', text: 'Zweihundert geformte Schrippen auf den Blechen, flach und breit gelaufen, nie gebacken. Wer sie um zwei geformt hat, hätte sie gegen Viertel vor drei in den Ofen schieben müssen. Niemand hat es getan.' },
       backbuch: { t: 'Mahlkes Backbuch', cat: 'dok', text: 'Mahlkes Rezepte, fettfleckig. Bei den Schrippen:\n\n»Teig 1 Std. Ruhe. Formen (200 St. ca. 1 Std.). Gare 45 Min., dann sofort in den Ofen, sonst laufen sie breit. Ofen: Schieber AUF! Immer!«\n\nDas „Immer“ ist dreimal unterstrichen.' },
@@ -162,10 +168,42 @@
       versicherung: { t: 'Lebensversicherung, 3000 Mark', cat: 'dok', text: 'In der Geldkassette: Police der Victoria, abgeschlossen 1928 von Heinrich Mahlke, 3000 RM, Begünstigte: Hedwig Mahlke. Dazu das Haushaltsbuch und 112 Mark in Scheinen.\n\nEin Motiv. Aber eines, das seit vier Jahren in einer Kassette liegt.' },
       wechsel: { t: 'Prills Wechsel', cat: 'dok', text: 'Wechsel über 1800 RM, fällig 15. März 1932, gesichert durch eine Grundschuld auf das Haus Wrangelstraße. Prill verliert durch Mahlkes Tod nichts, er wartet nur länger auf sein Geld.' }
     },
+    autopsy: {
+      name: 'Heinrich Mahlke', tod: 'Tod zwischen 2 und 3 Uhr. Kohlenoxid. Laut Revier: Ofenschieber vergessen.',
+      head: 'Heinrich Mahlke, 54, Bäckermeister. Gefunden gegen 3:15 Uhr in der Backstube, auf den Mehlsäcken. Leichenschau 4:30 Uhr, Dr. Seiler, Polizeiarzt. Tod zwischen 2 und 3 Uhr, Kohlenoxidvergiftung. Vermerk: „Ofenschieber vergessen.“',
+      scene: (c, x, y, w, h, S) => {
+        R(c, x, y, w, h, S[3]); for (let j = 0; j < h; j += 12) { G.hl(c, x, y + j, w, S[2]); for (let i = (j / 12) % 2 * 12; i < w; i += 24) G.vl(c, x + i, y + j, 12, S[2]); }
+        R(c, x, y, 44, 30, S[2]); for (let j = 0; j < 30; j += 5) for (let i = (j / 5) % 2 * 5; i < 44; i += 10) R(c, x + i, y + j, 9, 4, S[1]); R(c, x + 10, y + 16, 22, 10, S[0]);
+        for (let k = 0; k < 6; k++) { const sx = x + 14 + (k % 3) * 38, sy = y + 36 + Math.floor(k / 3) * 30; R(c, sx, sy, 36, 28, S[5]); G.frame(c, sx, sy, 36, 28, S[3]); G.hl(c, sx + 2, sy + 14, 32, S[4]); F.draw(c, 'MEHL', sx + 18, sy + 4, S[3], { align: 'center' }); }
+        RH.drawCorpse(c, x + 24, y + 62, { coat: 6, legs: 3, hair: 2, apron: true, shirt: 7 });
+        c.globalAlpha = 0.5; for (let i = 0; i < 40; i++) G.px(c, x + 20 + Math.floor(U.hash(i, 4, 2) * 120), y + 40 + Math.floor(U.hash(i, 6, 2) * 50), S[7]); c.globalAlpha = 1;
+      },
+      finds: [
+        { x: 60, y: 80, label: 'Rücken', clue: 'b_co', draw: (c, x, y, w, h, S) => {
+          R(c, x, y, w, h, S[5]); R(c, x, y, w, 12, S[1]);
+          for (let i = 0; i < 14; i++) { const ex = x + 14 + (i * 41) % 150, ey = y + 34 + (i * 23) % 44; G.ellipse(c, ex, ey, 8 + (i % 4) * 3, 5 + (i % 3) * 2, S[6]); G.ellipse(c, ex + 2, ey + 1, 4 + (i % 3), 3, S[7]); }
+          for (let i = 0; i < w; i += 3) G.px(c, x + i, y + 12 + (i % 2), S[3]);
+          F.draw(c, 'hellrot', x + w - 8, y + 2, S[7], { align: 'right' });
+        } },
+        { x: 80, y: 42, label: 'Rechte Hand', clue: 'b_finger', draw: (c, x, y, w, h, S) => {
+          R(c, x, y, w, h, S[2]);
+          G.ellipse(c, x + 88, y + 58, 32, 22, S[6]);
+          const fl = [26, 14, 14, 30, 24];
+          for (let f = 0; f < 5; f++) { const fx = x + 52 + f * 15, top = y + 46 - fl[f]; if (f === 0) { R(c, x + 44, y + 44, 10, 22, S[6]); continue; } R(c, fx, top, 11, fl[f] + 6, S[6]); if (f === 1 || f === 2) { G.ellipse(c, fx + 5, top, 5, 2, S[4]); G.hl(c, fx + 1, top + 1, 9, S[3]); } else R(c, fx + 2, top, 7, 4, S[7]); }
+          for (let i = 0; i < 50; i++) G.px(c, x + 50 + Math.floor(U.hash(i, 1, 4) * 80), y + 20 + Math.floor(U.hash(i, 2, 4) * 60), S[7]);
+        } },
+        { x: 30, y: 58, label: 'Linke Wange', clue: 'b_wange', draw: (c, x, y, w, h, S) => {
+          R(c, x, y, w, h, S[5]); G.ellipse(c, x + 30, y + 10, 26, 14, S[1]); G.hl(c, x + 110, y + 20, 30, S[3]);
+          for (let i = 0; i < 26; i++) { const lx = x + 20 + i * 5; G.line(c, lx, y + 50 + (i % 2) * 6, lx + 5, y + 50 + ((i + 1) % 2) * 6, S[2]); G.px(c, lx + 2, y + 53, S[7]); }
+          G.hl(c, x + 18, y + 47, 136, S[4]); G.hl(c, x + 18, y + 60, 136, S[4]);
+          for (let i = 0; i < 30; i++) G.px(c, x + 20 + Math.floor(U.hash(i, 3, 8) * 130), y + 49 + Math.floor(U.hash(i, 5, 8) * 10), S[7]);
+        } }
+      ]
+    },
     questions: [
       { q: 'Wer hat Heinrich Mahlke getötet?', ans: 'otto', ev: ['lieferschein', 'haken', 'broetchen', 'a_otto_luege'],
         opts: [{ id: 'otto', label: 'Otto Rummel, der Geselle' }, { id: 'hedwig', label: 'Hedwig Mahlke, die Witwe' }, { id: 'prill', label: 'Gustav Prill, der Mehlhändler' }, { id: 'anni', label: 'Anni Mahlke, die Tochter' }, { id: 'unfall', label: 'Niemand. Es war ein Unfall.' }] },
-      { q: 'Wie wurde er getötet?', ans: 'schieber', ev: ['haken', 'klappe', 'schieber', 'nagel'],
+      { q: 'Wie wurde er getötet?', ans: 'schieber', ev: ['haken', 'klappe', 'schieber', 'nagel', 'b_finger', 'b_wange'],
         opts: [{ id: 'schieber', label: 'Schieber mit dem Haken geschlossen, Klappe zugebunden' }, { id: 'gift', label: 'Gift im Kaffee' }, { id: 'schlag', label: 'Ein Schlag auf den Kopf' }, { id: 'selbst', label: 'Er hat den Schieber selbst geschlossen' }] },
       { q: 'Warum?', ans: 'brief', ev: ['brief', 'ring', 'a_hedwig_kasse'],
         opts: [{ id: 'brief', label: 'Mahlke verweigerte Zeugnis und Heirat' }, { id: 'versicherung', label: 'Die Lebensversicherung' }, { id: 'wechsel', label: 'Die Schulden beim Mehlhändler' }, { id: 'erbe', label: 'Das Erbe: Haus und Laden' }] }

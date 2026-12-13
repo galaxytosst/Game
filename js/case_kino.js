@@ -10,7 +10,7 @@
    ========================================================================= */
 'use strict';
 (function () {
-  const RH = window.RH, P = RH.P, G = RH.G, F = RH.font;
+  const RH = window.RH, P = RH.P, G = RH.G, U = RH.U, F = RH.font;
   const W = RH.W, TS = RH.TS;
   const CID = 'kino';
   const S = () => RH.caseState(CID);
@@ -115,6 +115,7 @@
           } }
         ],
         show: {
+          b_uhr: async s => { await s('»Die ging auf die Sekunde. Er hat sie jeden Morgen nach der Normaluhr am Kottbusser Tor gestellt.« Sie sieht lange auf die Zeiger. »21:38. Da lief Akt vier. Max war ganz allein da oben.«'); },
           kassenbuch: async s => { await s('»Nummer 412 um 21:43, ein Herr mit Hut, Parkett. Nummer 413 um 21:56, eine Dame, die nach Regen roch. Fritz hat beide an der Saaltür abgerissen. Ich habe ihn dort stehen sehen, beide Male.«'); },
           meldung: async s => { await s('Sie liest den Entwurf. Ihre Lippen bewegen sich bei „neben dem Ofen“. »Das war das Zeug.« Sie gibt dir das Papier zurück, als wäre es heiß.'); },
           nitro: async s => { await s('»Nitrofilm? Im Büro? Neben dem Ofen?« Sie wird blass. »Der ganze Saal sitzt unter diesem Büro. Am Sonntag waren dreihundert Kinder in der Matinee.«'); },
@@ -145,6 +146,7 @@
           } }
         ],
         show: {
+          b_strom: async s => { await s('»Der Knopf. Den fasst man alle paar Minuten an, sonst brennt die Lampe herunter.« Er schluckt. »Max hat mir eingebläut: Fass nie das Gehäuse an, wenn du die Erdung nicht geprüft hast. Er hat sie jeden Montag geprüft.«'); },
           startband: async s => { await s('»Acht Bilder versetzt. Das ist ein Anfängerfehler. Oder einer, der es zwanzig Jahre nicht gemacht hat.«'); },
           kabel: async s => { await s('Er sieht lange auf das Kabel. »Das ist nicht durchgescheuert. Max hat mir gezeigt, wie Scheuerstellen aussehen. Das hat jemand abgeschabt.«'); },
           schein: async s => { await s('»Damm? Mit Prüfung? Er hat mir gesagt, ich soll ihm nie mit Technik kommen, davon versteht er nichts.« Er lacht nicht. »Na, so was.«'); },
@@ -182,6 +184,7 @@
           nitro: async s => { await s('»Die Akte kommen nächste Woche zurück an den Verleih. Der Schrank in der Kabine ist zu klein.« Er sieht nicht zum Ofen.'); },
           versicherung: async s => { await s('»Eine vernünftige Summe für ein Haus mit dreihundert Plätzen. Die Versicherung hat es geprüft.«'); await voss('Im Dezember waren es vierzigtausend.'); await s('»Im Dezember hatte ich noch nicht nachgerechnet.«'); },
           meldung: async s => { await s('Er liest. Die Zigarre geht aus, er merkt es nicht. »Den hat er nie abgeschickt.« Eine Pause. »Hat er?«'); },
+          b_uhr: async s => { await s('»Uhren bleiben stehen, wann sie wollen.« Er sieht auf seine eigene, zieht sie auf, obwohl sie läuft. »Ich habe ihn um Viertel vor zehn gesehen. Das bleibt so.«'); },
           zeiten: async s => { await s('»Ich verstehe nichts von Rollen und Metern, das habe ich Ihnen gesagt.«'); },
           startband: async s => { await s('»Das war dann wohl Haberland. Müde. Er war nicht mehr der Jüngste.«'); },
           a_vera: async s => { await s('»Schwarze Finger? Tinte. Ich habe den ganzen Abend Bücher geführt.«'); },
@@ -191,6 +194,9 @@
         bye: '»Lassen Sie die Tür offen. Ich habe es gern, wenn man sieht, dass ich nichts zu verbergen habe.«' }
     },
     clues: {
+      b_strom: { t: 'Strommarke in der Handfläche', cat: 'spur', text: 'In der rechten Handfläche eine kleine, harte, grauweiße Brandstelle mit wallartigem Rand. Darin das Rautenmuster eines gerändelten Knopfes. Eine Strommarke: Hier trat der Strom ein, als er den Drehknopf am Lampenhaus anfasste.' },
+      b_austritt: { t: 'Austrittsmarke am Fuß', cat: 'spur', text: 'Am rechten Fußballen eine zweite, kleinere Marke, die Nagelköpfe der Schuhsohle sind verschmort. Hier trat der Strom aus, ins Eisenblech des Bodens. Das ganze Gehäuse stand unter Strom; er hat keinen losen Draht angefasst.' },
+      b_uhr: { t: 'Taschenuhr: stehen geblieben um 21:38', cat: 'spur', text: 'In der Westentasche Haberlands Taschenuhr. Das Glas ist beim Sturz auf das Eisenblech zersprungen, die Zeiger stehen auf 21:38. Vermerk Dr. Kampe: „Stehengebliebene Uhren mit Vorsicht bewerten.“ Damm will ihn um 21:45 lebend gesehen haben.' },
       a_vera: { t: 'Vera: Damm um 22:06, außer Atem', cat: 'aussage', text: 'Vera saß von 20:30 bis zur Abrechnung an der Kasse. Um 20:45 stritt sie mit Max (Fritz hat es gehört). Zwei Nachzügler, beide im Kassenbuch. Um 22:06 kam Damm zur Abrechnung herunter, außer Atem, mit schwarzen Fingern, „wie Max, wenn er die Kohlen gewechselt hat“.' },
       a_vera_feuer: { t: 'Vera: Max wollte zur Feuerpolizei', cat: 'aussage', text: 'Max wollte die Hochzeit verschieben, weil er bald ohne Stelle sein könnte. Er hatte gesagt: Wenn Damm „das Zeug“ nicht bis Freitag aus seinem Büro schafft, gehe er zur Feuerpolizei. Er hatte schon einen Brief geschrieben.' },
       a_fritz: { t: 'Fritz: Kaffee um 21:30, Startzahlen ab Akt 5', cat: 'aussage', text: 'Fritz brachte Max um 21:30 Kaffee in die Kabine; Max war wohlauf. Danach war Fritz im Saal und brachte zwei Nachzügler mit der Lampe zu ihren Plätzen, jeweils etwa zwei Minuten.\n\nBei Akt 5 und Akt 6 waren die Übergänge schlecht: zwei Sekunden schwarz, dann liefen die Startzahlen über die Leinwand. „Max hat das nie passieren lassen.“' },
@@ -214,10 +220,50 @@
       raten: { t: 'Mahnung: Raten für die Tonfilmanlage', cat: 'dok', text: 'Auf Damms Schreibtisch: Ratenvertrag über eine Tonfilmanlage, 14 000 RM, 600 RM im Monat. Dazu eine Mahnung vom 20. Januar: drei Raten im Rückstand, Pfändung angedroht.' },
       meldung: { t: 'Haberlands Brief an die Feuerpolizei', cat: 'dok', text: 'In der Manteltasche, Entwurf:\n\n»An die Feuerpolizei, Brandinspektion Kreuzberg. In den Kristall-Lichtspielen, Kottbusser Damm, lagert der Besitzer L. Damm seit Januar zwölf Akte Nitrofilm außerhalb des feuersicheren Filmschranks, in seinem Büro, neben dem Ofen, über dem Saal. Auf meine Aufforderung hat er sie nicht entfernt. Ich bitte um Besichtigung.\nM. Haberland, geprüfter Vorführer, 27. Januar 1932«\n\nNicht abgeschickt.' }
     },
+    autopsy: {
+      name: 'Max Haberland', tod: 'Tod vor 22:10 Uhr. Stromschlag. Laut Revier: Kabel schadhaft, Unfall.',
+      head: 'Max Haberland, 41, Filmvorführer. Gefunden 22:10 Uhr in der Vorführkabine, vor Projektor B. Leichenschau 22:50 Uhr, Dr. Kampe, Polizeiarzt. Todesursache: Stromschlag. Vermerk des Reviers: „Kabel schadhaft, Unfall.“',
+      scene: (c, x, y, w, h, S) => {
+        R(c, x, y, w, h, S[3]);
+        for (let j = 0; j < h; j += 26) for (let i = 0; i < w; i += 40) { G.frame(c, x + i, y + j, 40, 26, S[2]); for (const [a, b] of [[3, 3], [36, 3], [3, 22], [36, 22]]) G.px(c, x + i + a, y + j + b, S[5]); }
+        R(c, x + 50, y, 56, 12, S[0]); R(c, x + 58, y + 12, 8, 6, S[1]); R(c, x + 90, y + 12, 8, 6, S[1]); R(c, x + 20, y, 30, 10, S[1]); G.hl(c, x + 20, y + 9, 30, S[4]);
+        for (let i = 0; i < 70; i++) G.px(c, x + 20 - Math.floor(i / 3), y + 10 + i, S[0]);
+        RH.drawCorpse(c, x + 36, y + 60, { coat: 2, legs: 1, hair: 1, armUp: true });
+        R(c, x + 120, y + 84, 22, 14, S[1]); G.ellipse(c, x + 131, y + 84, 11, 3, S[2]);
+        c.globalAlpha = 0.85; G.ellipse(c, x + 140, y + 30, 6, 6, S[6]); c.globalAlpha = 1; G.ring(c, x + 140, y + 30, 6, S[4]);
+      },
+      finds: [
+        { x: 84, y: 20, label: 'Rechte Handfläche', clue: 'b_strom', draw: (c, x, y, w, h, S) => {
+          R(c, x, y, w, h, S[2]); G.ellipse(c, x + 88, y + 50, 46, 30, S[6]);
+          for (let f = 0; f < 4; f++) R(c, x + 50 + f * 20, y, 15, 28, S[6]);
+          G.circle(c, x + 92, y + 50, 10, S[7]); G.circle(c, x + 92, y + 50, 7, S[3]); G.ring(c, x + 92, y + 50, 10, S[4]);
+          for (let k = -6; k <= 6; k += 3) { G.line(c, x + 86 + k, y + 44, x + 92 + k, y + 56, S[1]); G.line(c, x + 98 + k, y + 44, x + 92 + k, y + 56, S[1]); }
+          G.line(c, x + 50, y + 60, x + 130, y + 66, S[4]); G.line(c, x + 56, y + 40, x + 74, y + 72, S[4]);
+        } },
+        { x: 138, y: 54, label: 'Rechte Schuhsohle', clue: 'b_austritt', draw: (c, x, y, w, h, S) => {
+          R(c, x, y, w, h, S[4]);
+          G.ellipse(c, x + 64, y + 42, 50, 28, S[1]); R(c, x + 100, y + 26, 54, 32, S[1]); G.ellipse(c, x + 154, y + 42, 10, 16, S[1]);
+          for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, nx = x + 64 + Math.round(Math.cos(a) * 40), ny = y + 42 + Math.round(Math.sin(a) * 20); if (i % 5 === 2) { G.circle(c, nx, ny, 3, S[7]); G.px(c, nx + 2, ny - 3, S[6]); } else G.circle(c, nx, ny, 2, S[5]); }
+          for (let i = 0; i < 4; i++) G.circle(c, x + 112 + i * 10, y + 42, 2, S[5]);
+          G.circle(c, x + 60, y + 38, 5, S[6]); G.ring(c, x + 60, y + 38, 7, S[3]);
+        } },
+        { x: 70, y: 58, label: 'Taschenuhr', clue: 'b_uhr', draw: (c, x, y, w, h, S) => {
+          R(c, x, y, w, h, S[1]); for (let i = 0; i < 12; i++) G.vl(c, x + i * 16, y, h, S[2]);
+          const cx = x + 88, cy = y + 44;
+          G.circle(c, cx, cy, 32, S[5]); G.circle(c, cx, cy, 28, S[7]); G.ring(c, cx, cy, 28, S[4]); R(c, cx - 4, cy - 40, 8, 8, S[5]);
+          for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; G.px(c, cx + Math.round(Math.sin(a) * 24), cy - Math.round(Math.cos(a) * 24), S[1]); }
+          const am = 38 / 60 * Math.PI * 2, ah = (9 + 38 / 60) / 12 * Math.PI * 2;
+          G.line(c, cx, cy, cx + Math.round(Math.sin(ah) * 14), cy - Math.round(Math.cos(ah) * 14), S[0]);
+          G.line(c, cx, cy, cx + Math.round(Math.sin(am) * 22), cy - Math.round(Math.cos(am) * 22), S[0]);
+          G.line(c, cx - 20, cy - 14, cx + 6, cy + 4, S[6]); G.line(c, cx + 6, cy + 4, cx + 22, cy - 8, S[6]); G.line(c, cx + 6, cy + 4, cx + 2, cy + 24, S[6]);
+          G.line(c, cx + 30, cy - 4, x + 170, y + 10, S[4]);
+        } }
+      ]
+    },
     questions: [
-      { q: 'Wer hat Max Haberland getötet?', ans: 'damm', ev: ['zeiten', 'schein', 'startband', 'tuer', 'a_damm_schein'],
+      { q: 'Wer hat Max Haberland getötet?', ans: 'damm', ev: ['zeiten', 'schein', 'startband', 'tuer', 'a_damm_schein', 'b_uhr'],
         opts: [{ id: 'damm', label: 'Leopold Damm, der Besitzer' }, { id: 'vera', label: 'Vera Lenz, die Kassiererin' }, { id: 'fritz', label: 'Fritz Wenzel, der Platzanweiser' }, { id: 'unfall', label: 'Niemand. Ein altes Kabel.' }] },
-      { q: 'Wie wurde er getötet?', ans: 'strom', ev: ['kabel', 'schmirgel', 'lampenhaus'],
+      { q: 'Wie wurde er getötet?', ans: 'strom', ev: ['kabel', 'schmirgel', 'lampenhaus', 'b_strom', 'b_austritt'],
         opts: [{ id: 'strom', label: 'Kabel abgeschabt, Erdung gelöst: Strom im Lampenhaus' }, { id: 'gift', label: 'Gift im Kaffee aus der Thermoskanne' }, { id: 'schlag', label: 'Ein Schlag mit einer Filmdose' }, { id: 'selbst', label: 'Er hat mit nassen Händen ans Gehäuse gefasst' }] },
       { q: 'Warum?', ans: 'feuer', ev: ['meldung', 'versicherung', 'nitro', 'a_vera_feuer'],
         opts: [{ id: 'feuer', label: 'Er wollte den geplanten Versicherungsbrand melden' }, { id: 'eifersucht', label: 'Eifersucht: die Verlobung' }, { id: 'rache', label: 'Rache für den Rauswurf aus der Kabine' }, { id: 'lohn', label: 'Streit um Lohn und Überstunden' }] }

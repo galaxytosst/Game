@@ -75,6 +75,8 @@ const ONLY = process.env.CASE;
     const acts = await p.evaluate(async ({ cid, C }) => {
       const fails = [], spr = [];
       let n = 0;
+      // Leichenschau-Akte: echte Ansicht öffnen und jede Nahaufnahme ansehen
+      if (RH.CASES[cid].autopsy) { const pr = RH.openAutopsy(cid); const v = RH.top(); v.A.finds.forEach((_, i) => v.view(i)); v.close(false); await pr; n++; }
       for (let pass = 0; pass < 3; pass++) for (const room of C.rooms) {
         const sp = RH.ROOMS[room].spawn; RH.world.load(room, sp[0], sp[1], 3); RH.world.syncObjs();
         for (const o of RH.world.objs.slice()) {
