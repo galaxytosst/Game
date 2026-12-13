@@ -51,7 +51,8 @@
       RH.push(RH.world);
       RH.world.load(room, RH.S.px || 12 * TS, RH.S.py || 14 * TS, RH.S.dir);
       // Falls die Position ungültig ist (z. B. nach Änderungen), auf sicheren Punkt setzen
-      if (RH.world.boxBlocked(RH.world.player.x, RH.world.player.y)) RH.world.player.y += 0;
+      const w = RH.world, sp = w.def.spawn;
+      if (sp && (w.player.x < 0 || w.player.y < 0 || w.player.x > w.pw || w.player.y > w.ph || w.boxBlocked(w.player.x, w.player.y))) { w.player.x = sp[0]; w.player.y = sp[1]; w.snapCam(); }
     }
     RH.fadeA = 1; RH.fade(0, 0.8);
     if (!(opts && opts.quiet)) RH.toast(RH.ROOMS[RH.S.room] && RH.ROOMS[RH.S.room].hub && RH.S.f.prologDone ? 'Willkommen zurück in der Detektei.' : 'Willkommen zurück. ' + RH.clockText());
@@ -195,7 +196,8 @@
       Object.assign(RH.S.f, { o_office: true, tutorialShown: true });
       if (end) { RH.S.f.ending = end; RH.S.f.ambush = 'spared'; RH.S = RH.makeHubState(RH.S); RH.S.f.o2_intro = true; }
       RH.S.playing = true; RH.S.clock = 20 * 60 + 15;
-      RH.world = new RH.World(); RH.push(RH.world); RH.world.load('buero', 10.5 * TS, 10.6 * TS, 3);
+      const room = end ? 'buero_voss' : 'buero', sp = RH.ROOMS[room].spawn;
+      RH.world = new RH.World(); RH.push(RH.world); RH.world.load(room, sp[0], sp[1], 3);
     },
     start: () => { resetScenes(); RH.S = RH.newState(); RH.S.inv = RH.STARTING_ITEMS.slice(); RH.S.playing = true; RH.S.f.readLetter = RH.S.f.metCorvus = RH.S.f.tutorialShown = true; RH.world = new RH.World(); RH.push(RH.world); RH.world.load('halle', 12 * TS, 14 * TS, 3); }
   };

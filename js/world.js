@@ -8,7 +8,7 @@
   const W = RH.W, H = RH.H, TS = RH.TS;
 
   const SOLID = { '#': 1, 'W': 1, ' ': 1 };
-  const STEP_SND = { wood: 'wood', darkwood: 'wood', parquet: 'wood', marble: 'stone', stone: 'stone', crypt: 'stone', chapel: 'stone', tiles: 'stone', cobble: 'stone', carpet: 'carpet', snow: 'snow', dirt: 'carpet' };
+  const STEP_SND = { wood: 'wood', darkwood: 'wood', parquet: 'wood', marble: 'stone', stone: 'stone', crypt: 'stone', chapel: 'stone', tiles: 'stone', otiles: 'stone', oparquet: 'wood', oboards: 'wood', cobble: 'stone', carpet: 'carpet', snow: 'snow', dirt: 'carpet' };
 
   class World {
     constructor() {
@@ -39,6 +39,8 @@
       const map = def.map;
       this.mw = map[0].length; this.mh = map.length;
       this.pw = this.mw * TS; this.ph = this.mh * TS;
+      // Zoom: Räume mit def.zoom = 2 zeigen einen halb so großen Ausschnitt in doppelter Auflösung
+      this.z = def.zoom || 1; this.vw = W / this.z; this.vh = H / this.z; this.hi = this.z === 2;
       this.tiles = map.map(r => r.split(''));
       this.buildBg();
       this.objs = (def.objs || []).map(o => this.makeObj(o));
@@ -109,8 +111,31 @@
         }
       }
       const bg = this.bg = U.makeCanvas(this.pw, this.ph);
-      const c = bg.x;
-      c.putImageData(pb.img, 0, 0);
+      bg.x.putImageData(pb.img, 0, 0);
+      this.bgHi = null;
+      if (this.hi) {
+        const pb2 = new RH.PixBuf(this.pw * 2, this.ph * 2), s = pb.d, d = pb2.d, w1 = this.pw, w2 = w1 * 2;
+        for (let y = 0; y < this.ph; y++) for (let x = 0; x < w1; x++) { const v = s[y * w1 + x], i = y * 2 * w2 + x * 2; d[i] = d[i + 1] = d[i + w2] = d[i + w2 + 1] = v; }
+        for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) { const ft = def.floors[T[y][x]]; if (ft && RH.FLOOR_HI[ft]) RH.FLOOR_HI[ft](pb2, x * TS * 2, y * TS * 2); }
+        for (let x = 0; x < mw; x++) {
+          let y = 0;
+          while (y < mh) {
+            if (T[y][x] === 'W') {
+              let y2 = y; while (y2 < mh && T[y2][x] === 'W') y2++;
+              const ws = (def.wallAt && def.wallAt(x, y)) || style;
+              if (RH.WALL_HI[ws]) RH.WALL_HI[ws](pb2, x * TS * 2, y * TS * 2, (y2 - y) * TS * 2, x, mw);
+              y = y2;
+            } else y++;
+          }
+        }
+        this.bgHi = U.makeCanvas(this.pw * 2, this.ph * 2);
+        this.bgHi.x.putImageData(pb2.img, 0, 0);
+      }
+      this.decorateBg(bg.x);
+      if (this.bgHi) { const h = this.bgHi.x; h.save(); h.scale(2, 2); this.decorateBg(h); h.restore(); }
+    }
+    decorateBg(c) {
+      const def = this.def, mw = this.mw, mh = this.mh, T = this.tiles;
       // Mauerkronen, Kanten und Schatten
       const isF = (x, y) => y >= 0 && y < mh && x >= 0 && x < mw && !SOLID[T[y][x]];
       const out = def.outdoor;
@@ -224,7 +249,7 @@
         // Zielen mit der Maus: Blick und Lampe folgen dem Zeiger
         const m = RH.input.mouse;
         if (RH.input.lastDevice === 'mouse' && m.x >= 0) {
-          const a = Math.atan2(m.y + this.cam.y - (pl.y - 12), m.x + this.cam.x - pl.x);
+          const a = Math.atan2(m.y / this.z + this.cam.y - (pl.y - 12), m.x / this.z + this.cam.x - pl.x);
           this.aimTarget = a;
           pl.dir = RH.dirFromAngle(a);
         } else this.aimTarget = null;
@@ -270,7 +295,7 @@
       for (const sp of this.splashes) sp.t += dt;
       this.splashes = this.splashes.filter(sp => sp.t < 0.25);
       // Gewitter
-      if (!this.def.underground) {
+      if (!this.def.underground && this.def.storm !== false) {
         this.flash = Math.max(0, this.flash - dt * 3.2);
         this.flashT -= dt;
         if (this.flashT <= 0) {
@@ -356,7 +381,7 @@
     }
     mouseInteract() {
       const m = RH.input.mouse;
-      const wx = m.x + this.cam.x, wy = m.y + this.cam.y;
+      const wx = m.x / this.z + this.cam.x, wy = m.y / this.z + this.cam.y;
       for (const o of this.objs) {
         if (!o.act || o.hidden || (o.when && !o.when())) continue;
         if (U.inRect(wx, wy, o.hitRect) || U.inRect(wx, wy, { x: o.left, y: o.top, w: o.w, h: o.h })) {
@@ -482,7 +507,7 @@
     panTo(x, y, dur) {
       return new Promise(res => {
         const from = { x: this.cam.x, y: this.cam.y };
-        const to = this.clampCam(x - W / 2, y - H / 2);
+        const to = this.clampCam(x - this.vw / 2, y - this.vh / 2);
         this.camAnim = { from, to, t: 0, dur: dur || 1, res };
       });
     }
@@ -495,11 +520,14 @@
 
     /* =============================================================== Kamera */
     clampCam(x, y) {
-      const cx = this.pw <= W ? (this.pw - W) / 2 : U.clamp(x, 0, this.pw - W);
-      const cy = this.ph <= H ? (this.ph - H) / 2 : U.clamp(y, 0, this.ph - H);
+      const vw = this.vw || W, vh = this.vh || H;
+      const tr = (this.def && this.def.camTrim) || [0, 0]; // oben/unten ausgeblendete Weltpixel
+      const ph = this.ph - tr[0] - tr[1];
+      const cx = this.pw <= vw ? (this.pw - vw) / 2 : U.clamp(x, 0, this.pw - vw);
+      const cy = ph <= vh ? tr[0] + (ph - vh) / 2 : U.clamp(y, tr[0], tr[0] + ph - vh);
       return { x: cx, y: cy };
     }
-    camGoal() { return this.clampCam(this.player.x - W / 2, this.player.y - 12 - H / 2); }
+    camGoal() { return this.clampCam(this.player.x - this.vw / 2, this.player.y - 12 - this.vh / 2); }
     snapCam() { const g = this.camGoal(); this.cam.x = g.x; this.cam.y = g.y; }
     updateCam(dt) {
       if (this.camAnim) {
@@ -532,7 +560,7 @@
     updatePart(p, dt) {
       if (p.k === 'snow') {
         p.y += p.vy * dt; p.x += Math.sin(this.t * 1.3 + p.ph) * 8 * dt - 4 * dt;
-        if (p.y > this.cam.y + H + 8 || p.x < this.cam.x - 30 || p.x > this.cam.x + W + 30) Object.assign(p, this.newPart(false));
+        if (p.y > this.cam.y + this.vh + 8 || p.x < this.cam.x - 30 || p.x > this.cam.x + this.vw + 30) Object.assign(p, this.newPart(false));
       } else if (p.k === 'rain') {
         p.y += p.vy * dt; p.x -= p.vy * 0.18 * dt;
         if (p.y > this.cam.y + H + 4) {
@@ -573,7 +601,7 @@
       }
       if (this.extraLights) for (const l of this.extraLights) L.push(l);
       if (this.player.visible) L.push({ x: this.player.x, y: this.player.y - 10, r: this.def.playerLight || 34, c: [235, 225, 200], i: this.def.playerLightI || 0.22 });
-      return L.filter(l => l.x + l.r > cx && l.x - l.r < cx + W && l.y + l.r > cy && l.y - l.r < cy + H);
+      return L.filter(l => l.x + l.r > cx && l.x - l.r < cx + this.vw && l.y + l.r > cy && l.y - l.r < cy + this.vh);
     }
 
     renderLights(c, ox, oy) {
@@ -588,7 +616,7 @@
       for (const l of this.lightsList()) {
         let i = l.i, r = l.r;
         if (l.flick) { const f = Math.sin(this.t * 11 + l.x) * 0.5 + Math.sin(this.t * 17.3 + l.y) * 0.5; i *= 1 - 0.08 * l.flick * (f + 1) / 2; r *= 1 + 0.03 * l.flick * f; }
-        const x = (l.x - this.cam.x + ox) / 2, y = (l.y - this.cam.y + oy) / 2, rr = r / 2;
+        const z = this.z, x = ((l.x - this.cam.x) * z + ox) / 2, y = ((l.y - this.cam.y) * z + oy) / 2, rr = r * z / 2;
         const g = lc.createRadialGradient(x, y, 0, x, y, rr);
         const [R, Gc, B] = l.c;
         g.addColorStop(0, 'rgba(' + R + ',' + Gc + ',' + B + ',' + i + ')');
@@ -600,14 +628,14 @@
       if (this.def.beams) for (const b of this.def.beams) {
         if (b.when && !b.when()) continue;
         const q = this.beamGeom(b, ox, oy, 2); if (!q) continue;
-        const [R, Gc, B] = b.c || [130, 160, 235];
+        const [R, Gc, B] = q.c || [130, 160, 235];
         const g = lc.createLinearGradient(q.x, q.y, q.x + q.sk, q.y + q.len);
         g.addColorStop(0, 'rgba(' + R + ',' + Gc + ',' + B + ',' + q.i + ')'); g.addColorStop(1, 'rgba(' + R + ',' + Gc + ',' + B + ',0)');
         lc.fillStyle = g;
         lc.beginPath(); lc.moveTo(q.x, q.y); lc.lineTo(q.x + q.w, q.y); lc.lineTo(q.x + q.w + q.sk, q.y + q.len); lc.lineTo(q.x + q.sk, q.y + q.len); lc.closePath(); lc.fill();
       }
       if (this.drawLightExtra) this.drawLightExtra(lc, ox, oy);
-      if (this.player.visible && this.def.flashlight !== false && RH.torchOn() && !(this.flickerT > 0 && Math.random() < 0.65)) RH.drawTorch(lc, (this.player.x + Math.cos(this.aim) * 5 - this.cam.x + ox) / 2, (this.player.y - 11 + Math.sin(this.aim) * 3 - this.cam.y + oy) / 2, this.aimSway(), this.t, 0.5, this.player.moving);
+      if (this.player.visible && this.def.flashlight !== false && RH.torchOn() && !(this.flickerT > 0 && Math.random() < 0.65)) RH.drawTorch(lc, ((this.player.x + Math.cos(this.aim) * 5 - this.cam.x) * this.z + ox) / 2, ((this.player.y - 11 + Math.sin(this.aim) * 3 - this.cam.y) * this.z + oy) / 2, this.aimSway(), this.t, 0.5 * this.z, this.player.moving);
       c.globalCompositeOperation = 'multiply';
       c.drawImage(this.light, 0, 0, this.light.width * 2, this.light.height * 2);
       c.globalCompositeOperation = 'source-over';
@@ -615,10 +643,10 @@
 
     // Lichtstrahl: Werte dürfen Funktionen der Zeit sein (dynamisches Fensterlicht). k = Maßstab (2 = Lichtkarte)
     beamGeom(b, ox, oy, k) {
-      const v = n => (typeof b[n] === 'function' ? b[n](this.t) : b[n]);
+      const v = n => (typeof b[n] === 'function' ? b[n](this.t) : b[n]), z = this.z || 1;
       const i = v('i') === undefined ? 0.32 : v('i');
       if (i <= 0.003) return null;
-      return { x: (v('x') * TS - this.cam.x + ox) / k, y: (v('y') * TS - this.cam.y + oy) / k, len: v('len') * TS / k, w: v('w') * TS / k, sk: (v('skew') || 0) * TS / k, i };
+      return { x: ((v('x') * TS - this.cam.x) * z + ox) / k, y: ((v('y') * TS - this.cam.y) * z + oy) / k, len: v('len') * TS * z / k, w: v('w') * TS * z / k, sk: (v('skew') || 0) * TS * z / k, i, c: v('c') };
     }
     // sichtbarer Lichtschein (additiv) mit Staubkörnern, für Strahlen mit glow
     renderBeamGlow(c, ox, oy) {
@@ -627,7 +655,7 @@
       for (const b of this.def.beams) {
         if (!b.glow || (b.when && !b.when())) continue;
         const q = this.beamGeom(b, ox, oy, 1); if (!q) continue;
-        const [R, Gc, B] = b.c || [130, 160, 235], a = b.glow * q.i;
+        const [R, Gc, B] = q.c || [130, 160, 235], a = b.glow * q.i;
         const g = c.createLinearGradient(q.x, q.y, q.x + q.sk, q.y + q.len);
         g.addColorStop(0, 'rgba(' + R + ',' + Gc + ',' + B + ',' + a + ')'); g.addColorStop(1, 'rgba(' + R + ',' + Gc + ',' + B + ',0)');
         c.fillStyle = g;
@@ -635,7 +663,7 @@
         for (let k = 0; k < 10; k++) {
           const u = (U.hash(k, 3, b.x * 7) + this.t * 0.02 * (1 + k % 3)) % 1, s = U.hash(k, 5, b.x * 7);
           const px = q.x + q.sk * u + q.w * s + Math.sin(this.t * 0.7 + k) * 1.5, py = q.y + q.len * u;
-          c.globalAlpha = 0.5 * (1 - u) * Math.min(1, q.i * 3); G.px(c, Math.round(px), Math.round(py), 'rgb(' + R + ',' + Gc + ',' + B + ')');
+          c.globalAlpha = 0.5 * (1 - u) * Math.min(1, q.i * 3); G.rect(c, Math.round(px), Math.round(py), this.z, this.z, 'rgb(' + R + ',' + Gc + ',' + B + ')');
         }
         c.globalAlpha = 1;
       }
@@ -646,8 +674,33 @@
       if (o.hidden) return;
       const type = o.type;
       const x = Math.round(o.left - X), y = Math.round(o.top - Y);
-      if (x > W + 8 || y > H + 8 || x + o.w < -8 || y + o.h < -8) return;
-      if (type.anim) {
+      if (x > this.vw + 8 || y > this.vh + 8 || x + o.w < -8 || y + o.h < -8) return;
+      if (type.hires) {
+        // Grafik in doppelter Auflösung (eigene Koordinaten x2)
+        if (type.anim || !this.hi) { c.save(); c.translate(x, y); c.scale(0.5, 0.5); type.draw(c, o, this.t); c.restore(); }
+        else {
+          const key = type.key ? type.key(o) : o.t;
+          const spr = RH.spr('oh_' + key, o.w * 2, o.h * 2 + 8, cc => { cc.translate(0, 4); type.draw(cc, o, 0); });
+          c.drawImage(spr, x, y - 2, o.w, o.h + 4);
+        }
+      } else if (this.hi) {
+        // vorhandene Grafik geglättet verdoppeln (Scale2x)
+        if (type.anim) {
+          let tmp = this.hiTmp;
+          if (!tmp) { tmp = this.hiTmp = document.createElement('canvas'); tmp.width = tmp.height = 160; tmp.x = tmp.getContext('2d', { willReadFrequently: true }); tmp.x.imageSmoothingEnabled = false; }
+          const tw = o.w + 8, th = o.h + 8;
+          if (tw > 160 || th > 160) { c.save(); c.translate(x, y); type.draw(c, o, this.t); c.restore(); }
+          else {
+            tmp.x.clearRect(0, 0, tw, th); tmp.x.save(); tmp.x.translate(4, 4); type.draw(tmp.x, o, this.t); tmp.x.restore();
+            c.drawImage(RH.scale2x(tmp, tw, th), 0, 0, tw * 2, th * 2, x - 4, y - 4, tw, th);
+          }
+        } else {
+          const key = type.key ? type.key(o) : o.t;
+          const spr = RH.spr('o_' + key, o.w, o.h + 4, cc => { cc.translate(0, 2); type.draw(cc, o, 0); });
+          const s2 = RH.spr('o2_' + key, (o.w) * 2, (o.h + 4) * 2, cc => cc.drawImage(RH.scale2x(spr, o.w, o.h + 4), 0, 0));
+          c.drawImage(s2, x, y - 2, o.w, o.h + 4);
+        }
+      } else if (type.anim) {
         c.save(); c.translate(x, y); type.draw(c, o, this.t); c.restore();
       } else {
         const key = type.key ? type.key(o) : o.t;
@@ -660,10 +713,13 @@
     render(c) {
       const cur = RH.top() === this && !RH.locked() ? 'crosshair' : 'default';
       if (RH.canvas.style.cursor !== cur) RH.canvas.style.cursor = cur;
-      const sh = RH.shakeOffset();
-      const X = Math.round(this.cam.x) - sh.x, Y = Math.round(this.cam.y) - sh.y;
+      const sh = RH.shakeOffset(), z = this.z;
+      const X = Math.round(this.cam.x) - Math.round(sh.x / z), Y = Math.round(this.cam.y) - Math.round(sh.y / z);
       G.rect(c, 0, 0, W, H, this.def.outdoor ? P.s0 : P.void);
-      c.drawImage(this.bg, -X, -Y);
+      c.save();
+      if (z !== 1) c.scale(z, z);
+      if (this.bgHi) c.drawImage(this.bgHi, -X, -Y, this.pw, this.ph);
+      else c.drawImage(this.bg, -X, -Y);
       // Fußspuren im Schnee
       for (const p of this.prints) {
         const a = p.blood ? Math.max(0, 0.85 - p.t / 240) : Math.max(0, 0.45 - p.t / 90);
@@ -692,7 +748,9 @@
           G.shadow(c, Math.round(pl.x - X), Math.round(pl.y - Y), 5, 2, 0.35);
           const behind = Math.sin(this.aim) < -0.35;
           if (behind) RH.drawHeld(c, pl.x - X, pl.y - Y, this.aim, pl.moving ? pl.frame : 0);
-          c.drawImage(RH.playerFrame(pl.dir, pl.moving ? pl.frame : 0), Math.round(pl.x - 8 - X), Math.round(pl.y - 24 - Y));
+          const pf = RH.playerFrame(pl.dir, pl.moving ? pl.frame : 0);
+          if (this.hi) c.drawImage(RH.playerFrameHi(pl.dir, pl.moving ? pl.frame : 0), Math.round(pl.x - 8 - X), Math.round(pl.y - 24 - Y), 16, 25);
+          else c.drawImage(pf, Math.round(pl.x - 8 - X), Math.round(pl.y - 24 - Y));
           if (!behind) RH.drawHeld(c, pl.x - X, pl.y - Y, this.aim, pl.moving ? pl.frame : 0);
         } else if (e.raven) {
           const r = this.raven;
@@ -702,9 +760,13 @@
       }
       for (const o of this.objs) if (o.layer === 'over') this.drawObj(c, o, X, Y);
       if (this.drawOverExtra) this.drawOverExtra(c, X, Y);
-      // Licht
-      this.renderLights(c, -sh.x, -sh.y);
-      this.renderBeamGlow(c, -sh.x, -sh.y);
+      c.restore();
+      // Licht (Bildschirmkoordinaten)
+      const lx = -(X - Math.round(this.cam.x)) * z, ly = -(Y - Math.round(this.cam.y)) * z;
+      this.renderLights(c, lx, ly);
+      this.renderBeamGlow(c, lx, ly);
+      c.save();
+      if (z !== 1) c.scale(z, z);
       // Glanzlichter von Flammen (additiv)
       c.globalCompositeOperation = 'lighter';
       for (const l of this.lightsList()) {
@@ -725,6 +787,7 @@
         else { c.globalAlpha = 0.25 + 0.25 * Math.sin(this.t * 1.5 + p.ph); G.px(c, x, y, P.p4); c.globalAlpha = 1; }
       }
       for (const sp of this.splashes) { const x = Math.round(sp.x - X), y = Math.round(sp.y - Y), r = 1 + Math.round(sp.t * 10); c.globalAlpha = 0.5 * (1 - sp.t / 0.25); G.px(c, x - r, y, '#b8c0d8'); G.px(c, x + r, y, '#b8c0d8'); G.px(c, x, y - 1, '#b8c0d8'); c.globalAlpha = 1; }
+      c.restore();
       RH.postFX(c, this.t, this.flash);
       // Vignette
       c.drawImage(RH.vignette(), 0, 0);
@@ -733,8 +796,8 @@
       // Interaktionshinweis
       if (this.target && !RH.locked() && RH.top() === this) {
         const o = this.target;
-        const tx = Math.round(o.hitRect.x + o.hitRect.w / 2 - X);
-        const ty = Math.round((o.raven ? o.hitRect.y - 4 : Math.max(o.top - 4, o.hitRect.y - 2)) - Y);
+        const tx = Math.round((o.hitRect.x + o.hitRect.w / 2 - X) * z);
+        const ty = Math.round(((o.raven ? o.hitRect.y - 4 : Math.max(o.top - 4, o.hitRect.y - 2)) - Y) * z);
         const bob = Math.round(Math.sin(this.t * 5) * 1.5);
         const lab = RH.input.touch ? '!' : 'E';
         UI_keycapAt(c, U.clamp(tx - 5, 2, W - 12), U.clamp(ty - 11 + bob, 2, H - 14), lab);

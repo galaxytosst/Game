@@ -513,9 +513,9 @@
   // Aus dem Endstand des Prologs wird ein neuer Spielstand im Büro
   RH.makeHubState = function (S) {
     const fl = S.f, N = RH.newState();
-    N.room = 'buero'; N.px = 16.7 * TS; N.py = 5 * TS + 12; N.dir = 3; N.playing = true;
+    N.room = 'buero_voss'; N.px = 8.95 * TS; N.py = 5 * TS + 12; N.dir = 3; N.playing = true;
     N.time = S.time; N.clock = 0; N.hintsUsed = S.hintsUsed;
-    N.inv = RH.STARTING_ITEMS.slice(); N.docs = S.docs.slice(); N.diary = S.diary.slice(); N.visited = ['buero'];
+    N.inv = RH.STARTING_ITEMS.slice(); N.docs = S.docs.slice(); N.diary = S.diary.slice(); N.visited = ['buero', 'buero_voss'];
     N.f = { prologDone: true, tutorialShown: true, metCorvus: true, o_office: !!fl.o_office };
     for (const k in fl) if (/^o_/.test(k)) N.f[k] = fl[k];
     ['ending', 'ambush', 'bullets', 'shotLock', 'shadowAimed', 'shadowSeen', 'seen'].forEach(k => { if (fl[k] !== undefined) N.f[k] = fl[k]; });
@@ -732,142 +732,243 @@
   /* ================================================== Ziele und Hinweise */
   RH.hubActive = () => !!(RH.world && RH.world.def && RH.world.def.hub && RH.scenes.indexOf(RH.world) >= 0);
   const HUB_GOALS = [
-    { id: 'h_brief', title: 'Den Umschlag auf dem Schreibtisch lesen', when: () => !post() && !f().o_letter,
-      tiers: ['Auf meinem Schreibtisch liegt ein Umschlag ohne Marke. Jemand hat ihn unter der Tür durchgeschoben.'] },
+    { id: 'h_brief', title: 'Den Umschlag auf meinem Schreibtisch lesen', when: () => !post() && !f().o_letter,
+      tiers: ['Auf meinem Schreibtisch liegt ein Umschlag ohne Marke. Mein Zimmer: durch den Gemeinschaftsraum, die Tür geradeaus.'] },
     { id: 'h_wand', title: 'Die Pinnwand durchgehen', when: () => !post() && !f().o_board,
-      tiers: ['Die Pinnwand an der Wand: sechs Tote, ein Haus, eine Frage. Vielleicht sehe ich heute etwas, das ich gestern übersehen habe.'] },
+      tiers: ['Die Pinnwand in meinem Zimmer: sechs Tote, ein Haus, eine Frage. Vielleicht sehe ich heute etwas, das ich gestern übersehen habe.'] },
     { id: 'h_leute', title: 'Mit Brandt, Frau Lindner oder der Reporterin reden', when: () => !post() && !(f().o_brandt && f().o_greta && f().o_press),
-      tiers: ['Brandt sortiert Akten, Frau Lindner trinkt Tee, die Reporterin raucht am Fenster. Was ich ihnen sage, werden sie nicht vergessen.'] },
-    { id: 'h_los', title: 'Nach Rabenhorst aufbrechen (Tür oben links)', when: () => !post() && f().o_letter,
-      tiers: ['22:30 Uhr in Rabenhorst. Bis in die Uckermark sind es zwei Stunden. Die Tür oben links, dann der Wagen.'] },
+      tiers: ['Frau Lindner sitzt am Empfang, die Reporterin raucht im Gemeinschaftsraum, Brandt tippt in seinem Zimmer, rechts durch die Seitentür. Was ich ihnen sage, werden sie nicht vergessen.'] },
+    { id: 'h_los', title: 'Nach Rabenhorst aufbrechen (Ausgang beim Empfang)', when: () => !post() && f().o_letter,
+      tiers: ['22:30 Uhr in Rabenhorst. Bis in die Uckermark sind es zwei Stunden. Am Empfang vorbei ins Treppenhaus, dann der Wagen.'] },
     { id: 'h_fall', title: 'An der Pinnwand einen Fall wählen', when: () => post(),
-      tiers: ['Die Pinnwand. Hamburg, die kleinen Fälle, und die abgeschlossene Akte Rabenhorst. Was als Nächstes kommt, entscheide ich dort.'] },
+      tiers: ['Die Pinnwand in meinem Zimmer. Hamburg, die kleinen Fälle, und die abgeschlossene Akte Rabenhorst. Was als Nächstes kommt, entscheide ich dort.'] },
     { id: 'h_reden', title: 'Mit den anderen sprechen', when: () => post() && !(f().o_topics || {})['greta.next'],
-      tiers: ['Frau Lindner wartet mit dem Tee. Sie wartet immer.'] }
+      tiers: ['Frau Lindner wartet am Empfang mit dem Tee. Sie wartet immer.'] }
   ];
   RH.hubGoals = () => HUB_GOALS.filter(h => { try { return h.when(); } catch (e) { return false; } });
   RH.hubHint = async function () {
     const g = RH.hubGoals();
-    if (!g.length) { await voss('Nichts Dringendes. Nur der Regen.'); return; }
+    if (!g.length) { await voss('Nichts Dringendes.'); return; }
     const i = await RH.choose('Was steht an?', g.map(h => h.title).concat(['Schon gut.']), { who: 'Voss' });
     if (i < 0 || i >= g.length) return;
     await voss(g[i].tiers[0]);
   };
   RH.journalHeader = () => RH.hubActive() ? (post() ? 'Berlin, Januar 1932 · Detektei Lindner' : 'Berlin, 21. Dezember 1931 · ' + RH.clockText()) : null;
 
-  /* ================================================================ Raum */
-  {
+  /* ================================================================ Räume */
+  // Drei Räume mit Zoom 2: Empfang + Gemeinschaftsraum, Zimmer Voss, Zimmer Brandt.
+  // Nachts (vor dem Prolog) Regen und Leuchtschrift, bei der Rückkehr im Januar Abenddämmerung.
+  const absent = () => post() && ending() !== 'A';
+  const dusk = () => post();
+  const mapOf = (w, h, wallRows, fill, extra) => {
     const m = [];
-    for (let y = 0; y < 14; y++) {
+    for (let y = 0; y < h; y++) {
       const row = [];
-      for (let x = 0; x < 24; x++) row.push(y === 0 || y === 13 || x === 0 || x === 23 ? '#' : y <= 3 ? 'W' : 'p');
+      for (let x = 0; x < w; x++) row.push(y === 0 || y === h - 1 || x === 0 || x === w - 1 ? '#' : y <= wallRows ? 'W' : fill(x, y));
       m.push(row);
     }
-    for (const [x, y] of [[2, 2], [3, 2], [2, 3], [3, 3]]) m[y][x] = 'p';
-    const absent = () => post() && ending() !== 'A';
-    const brandtDesk = async () => {
-      const e = ending();
-      if (!absent()) { await say('Brandts Schreibtisch. Ordentlicher als deiner. Vernehmungsprotokolle, eine Thermoskanne, ein gerahmtes Foto seiner Mutter mit Weihnachtsstern.'); return; }
-      if (e === 'B') { await say('Der Schreibtisch ist leer geräumt. Nur ein Zettel liegt noch da, beschwert mit der Thermoskanne.'); await RH.showDoc('o_ausschuss'); }
-      else if (e === 'C') {
-        await say('Sein Hut liegt auf dem Schreibtisch. Daneben ein schwarzes Band, das Frau Lindner hingelegt hat. Auf der Schreibunterlage noch seine Handschrift: »Graveure Hamburg?? Morgen anrufen.«');
-        if (f().o_brandt === 'insurance') await say('In der Schublade liegt dein versiegelter Umschlag. Ungeöffnet. Darin steht ein einziges Wort: Rabenhorst. Er hätte ihn nur abgeben müssen.');
-      } else if (e === 'D') { await say('Ein Telegramm, mit einer Reißzwecke an der Tischplatte befestigt.'); await RH.showDoc('o_telegramm'); }
-      else { await say('Unter Brandts Lampe liegt ein Zettel. Die Lampe brennt. Jemand war heute Nacht hier.'); await RH.showDoc('o_brandt_e'); }
-    };
-    RH.ROOMS.buero = {
-      name: 'Detektei Lindner', hub: true, map: m.map(r => r.join('')), floors: { p: 'parquet' }, wall: 'office', music: 'office',
-      ambient: [58, 52, 68], flashlight: false,
-      lights: [
-        { x: 11.6, y: 7.6, r: 96, c: [255, 196, 130], i: 0.32 },
-        { x: 2.9, y: 10.9, r: 64, c: [255, 170, 110], i: 0.42 },
-        { x: 3, y: 4.2, r: 30, c: [200, 190, 150], i: 0.18 }
-      ],
-      exits: [
-        { x: 2, y: 2, w: 2, h: 1, dir: 'up', cond: () => false, deny: () => RH.CS.leaveOffice() }
-      ],
-      objs: [
-        { t: 'rug', x: 7, y: 7, rw: 112, rh: 72, col: 'green' },
-        { t: 'papers', x: 14, y: 9.4, bw: 22, bh: 12, seed: 7 },
-        { id: 'tuer', t: 'officedoor', x: 2, y: 3, act: () => RH.CS.leaveOffice() },
-        { id: 'pinnwand', t: 'pinboard', x: 8, y: 3, oy: -6, prio: true,
-          act: async () => { f().o_board = true; await RH.openPinboard(); if (!post() && !f().o_boardLine) { f().o_boardLine = true; await voss('Sechs Tote, ein Haus und eine leere Stelle in der Mitte. Ich starre seit drei Wochen darauf.'); } } },
-        { id: 'fenster1', t: 'officewin', x: 15.4, y: 3, oy: -4, seed: 1,
-          act: async () => post()
-            ? say('Januarregen. Gegenüber flackert die Leuchtschrift des Hotel Fortuna. Unten im Hof steht kein Wagen mehr. Jedenfalls keiner, den du sehen kannst.')
-            : say('Regen, in Bächen die Scheibe hinab. Gegenüber flackert die Leuchtschrift des Hotel Fortuna. Unten im Hof steht ein Wagen mit laufendem Motor. Die Scheiben sind beschlagen. Niemand steigt aus.') },
-        { id: 'fenster2', t: 'officewin', x: 19.6, y: 3, oy: -4, seed: 4,
-          act: async () => say('Von hier aus siehst du in die Fenster gegenüber. Ein Mann im Unterhemd rasiert sich. Eine Frau zählt Geld. Ein Zimmer ist dunkel, und trotzdem bewegt sich dort etwas.') },
-        { id: 'kalender', t: 'calendar', x: 5.7, y: 3, oy: -14,
-          act: async () => say(post() ? 'Januar 1932. Jemand hat alle Dezemberblätter abgerissen und weggeworfen. Frau Lindner, vermutlich. Sie ist gründlich.' : 'Ein Abreißkalender. 21. Dezember 1931. Wintersonnenwende, die längste Nacht des Jahres. Darunter hat Brandt »Mutter anrufen!« notiert.') },
-        { id: 'telefon', t: 'phone', x: 6.8, y: 3, oy: -12,
-          act: async () => {
-            if (!post() && f().o_letter && !f().o_call) {
-              f().o_call = true;
-              RH.audio.sfx('ring'); await RH.wait(0.9); RH.audio.sfx('ring'); await RH.wait(0.6);
-              await say('Das Telefon klingelt, kaum dass du davorstehst. Du nimmst ab.');
-              await say('Am anderen Ende atmet jemand. Ruhig, geduldig. Im Hintergrund schlägt eine Standuhr, tief und dröhnend. Dann ein leises Klicken.');
-              await voss('Eine Standuhr. Um diese Zeit schlägt keine Uhr.');
-              return;
-            }
-            await say(post() ? 'Das Telefon. Seit Neujahr hat es zweimal geklingelt. Beide Male hat niemand etwas gesagt.' : 'Das Telefon. Brandt hat es vor drei Wochen anschließen lassen. Außer euch beiden kennt niemand die Nummer.');
-          } },
-        { id: 'garderobe', t: 'coatrack', x: 4.3, y: 4,
-          act: async () => say(absent() ? 'An der Garderobe hängt nur noch dein Mantel. Der Haken daneben ist leer.' : 'Brandts Mantel, noch nass vom Regen. Er ist erst vor einer Stunde gekommen, obwohl du ihn um sechs nach Hause geschickt hast.') },
-        { t: 'umbrellastand', x: 5.4, y: 4 },
-        { id: 'akten1', t: 'filecab', x: 13.2, y: 4, v: 1,
-          act: async () => say('Aktenschrank der Detektei Lindner. Die oberen Schubladen: deine Abschriften aus dem Präsidium, jede Seite zweimal. Die unteren: Wilhelm Lindners alte Fälle. »Ehebruch«, »Versicherung«, »Vermisst«.') },
-        { id: 'akten2', t: 'filecab', x: 14.4, y: 4,
-          act: async () => say(f().o2_files ? 'Neben dem Schrank stehen Lindners drei Kisten. Feucht, verzogen, mit Bindfaden verschnürt.' : 'Die unterste Schublade klemmt. Darin, unter alten Rechnungen, eine leere Flasche Korn. Nicht deine. Wilhelm Lindners, elf Jahre alt.') },
-        { id: 'schreibtisch', t: 'desk', x: 8.2, y: 8, prio: true,
-          draw2: (c, x, y) => { if (!post()) { if (!f().o_letter) { G.rect(c, x + 26, y + 6, 10, 6, '#e8e0cc'); G.line(c, x + 26, y + 6, x + 31, y + 9, '#a8a08c'); G.line(c, x + 36, y + 6, x + 31, y + 9, '#a8a08c'); G.px(c, x + 31, y + 9, P.r3); } else { G.rect(c, x + 24, y + 5, 12, 7, '#f0ead8'); G.hl(c, x + 26, y + 7, 7, '#5a5446'); } } },
-          act: async () => {
-            if (!post() && !f().o_letter) {
-              await say('Auf der Schreibunterlage liegt ein Umschlag. Kein Stempel, keine Marke. Brandt hat ihn heute Mittag unter der Tür gefunden.');
-              await RH.showDoc('o_brief');
-              f().o_letter = true;
-              await voss('E. M. Elias Morgenstern. Mein alter Lehrer in Rabenhorst.');
-              await voss('Morgenstern ist im Sommer gestorben. Ich habe die Todesanzeige gelesen.');
-              await voss('Und diese Adresse kennen nur drei Menschen. Einer davon bin ich.');
-              RH.toast('Neues Ziel: {Nach Rabenhorst aufbrechen} (Tür oben links)');
-              RH.saveGame();
-              return;
-            }
-            if (!post()) { await say('Der Brief, die Akte, eine kalte Tasse Kaffee. Die Schreibmaschine wartet auf einen Bericht, den du nicht schreiben willst.'); await RH.showDoc('o_brief'); return; }
-            const e = ending();
-            await say({
-              A: 'Auf dem Schreibtisch ein Brief der Charité: Rechnung für die Behandlung von P. Brandt. Du hast sie bezahlt, ohne es ihm zu sagen.',
-              B: 'Dein Entlassungsschreiben liegt unter der Schreibmaschine. »Wegen grober Pflichtverletzung.« Du hast es nicht gerahmt. Noch nicht.',
-              C: 'Die Glückwunschkarten zur Beförderung stapeln sich ungeöffnet. Auf einer erkennst du ein Wappen mit sieben Kreisen.',
-              D: 'In der obersten Schublade liegt der Ring. Schwer, golden, sieben kleine Kreise. Du hast ihn noch nicht angesteckt.',
-              E: 'Auf dem Schreibtisch liegt eine Haarnadel, die nicht Frau Lindner gehört. Clara war hier. Natürlich war sie hier.'
-            }[e]);
-          } },
-        { t: 'chair', x: 9.6, y: 7, face: 'down', solid: false },
-        { t: 'chair', x: 12.8, y: 10, face: 'up' },
-        { id: 'papierkorb', t: 'wastebasket', x: 12.3, y: 8,
-          act: async () => say(post() ? 'Der Papierkorb ist leer. Frau Lindner leert ihn jeden Abend, und jeden Abend liest sie vorher, was darin ist.' : 'Zerknüllte Entwürfe. Alle beginnen mit »Sehr geehrter Herr Kriminalrat, hiermit beantrage ich …«, und keiner kommt weiter.') },
-        { id: 'brandtdesk', t: 'smalldesk', x: 18.4, y: 10, sync: o => { o.state = !absent() ? 'files' : { B: 'letter', C: 'hat', D: 'telegram', E: 'note' }[ending()]; }, act: brandtDesk },
-        { id: 'ofen', t: 'stove', x: 21.6, y: 8,
-          act: async () => say('Der Kanonenofen. Frau Lindner heizt ihn jeden Abend, obwohl du nie darum gebeten hast. Es riecht nach Briketts und nassem Wollstoff.') },
-        { id: 'grammophon', t: 'gramophone', x: 1.4, y: 9,
-          act: async () => say('Frau Lindners Grammophon. Auf dem Teller liegt ein Tango von 1927. Wilhelm hat dazu getanzt, sagt sie. Schlecht, aber gern.') },
-        { t: 'sidetable', x: 2.6, y: 11, item: 'lamp' },
-        { id: 'sessel', t: 'armchair', x: 1.3, y: 12, col: 'green',
-          act: async () => say('Frau Lindners Sessel. Er steht so, dass man die Tür im Blick hat. Alte Detektivgewohnheit, sagt sie. Seine, nicht ihre.') },
-        { id: 'palme', t: 'plant', x: 22, y: 12, dead: true,
-          act: async () => say('Eine Zimmerpalme. Seit Wilhelm Lindners Tod hat sie niemand gegossen. Sie weigert sich trotzdem zu sterben.') },
-        // Figuren
-        { id: 'brandt', t: 'npc', who: 'brandt', x: 17.1, y: 10, show: () => !absent(), sync: o => { o.v = post() ? 'bandage' : ''; },
-          act: async () => (post() ? brandtPostA() : brandtPre()) },
-        { id: 'greta', t: 'npc', who: 'greta', x: 3.3, y: 12,
-          act: async () => (post() ? gretaPost() : gretaPre()) },
-        { id: 'ruth', t: 'npc', who: 'ruth', x: 20.6, y: 6,
-          show: () => post() ? ((f().o_press === 'tip' || f().o_press === 'deal') && ending() !== 'E') : !f().o_ruthLeft,
-          act: async () => (post() ? ruthPost() : ruthPre()) }
-      ]
-    };
-  }
+    if (extra) extra(m);
+    return m.map(r => r.join(''));
+  };
+  const winBeam = (x, len, ph) => ({
+    x: () => x + (dusk() ? 0.1 : 0), y: 2.85, w: 1.3, len, glow: 0.5,
+    skew: () => dusk() ? 1.9 : 0.7,
+    c: () => dusk() ? [255, 168, 112] : [128, 148, 210],
+    i: t => dusk() ? 0.36 + 0.05 * Math.sin(t * 0.2 + ph) : 0.24 + 0.07 * Math.sin(t * 0.27 + ph) + 0.04 * Math.sin(t * 0.71 + ph * 2)
+  });
+  // Scheinwerfer eines vorbeifahrenden Wagens (nur nachts), etwa alle 23 s
+  const carBeam = (x, len, ph) => ({
+    x: t => x + (((t + ph) % 23) / 2.4) * 1.6 - 0.8, y: 2.85, w: 1.0, len, glow: 0.6,
+    skew: t => (((t + ph) % 23) / 2.4) * 3 - 1.5, c: [255, 236, 196],
+    i: t => { if (dusk()) return 0; const u = ((t + ph) % 23) / 2.4; return u < 1 ? 0.4 * Math.sin(u * Math.PI) : 0; }
+  });
+  const hubAmbient = { get ambient() { return dusk() ? [100, 84, 96] : [70, 63, 80]; } };
+  const hubBase = (o) => Object.assign(Object.defineProperties({}, Object.getOwnPropertyDescriptors(hubAmbient)),
+    { hub: true, zoom: 2, flashlight: false, storm: false, music: 'office', playerLight: 30, playerLightI: 0.12 }, o);
+
+  const brandtDesk = async () => {
+    const e = ending();
+    if (!absent()) { await say('Brandts Schreibtisch. Ordentlicher als deiner. Vernehmungsprotokolle, eine Thermoskanne, ein gerahmtes Foto seiner Mutter mit Weihnachtsstern.'); return; }
+    if (e === 'B') { await say('Der Schreibtisch ist leer geräumt. Nur ein Zettel liegt noch da, beschwert mit der Thermoskanne.'); await RH.showDoc('o_ausschuss'); }
+    else if (e === 'C') {
+      await say('Sein Hut liegt auf dem Schreibtisch. Daneben ein schwarzes Band, das Frau Lindner hingelegt hat. Auf der Schreibunterlage noch seine Handschrift: »Graveure Hamburg?? Morgen anrufen.«');
+      if (f().o_brandt === 'insurance') await say('In der Schublade liegt dein versiegelter Umschlag. Ungeöffnet. Darin steht ein einziges Wort: Rabenhorst. Er hätte ihn nur abgeben müssen.');
+    } else if (e === 'D') { await say('Ein Telegramm, mit einer Reißzwecke an der Tischplatte befestigt.'); await RH.showDoc('o_telegramm'); }
+    else { await say('Unter Brandts Lampe liegt ein Zettel. Die Lampe brennt. Jemand war heute Nacht hier.'); await RH.showDoc('o_brandt_e'); }
+  };
+  const brandtNpc = (x, y) => ({ id: 'brandt', t: 'npc2', who: 'brandt', x, y, show: () => !absent(), sync: o => { o.v = post() ? 'bandage' : ''; },
+    act: async () => (post() ? brandtPostA() : brandtPre()) });
+
+  /* ---------------------------------------- Empfang und Gemeinschaftsraum */
+  RH.ROOMS.buero = hubBase({
+    name: 'Detektei Lindner', camTrim: [6, 16], spawn: [15 * TS, 6 * TS + 4],
+    map: mapOf(22, 9, 2, x => x < 11 ? 't' : 'p', m => {
+      for (let y = 1; y <= 7; y++) m[y][11] = (y === 5 || y === 6) ? 'p' : '#';
+      m[8][3] = m[8][4] = 't';                         // Eingang vom Treppenhaus
+      for (const x of [17, 18]) m[1][x] = m[2][x] = 'p'; // Tür zu Voss
+      m[4][21] = m[5][21] = 'p';                       // Seitentür zu Brandt
+    }),
+    floors: { t: 'otiles', p: 'oparquet' }, wall: 'ohall',
+    beams: [winBeam(7.05, 3.6, 1), winBeam(12.75, 3.4, 3), carBeam(13.0, 3.6, 6)],
+    exits: [
+      { x: 3, y: 8, w: 2, h: 1, dir: 'down', cond: () => false, deny: () => RH.CS.leaveOffice() },
+      { x: 17, y: 1, w: 2, h: 1, dir: 'up', to: 'buero_voss', tx: 6.5, ty: 8, tdir: 3 },
+      { x: 21, y: 4, w: 1, h: 2, dir: 'right', to: 'buero_brandt', tx: 1, ty: 4, tdir: 2 }
+    ],
+    objs: [
+      // Empfang
+      { t: 'rug', x: 2.6, y: 5.2, rw: 52, rh: 40, col: 'red' },
+      { id: 'ausgang', t: 'doormat', x: 3.05, y: 7.1, act: () => RH.CS.leaveOffice() },
+      { id: 'lindnertuer', t: 'hdoor', x: 1.4, y: 2, label: 'W. LINDNER', locked: true, ribbon: true,
+        act: async () => {
+          RH.audio.sfx('locked');
+          if (post() && f().o2_files) await say('Wilhelm Lindners Zimmer. Noch immer abgeschlossen. Aber unter der Tür liegt kein Staub mehr. Frau Lindner war drin, um die Kisten zu holen, und hat etwas mitgenommen, das nicht in den Kisten war.');
+          else await say('»W. LINDNER«. Über der Klinke hängt ein Trauerflor, elf Jahre alt und ausgeblichen. Frau Lindner hat den einzigen Schlüssel. Du hast nie gefragt, was hinter der Tür ist.');
+        } },
+      { id: 'kalender', t: 'calendar', x: 3.6, y: 2, oy: -8,
+        act: async () => say(post() ? 'Januar 1932. Jemand hat alle Dezemberblätter abgerissen und weggeworfen. Frau Lindner, vermutlich. Sie ist gründlich.' : 'Ein Abreißkalender. 21. Dezember 1931. Wintersonnenwende, die längste Nacht des Jahres. Darunter hat Brandt »Mutter anrufen!« notiert.') },
+      { id: 'portraet', t: 'painting', x: 4.75, y: 2, oy: -6, kind: 'portrait', pw: 16, ph: 20,
+        act: async () => say('Ein Foto in schwarzem Rahmen: Wilhelm Lindner, Detektiv, mit Melone und zu großem Schnurrbart. Er lächelt, als wüsste er etwas über dich.') },
+      { id: 'fenster0', t: 'hwin', x: 6.7, y: 2, oy: -2, seed: 2,
+        act: async () => say(dusk() ? 'Abenddämmerung. Die Dächer gegenüber werden schwarz, der Himmel dahinter violett. In der Wohnung unter dem Dach zündet jemand eine Kerze an.' : 'Regen. Gegenüber flackert die Leuchtschrift des Hotel Fortuna. Im Treppenhaus drüben brennt Licht, und auf jedem Absatz steht dieselbe Frau und schaut herüber. Nein. Es sind vier verschiedene Frauen.') },
+      { id: 'garderobe', t: 'coatrack', x: 1.05, y: 3.5,
+        act: async () => say(absent() ? 'An der Garderobe hängt nur noch dein Mantel. Der Haken daneben ist leer.' : 'Brandts Mantel, noch nass vom Regen. Er ist erst vor einer Stunde gekommen, obwohl du ihn um sechs nach Hause geschickt hast.') },
+      { t: 'umbrellastand', x: 2.1, y: 3.4 },
+      { t: 'chair', x: 1.1, y: 6.1, face: 'right' },
+      { t: 'sidetable', x: 1.2, y: 6.9, item: 'lamp' },
+      { t: 'chair', x: 1.1, y: 7.6, face: 'right' },
+      { id: 'greta', t: 'npc2', who: 'greta', x: 7.0, y: 3.85,
+        act: async () => (post() ? gretaPost() : gretaPre()) },
+      { id: 'tresen', t: 'counter', x: 5.4, y: 4.6, prio: false,
+        act: async () => say(post() ? 'Das Besucherbuch. Seit Januar stehen drei neue Namen darin. Bei zweien hat Frau Lindner »Ehebruch« notiert, beim dritten nur ein Fragezeichen.' : 'Das Besucherbuch der Detektei. Die letzte Eintragung von Wilhelm Lindner stammt vom 3. März 1920. Darunter, in Frau Lindners steiler Schrift: »21.12.31, 19:40 – Fräulein Adler, Presse. Hat gewartet.«') },
+      { id: 'grammophon', t: 'gramophone', x: 9.75, y: 3.5,
+        act: async () => say('Frau Lindners Grammophon. Auf dem Teller liegt ein Tango von 1927. Wilhelm hat dazu getanzt, sagt sie. Schlecht, aber gern.') },
+      { id: 'sessel', t: 'armchair', x: 8.9, y: 7.1, col: 'green',
+        act: async () => say('Ein Sessel für Wartende. Er steht so, dass man die Tür im Blick hat. Alte Detektivgewohnheit, sagt Frau Lindner. Seine, nicht ihre.') },
+      { id: 'palme', t: 'plant', x: 10.0, y: 4.0, dead: true,
+        act: async () => say('Eine Zimmerpalme. Seit Wilhelm Lindners Tod hat sie niemand gegossen. Sie weigert sich trotzdem zu sterben.') },
+      { t: 'hbulb', x: 3.6, y: 2.9, seed: 1, r: 80 },
+      { t: 'hbulb', x: 8.2, y: 2.6, seed: 4, r: 70, i: 0.6 },
+      // Gemeinschaftsraum
+      { id: 'fenster2', t: 'hwin', x: 12.4, y: 2, oy: -2, seed: 4, plant: true,
+        act: async () => say(dusk() ? 'Von hier siehst du in die Fenster gegenüber. Eine Frau deckt den Tisch für zwei und räumt dann ein Gedeck wieder ab. Ein Zimmer ist dunkel, und trotzdem bewegt sich dort etwas.' : 'Von hier aus siehst du in die Fenster gegenüber. Ein Mann im Unterhemd rasiert sich. Eine Frau zählt Geld. Ein Zimmer ist dunkel, und trotzdem bewegt sich dort etwas.') },
+      { id: 'teeregal', t: 'cupshelf', x: 14.6, y: 2, oy: -10,
+        act: async () => say('Tassen, eine Teedose, Kandis. Auf einer Tasse steht »Wilhelm«. Niemand trinkt daraus, und niemand stellt sie weg.') },
+      { id: 'vosstuer', t: 'hdoor', x: 17, y: 2, label: 'H. VOSS', act: async () => { RH.world.go('buero_voss', 6.5, 8, 3); } },
+      { t: 'hbench', x: 12.25, y: 3.75 },
+      { id: 'ruth', t: 'npc2', who: 'ruth', x: 13.55, y: 3.45, solid: false, baseY: 4.9 * TS,
+        show: () => post() ? ((f().o_press === 'tip' || f().o_press === 'deal') && ending() !== 'E') : !f().o_ruthLeft,
+        act: async () => (post() ? ruthPost() : ruthPre()) },
+      { id: 'zeitung', t: 'cafetable', x: 13.0, y: 6.0, item: 'paper',
+        act: async () => say(post() ? 'Eine Zeitung vom Januar. Auf Seite drei, ganz klein: »Kolleg Rabenhorst endgültig geschlossen. Gelände soll verkauft werden. Käufer unbekannt.«' : 'Die Morgenpost von heute: »Lehrmeister: Polizei tappt im Dunkeln.« Jemand hat das Kreuzworträtsel angefangen und bei »Kunst des Urteils, zehn Buchstaben« aufgehört.') },
+      { id: 'patience', t: 'cafetable', x: 16.4, y: 6.9, item: 'cards',
+        act: async () => say('Eine angefangene Patience. Frau Lindner legt sie jeden Abend, und jeden Abend geht sie nicht auf. Sie sagt, das sei der Sinn der Sache.') },
+      { id: 'ofen', t: 'stove', x: 19.55, y: 3.7,
+        act: async () => say('Der Kanonenofen. Frau Lindner heizt ihn jeden Abend, obwohl du nie darum gebeten hast. Es riecht nach Briketts und nassem Wollstoff.') },
+      { t: 'crate', x: 19.9, y: 7.0 },
+      { t: 'plant', x: 18.9, y: 7.4 },
+      { t: 'hsidedoor', x: 20.95, y: 5, side: 'right', solid: false },
+      { t: 'hbulb', x: 15.4, y: 2.9, seed: 2, r: 86 },
+      { t: 'hbulb', x: 19.3, y: 2.7, seed: 3, r: 60, i: 0.5 }
+    ]
+  });
+
+  /* ------------------------------------------------------- Zimmer Voss */
+  RH.ROOMS.buero_voss = hubBase({
+    name: 'Detektei Lindner · Zimmer Voss', camTrim: [4, 16], spawn: [6.5 * TS, 7 * TS + 4],
+    map: mapOf(13, 10, 3, () => 'p', m => { m[9][6] = m[9][7] = 'p'; }),
+    floors: { p: 'oparquet' }, wall: 'ovoss',
+    beams: [Object.assign(winBeam(8.45, 4.6, 2), { y: 3.0 }), Object.assign(carBeam(8.6, 4.4, 11), { y: 3.0 })],
+    exits: [{ x: 6, y: 9, w: 2, h: 1, dir: 'down', to: 'buero', tx: 17.5, ty: 3, tdir: 0 }],
+    objs: [
+      { t: 'rug', x: 2.0, y: 5.3, rw: 104, rh: 56, col: 'green' },
+      { t: 'papers', x: 7.3, y: 5.2, bw: 20, bh: 10, seed: 3 },
+      { id: 'pinnwand', t: 'pinboard', x: 1.25, y: 3, oy: -6, prio: true,
+        act: async () => { f().o_board = true; await RH.openPinboard(); if (!post() && !f().o_boardLine) { f().o_boardLine = true; await voss('Sechs Tote, ein Haus und eine leere Stelle in der Mitte. Ich starre seit drei Wochen darauf.'); } } },
+      { id: 'telefon', t: 'phone', x: 6.45, y: 3, oy: -16,
+        act: async () => {
+          if (!post() && f().o_letter && !f().o_call) {
+            f().o_call = true;
+            RH.audio.sfx('ring'); await RH.wait(0.9); RH.audio.sfx('ring'); await RH.wait(0.6);
+            await say('Das Telefon klingelt, kaum dass du davorstehst. Du nimmst ab.');
+            await say('Am anderen Ende atmet jemand. Ruhig, geduldig. Im Hintergrund schlägt eine Standuhr, tief und dröhnend. Dann ein leises Klicken.');
+            await voss('Eine Standuhr. Um diese Zeit schlägt keine Uhr.');
+            return;
+          }
+          await say(post() ? 'Das Telefon. Seit Neujahr hat es zweimal geklingelt. Beide Male hat niemand etwas gesagt.' : 'Das Telefon. Brandt hat es vor drei Wochen anschließen lassen. Außer euch kennt niemand die Nummer.');
+        } },
+      { id: 'fenster1', t: 'hwin', x: 8.15, y: 3, oy: -14, seed: 1,
+        act: async () => post()
+          ? say('Dämmerung über dem Hof. Gleich geht gegenüber die Leuchtschrift des Hotel Fortuna an. Unten steht kein Wagen mehr. Jedenfalls keiner, den du sehen kannst.')
+          : say('Regen, in Bächen die Scheibe hinab. Gegenüber flackert die Leuchtschrift des Hotel Fortuna. Unten im Hof steht ein Wagen mit laufendem Motor. Die Scheiben sind beschlagen. Niemand steigt aus.') },
+      { id: 'akten1', t: 'filecab', x: 9.75, y: 4.3, v: 1,
+        act: async () => say('Aktenschrank der Detektei Lindner. Die oberen Schubladen: deine Abschriften aus dem Präsidium, jede Seite zweimal. Die unteren: Wilhelm Lindners alte Fälle. »Ehebruch«, »Versicherung«, »Vermisst«.') },
+      { id: 'akten2', t: 'filecab', x: 10.85, y: 4.3,
+        act: async () => say(f().o2_files ? 'Neben dem Schrank stehen Lindners drei Kisten. Feucht, verzogen, mit Bindfaden verschnürt.' : 'Die unterste Schublade klemmt. Darin, unter alten Rechnungen, eine leere Flasche Korn. Nicht deine. Wilhelm Lindners, elf Jahre alt.') },
+      { t: 'chair', x: 3.95, y: 4.75, face: 'down', solid: false },
+      { id: 'schreibtisch', t: 'vdesk', x: 2.1, y: 5.9, prio: true,
+        sync: o => { o.state = post() ? ending() : (f().o_letter ? 'open' : 'letter'); },
+        act: async () => {
+          if (!post() && !f().o_letter) {
+            await say('Auf der Schreibunterlage liegt ein Umschlag. Kein Stempel, keine Marke. Brandt hat ihn heute Mittag unter der Tür gefunden.');
+            await RH.showDoc('o_brief');
+            f().o_letter = true;
+            await voss('E. M. Elias Morgenstern. Mein alter Lehrer in Rabenhorst.');
+            await voss('Morgenstern ist im Sommer gestorben. Ich habe die Todesanzeige gelesen.');
+            await voss('Und diese Adresse kennen nur drei Menschen. Einer davon bin ich.');
+            RH.toast('Neues Ziel: {Nach Rabenhorst aufbrechen} (Ausgang beim Empfang)');
+            RH.saveGame();
+            return;
+          }
+          if (!post()) { await say('Der Brief, die Akte, eine kalte Tasse Kaffee. Die Schreibmaschine wartet auf einen Bericht, den du nicht schreiben willst.'); await RH.showDoc('o_brief'); return; }
+          await say({
+            A: 'Auf dem Schreibtisch ein Brief der Charité: Rechnung für die Behandlung von P. Brandt. Du hast sie bezahlt, ohne es ihm zu sagen.',
+            B: 'Dein Entlassungsschreiben liegt unter der Schreibmaschine. »Wegen grober Pflichtverletzung.« Du hast es nicht gerahmt. Noch nicht.',
+            C: 'Die Glückwunschkarten zur Beförderung stapeln sich ungeöffnet. Auf einer erkennst du ein Wappen mit sieben Kreisen.',
+            D: 'In der obersten Schublade liegt der Ring. Schwer, golden, sieben kleine Kreise. Du hast ihn noch nicht angesteckt.',
+            E: 'Auf dem Schreibtisch liegt eine Haarnadel, die nicht Frau Lindner gehört. Clara war hier. Natürlich war sie hier.'
+          }[ending()]);
+        } },
+      { t: 'chair', x: 4.4, y: 7.7, face: 'up' },
+      { id: 'papierkorb', t: 'wastebasket', x: 6.3, y: 6.4,
+        act: async () => say(post() ? 'Der Papierkorb ist leer. Frau Lindner leert ihn jeden Abend, und jeden Abend liest sie vorher, was darin ist.' : 'Zerknüllte Entwürfe. Alle beginnen mit »Sehr geehrter Herr Kriminalrat, hiermit beantrage ich …«, und keiner kommt weiter.') },
+      { id: 'feldbett', t: 'cot', x: 8.85, y: 8.05,
+        act: async () => say(post() ? 'Das Feldbett. Seit Rabenhorst schläfst du schlecht, egal wo. Hier hört man wenigstens die Stadt.' : 'Ein Feldbett aus Heeresbeständen. Seit drei Wochen schläfst du hier öfter als zu Hause. Die Decke riecht nach Rauch, und du weißt nicht mehr, ob nach deinem.') },
+      { id: 'karaffe', t: 'sidetable', x: 11.0, y: 6.7, item: 'decanter',
+        act: async () => say('Eine Karaffe Weinbrand, zu einem Drittel voll. Vor drei Wochen war sie voll. Du rechnest lieber nicht nach.') },
+      { t: 'coatrack', x: 1.05, y: 7.2 },
+      { t: 'hbulb', x: 5.2, y: 3.55, seed: 5, r: 84, shade: true }
+    ]
+  });
+
+  /* ------------------------------------------------------ Zimmer Brandt */
+  RH.ROOMS.buero_brandt = hubBase({
+    name: 'Detektei Lindner · Zimmer Brandt', camTrim: [6, 16], spawn: [2 * TS, 5 * TS + 4],
+    map: mapOf(13, 9, 2, () => 'b', m => { m[4][0] = m[5][0] = 'b'; }),
+    floors: { b: 'oboards' }, wall: 'obrandt',
+    beams: [winBeam(2.25, 3.6, 5)],
+    exits: [{ x: 0, y: 4, w: 1, h: 2, dir: 'left', to: 'buero', tx: 20, ty: 5, tdir: 1 }],
+    objs: [
+      { t: 'hsidedoor', x: 0.05, y: 5, side: 'left', solid: false },
+      { id: 'fenster3', t: 'hwin', x: 2.0, y: 2, oy: -2, seed: 6, plant: true,
+        act: async () => say(dusk() ? 'Die Dämmerung färbt den Hof violett. Im Hinterhaus übt jemand Geige, immer dieselben vier Takte, immer an derselben Stelle falsch.' : 'Brandts Fenster geht auf den Hof. Zwischen den Mülltonnen streunt eine Katze. Im Hinterhaus brennt ein einziges Licht.') },
+      { id: 'stadtplan', t: 'citymap', x: 4.6, y: 2, oy: -3,
+        act: async () => say(absent() ? 'Brandts Stadtplan hängt noch. Niemand hat die Nadeln herausgezogen. Die schwarze in der Mitte steckt schief, als hätte jemand daran gerüttelt.' : 'Brandts Stadtplan. Sechs rote Nadeln, sechs Tatorte, mit Faden zur Mitte verbunden. In der Mitte eine schwarze Nadel: das Präsidium am Alexanderplatz. Daneben, klein: »Wer liest unsere Berichte?«') },
+      { t: 'calendar', x: 7.6, y: 2, oy: -8 },
+      { id: 'archiv', t: 'archshelf', x: 9.2, y: 3.6, seed: 2,
+        act: async () => say('Brandts Archiv: Abschriften aller sechs Mordakten, alphabetisch, mit Querverweisen und Register. Er hat sie nachts im Präsidium abgetippt, Seite für Seite, auf eigene Gefahr.') },
+      { t: 'archshelf', x: 11.0, y: 3.6, seed: 5 },
+      brandtNpc(4.8, 3.65),
+      { id: 'brandtdesk', t: 'smalldesk', x: 4.0, y: 4.9, sync: o => { o.state = !absent() ? 'files' : { B: 'letter', C: 'hat', D: 'telegram', E: 'note' }[ending()]; }, act: brandtDesk },
+      { t: 'chair', x: 4.9, y: 6.8, face: 'up' },
+      { t: 'papers', x: 7.0, y: 5.5, bw: 22, bh: 12, seed: 9 },
+      { t: 'crate', x: 10.2, y: 6.7 },
+      { t: 'crate', x: 11.0, y: 7.5 },
+      { t: 'wastebasket', x: 7.6, y: 4.3 },
+      { t: 'umbrellastand', x: 1.2, y: 7.4 },
+      { t: 'hbulb', x: 6.2, y: 2.9, seed: 6, r: 80 }
+    ]
+  });
 
   /* ========================================================= Abläufe */
   const CS = RH.CS;
@@ -875,27 +976,31 @@
     const w = RH.world, S = RH.S;
     S.f.o_office = true; S.clock = 20 * 60 + 15;
     RH.fadeA = 1;
-    w.load('buero', 3 * TS, 4 * TS + 10, 0);
+    w.load('buero', 4 * TS, 8 * TS + 12, 3);
     w.noHud = true;
     await RH.run(async () => {
       await RH.fade(0, 2);
       await CS.caption(['Berlin, Dezember 1931', 'Sechs Tote in sechs Wochen'], 3.4);
       await CS.caption(['Die Zeitungen nennen ihn', 'den LEHRMEISTER'], 3.4);
       await CS.caption(['21. Dezember, 20:15 Uhr', 'Kreuzberg, Hinterhaus, zweiter Stock'], 3.4);
-      await w.walkTo(6.2 * TS, 9.4 * TS, 42);
-      await w.walkTo(10.5 * TS, 10.2 * TS, 42);
+      RH.audio.sfx('door');
+      await w.walkTo(4 * TS, 6.6 * TS, 40);
       w.player.dir = 3;
-      await say('Auf der Milchglasscheibe der Tür steht noch immer »Detektei Lindner – Ermittlungen aller Art«. Der Detektiv ist seit elf Jahren tot. Seit drei Wochen ist es dein Büro.');
+      await say('Auf der Milchglasscheibe der Eingangstür steht noch immer »Detektei Lindner – Ermittlungen aller Art«. Der Detektiv ist seit elf Jahren tot. Seit drei Wochen ist es dein Büro.');
       await voss('Im Präsidium verschwinden Akten. Hier verschwindet nur der Schlaf.');
-      await voss('Von diesem Büro wissen nur Brandt und Frau Lindner, der das Haus gehört.');
       w.player.dir = 2;
-      await RH.say('»Und ich, Herr Kommissar.«', { who: 'Eine Frau am Fenster' });
-      await say('Am Fenster steht eine Frau im nassen Trenchcoat und raucht. Sie hat nicht geklopft. Sie sieht aus, als hätte sie noch nie im Leben geklopft.');
+      await RH.say('»Guten Abend, Herr Kommissar.« Frau Lindner sieht über den Rand ihrer Brille. »Sie haben Besuch. Und Post.«', { who: 'Greta Lindner', portrait: portrait('greta') });
+      await voss('Von diesem Büro wissen nur Brandt und Frau Lindner, der das Haus gehört.');
+      await w.walkTo(9.6 * TS, 6.4 * TS, 40);
+      await w.walkTo(12.6 * TS, 6.2 * TS, 40);
+      w.player.dir = 3;
+      await RH.say('»Und ich, Herr Kommissar.«', { who: 'Eine Frau auf der Bank' });
+      await say('Auf der Bank unter dem Fenster sitzt eine Frau im nassen Trenchcoat und raucht. Sie hat nicht geklopft. Sie sieht aus, als hätte sie noch nie im Leben geklopft.');
       await voss('Wer hat Sie hereingelassen?');
       w.player.dir = 1;
-      await RH.say('»Ich«, sagt Frau Lindner aus ihrem Sessel. »Sie hat Kekse mitgebracht.«', { who: 'Greta Lindner', portrait: portrait('greta') });
-      w.player.dir = 3;
-      await say('Auf deinem Schreibtisch liegt ein Umschlag. Kein Stempel, keine Marke.');
+      await RH.say('»Ich«, ruft Frau Lindner vom Empfang herüber. »Sie hat Kekse mitgebracht.«', { who: 'Greta Lindner', portrait: portrait('greta') });
+      w.player.dir = 2;
+      await say('Durch die Seitentür hörst du Brandts Schreibmaschine. Die Post hat er dir auf den Schreibtisch gelegt, in deinem Zimmer geradeaus: ein Umschlag, kein Stempel, keine Marke.');
       w.noHud = false;
       S.playing = true; S.f.tutorialShown = true; S.time = 0;
       RH.saveGame();

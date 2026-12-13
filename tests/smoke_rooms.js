@@ -15,7 +15,7 @@ const OUT = process.env.OUT || fs.mkdtempSync(path.join(os.tmpdir(), 'rabenhorst
   await p.screenshot({ path: OUT + '/00_title.png' });
   await p.keyboard.press('Enter'); await p.waitForTimeout(500);
   await p.screenshot({ path: OUT + '/01_title_menu.png' });
-  const rooms = ['buero','halle','arbeitszimmer','bibliothek','speisesaal','innenhof','kapelle','krypta','sanktum','galerie','musikzimmer','labor','observatorium','vorplatz'];
+  const rooms = ['buero','buero_voss','buero_brandt','halle','arbeitszimmer','bibliothek','speisesaal','innenhof','kapelle','krypta','sanktum','galerie','musikzimmer','labor','observatorium','vorplatz'];
   await p.evaluate(() => RH.dbg.start());
   for (const r of rooms) {
     await p.evaluate(r => { RH.dbg.goto(r, 6, 6); RH.S.f.metCorvus = true; }, r);

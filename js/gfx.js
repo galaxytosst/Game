@@ -142,6 +142,30 @@
   };
   RH.sprClear = key => { delete cache[key]; };
 
+  // Scale2x: verdoppelt Pixelgrafik und glättet Diagonalen (für Räume mit Zoom)
+  const s2x = {};
+  RH.scale2x = function (src, w, h, keep) {
+    w = w || src.width; h = h || src.height;
+    const sx = (src.x || src.getContext('2d')).getImageData(0, 0, w, h);
+    const S = new Uint32Array(sx.data.buffer);
+    const key = w + 'x' + h;
+    let out = keep ? null : s2x[key];
+    if (!out) { out = U.makeCanvas(w * 2, h * 2); if (!keep) s2x[key] = out; }
+    const img = out.x.createImageData(w * 2, h * 2), D = new Uint32Array(img.data.buffer), W2 = w * 2;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const P0 = S[y * w + x];
+      const A = y > 0 ? S[(y - 1) * w + x] : P0, B = x < w - 1 ? S[y * w + x + 1] : P0;
+      const C = x > 0 ? S[y * w + x - 1] : P0, Dd = y < h - 1 ? S[(y + 1) * w + x] : P0;
+      const i = y * 2 * W2 + x * 2;
+      if (A !== Dd && C !== B) {
+        D[i] = C === A ? C : P0; D[i + 1] = A === B ? B : P0;
+        D[i + W2] = C === Dd ? C : P0; D[i + W2 + 1] = Dd === B ? B : P0;
+      } else { D[i] = D[i + 1] = D[i + W2] = D[i + W2 + 1] = P0; }
+    }
+    out.x.putImageData(img, 0, 0);
+    return out;
+  };
+
   // Zeichnet ein Muster aus Zeichenketten mit Palette (z. B. Figuren)
   RH.drawPattern = function (c, rows, pal, ox, oy, flip) {
     for (let y = 0; y < rows.length; y++) {
@@ -161,6 +185,7 @@
   /* ===================================================== Bodentexturen */
   const H = U.hash;
   const FLOOR = RH.FLOOR = {};
+  RH.FLOOR_HI = {}; RH.WALL_HI = {}; // Texturen in doppelter Auflösung (Kachel 32 px), nur für Räume mit Zoom
 
   FLOOR.wood = function (pb, X0, Y0, opt) {
     const C = opt && opt.dark

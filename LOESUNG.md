@@ -12,7 +12,7 @@
 
 ## 0. Das Büro (Detektei Lindner)
 
-Kein Rätsel, aber Entscheidungen mit Folgen. Pflicht ist nur: den **Umschlag auf dem Schreibtisch** lesen, dann durch die **Tür oben links** gehen. Alles andere ist freiwillig.
+Kein Rätsel, aber Entscheidungen mit Folgen. Die Detektei hat drei Räume: **Empfang** mit Gemeinschaftsraum (Frau Lindner am Tresen, Ruth Adler auf der Bank), dahinter geradeaus **Voss' Zimmer** (Schreibtisch, Pinnwand, Telefon) und rechts durch die Seitentür **Brandts Zimmer**. Pflicht ist nur: den **Umschlag auf dem Schreibtisch** in Voss' Zimmer lesen, dann unten beim Empfang durch den **Ausgang** gehen. Alles andere ist freiwillig.
 
 | Gespräch | Wahl | Folge |
 |---|---|---|
@@ -24,7 +24,7 @@ Kein Rätsel, aber Entscheidungen mit Folgen. Pflicht ist nur: den **Umschlag au
 
 Kleinigkeiten: Wer nach dem Lesen des Briefs ans Telefon geht, hört eine Standuhr schlagen. Die Pinnwand (14 Karten) fasst den Fall vor Rabenhorst zusammen.
 
-Nach dem Abspann geht es zurück ins Büro (Januar 1932). Je nach Ende ist Brandt da (Ende I, mit Verband) oder es liegt etwas auf seinem Schreibtisch (Zettel, Hut, Telegramm, Drohung). Die Fälle an der Pinnwand sind noch nicht spielbar.
+Nach dem Abspann geht es zurück ins Büro (Januar 1932, Abenddämmerung; man beginnt in Voss' Zimmer). Je nach Ende ist Brandt da (Ende I, mit Verband) oder es liegt etwas auf seinem Schreibtisch (Zettel, Hut, Telegramm, Drohung). Die Fälle an der Pinnwand sind noch nicht spielbar.
 
 ## Übersicht der Siegel
 

@@ -39,7 +39,7 @@ Auf Touch-Geräten erscheinen ein virtuelles Steuerkreuz und Aktionstasten.
 
 ## Spielprinzip
 
-- **Das Büro:** Das Spiel beginnt in der Detektei Lindner. An der **Pinnwand** hängt alles, was Voss über den Fall weiß. Mit drei Menschen kann man reden: Assistent **Paul Brandt**, Vermieterin **Greta Lindner** und die Reporterin **Ruth Adler**. Was Voss ihnen sagt, wird gespeichert und hat Folgen, schon im Prolog (Finale, Epilog) und später in Akte II. Nach dem Ende kehrt Voss ins Büro zurück (Januar 1932). Dort sieht es je nach Ende anders aus, und an der Pinnwand hängen die nächsten Fälle: die Fortsetzung der Geschichte und kleinere Rätselfälle. Diese Fälle sind noch nicht spielbar und als „in Vorbereitung“ markiert.
+- **Das Büro:** Das Spiel beginnt in der Detektei Lindner: Empfang und Gemeinschaftsraum, dahinter Voss' Zimmer und Brandts Zimmer. Die Büroräume werden näher herangezoomt und detaillierter gezeichnet als das Kolleg. An der **Pinnwand** hängt alles, was Voss über den Fall weiß. Mit drei Menschen kann man reden: Assistent **Paul Brandt**, Vermieterin **Greta Lindner** und die Reporterin **Ruth Adler**. Was Voss ihnen sagt, wird gespeichert und hat Folgen, schon im Prolog (Finale, Epilog) und später in Akte II. Nach dem Ende kehrt Voss ins Büro zurück (Januar 1932). Dort sieht es je nach Ende anders aus, und an der Pinnwand hängen die nächsten Fälle: die Fortsetzung der Geschichte und kleinere Rätselfälle. Diese Fälle sind noch nicht spielbar und als „in Vorbereitung“ markiert.
 
 - **Ansicht:** schräg von oben (3/4-Perspektive) wie in klassischen Top-down-Spielen.
 - **Perspektivwechsel:**
@@ -77,7 +77,8 @@ Wer feststeckt und auch die Stimme nicht fragen will, findet in [`LOESUNG.md`](L
 | `js/horror.js` | Horror-Ereignisse: Flüstern, Schritte, Atmen, Schockbilder |
 | `js/rooms.js` | Raumkarten und alle Interaktionen |
 | `js/cutscenes.js` | Prolog, die Stimme, Überfall, Konfrontation, fünf Enden, Abspann |
-| `js/office.js` | Büro: Raum, Figuren und Gespräche, Pinnwand, Fallauswahl, Übergabe an Akte II |
+| `js/office_art.js` | Büro-Grafiken in doppelter Auflösung (Tapeten, Böden, Fenster, Glühbirnen, Türen, Möbel, sitzende Figuren) |
+| `js/office.js` | Büro: Räume, Figuren und Gespräche, Pinnwand, Fallauswahl, Übergabe an Akte II |
 | `js/main.js` | Titelbild, Speichern/Laden, Start |
 
 In der Browser-Konsole steht `RH.dbg` zur Verfügung (z. B. `RH.dbg.start()`, `RH.dbg.goto('kapelle')`, `RH.dbg.seals()`).
