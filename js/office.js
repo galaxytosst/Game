@@ -464,10 +464,11 @@
     const it = [], fl = f();
     const av = RH.missionsAvailable();
     const story = av.filter(m => m.kind === 'story'), side = av.filter(m => m.kind === 'side');
-    story.forEach((m, i) => it.push({ id: 'm_' + m.id, kind: 'mission', m, x: 22, y: 34 + i * 60, w: 150, h: 72, label: m.title, sub: m.place, red: true }));
+    const sh = story.length > 1 ? 56 : 72;
+    story.forEach((m, i) => it.push({ id: 'm_' + m.id, kind: 'mission', m, x: 22, y: 34 + i * (sh + 4), w: 150, h: sh, label: m.title, sub: m.place, red: true }));
     side.forEach((m, i) => it.push({ id: 'm_' + m.id, kind: 'mission', m, x: 186 + (i % 2) * 98, y: 34 + Math.floor(i / 2) * 46, w: 92, h: 42, label: m.title, sub: m.place }));
     const e = ending(), rec = fl.akte1 || {};
-    it.push({ id: 'akte1', kind: 'closed', x: 22, y: 122, w: 150, h: 70, label: 'Akte I: Die siebte Lektion', sub: 'Ende ' + ENDING_NAME[e],
+    it.push({ id: 'akte1', kind: 'closed', x: 22, y: story.length > 1 ? 150 : 122, w: 150, h: story.length > 1 ? 48 : 70, label: 'Akte I: Die siebte Lektion', sub: 'Ende ' + ENDING_NAME[e],
       title: 'Akte I: Die siebte Lektion – abgeschlossen', text: () => {
         const amb = { shot: 'erschossen', spared: 'verschont, geflohen', stabbed: 'hat dich niedergestochen' }[rec.ambush || fl.ambush] || 'unbekannt';
         let t = '{Ende ' + ENDING_NAME[e] + '}\n\nDer Mann im Uhrturm: ' + amb + '.\nTagebuchseiten: ' + (rec.diary !== undefined ? rec.diary : RH.S.diary.length) + ' / 12.\nUntersuchte Details: ' + (rec.details || 0) + '.\n\n';

@@ -30,6 +30,10 @@
     observatory: { inst: 'glass', root: 52, prog: ['i', 'VI', 'III', 'ii0'], tempo: 36, dens: 0.16, pad: 0.12, amb: 'rain' },
     sanctum: { inst: 'glass', root: 45, prog: ['i', 'ii0', 'i', 'ii0'], tempo: 26, dens: 0.05, pad: 0.2, amb: 'drone', pulse: true },
     office: { inst: 'piano', root: 41, prog: ['i', 'iv', 'VI', 'V'], tempo: 48, dens: 0.12, pad: 0.07, amb: 'rainin' },
+    villa: { inst: 'piano', root: 46, prog: ['i', 'VI', 'iv', 'V'], tempo: 44, dens: 0.18, pad: 0.06, amb: 'rainin' },
+    villa_night: { inst: 'glass', root: 41, prog: ['i', 'ii0', 'i', 'VI'], tempo: 28, dens: 0.05, pad: 0.16, amb: 'drone', pulse: true },
+    speicher: { inst: 'bell', root: 38, prog: ['i', 'VI', 'ii0', 'i'], tempo: 30, dens: 0.05, pad: 0.1, amb: 'rain' },
+    kammer: { inst: 'organ', root: 33, prog: ['i', 'ii0', 'i', 'ii0'], tempo: 22, dens: 0.04, pad: 0.24, padInst: 'organ', amb: 'drone', pulse: true },
     silence: { silent: true, amb: 'rain' }
   };
 
@@ -300,6 +304,27 @@
           this.noiseBurst(t, 0.12, 0.12, 'lowpass', 400, 200, 1);
           break;
         case 'tick': this.tone(1700, t, 0.02, 0.05, 'sine'); break;
+        case 'horn': // Nebelhorn auf der Elbe, fern
+          this.tone(98, t, 2.6, 0.16, 'sawtooth'); this.tone(97, t, 2.6, 0.1, 'square'); this.tone(147, t + 0.1, 2.4, 0.05, 'sawtooth');
+          break;
+        case 'hum': // tiefer Ton unter allem
+          this.tone(41, t, 3.5, 0.35, 'sine', 39); this.tone(61.5, t + 0.2, 3.2, 0.12, 'sine'); this.tone(82, t + 0.4, 3, 0.05, 'triangle', 80);
+          break;
+        case 'knock':
+          this.tone(opt ? 110 : 160, t, opt ? 0.22 : 0.08, 0.5, 'sine', 60);
+          this.noiseBurst(t, opt ? 0.18 : 0.06, 0.35, 'lowpass', 600, 200, 1, S, false);
+          break;
+        case 'phono':
+          for (let k = 0; k < 14; k++) this.noiseBurst(t + k * 0.09 + Math.random() * 0.05, 0.02, 0.12, 'highpass', 3000, null, 1, S, false);
+          this.noiseBurst(t, 1.3, 0.05, 'bandpass', 1200, 900, 0.8, S, false);
+          break;
+        case 'radio':
+          this.noiseBurst(t, 0.35, 0.18, 'bandpass', 1500 + Math.random() * 2000, 800, 0.6, S, false);
+          this.tone(600 + Math.random() * 900, t, 0.2, 0.02, 'sine', 300 + Math.random() * 500);
+          break;
+        case 'bell2': // Dienstbotenklingel
+          for (let i = 0; i < 10; i++) this.tone(2400, t + i * 0.06, 0.05, 0.06, 'triangle');
+          break;
         case 'ring': for (let i = 0; i < 14; i++) this.tone(i % 2 ? 880 : 1040, t + i * 0.045, 0.04, 0.05, 'square'); break;
         case 'select': this.tone(900, t, 0.06, 0.08, 'sine', 1400); break;
         case 'back': this.tone(700, t, 0.06, 0.06, 'sine', 450); break;

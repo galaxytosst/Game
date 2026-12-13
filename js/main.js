@@ -174,7 +174,7 @@
       });
       if (RH.hasSave()) {
         const d = RH.readSave();
-        if (d) F.draw(c, 'Spielstand: ' + ((RH.ROOMS[d.room] && RH.ROOMS[d.room].name) || 'Uhrturm') + ' · ' + U.fmtTime(d.time || 0) + ' · ' + (d.f && d.f.prologDone ? 'Prolog abgeschlossen' : RH.ARTS.filter(x => (d.inv || []).includes('siegel_' + x)).length + '/7 Siegel'), W / 2, 128, P.s4, { align: 'center', shadow: P.k0 });
+        if (d) F.draw(c, 'Spielstand: ' + ((RH.ROOMS[d.room] && RH.ROOMS[d.room].name) || 'Uhrturm') + ' · ' + U.fmtTime(d.time || 0) + ' · ' + (d.f && d.f.a2_done ? 'Akte II abgeschlossen' : d.f && d.f.a2_started && String(d.room).startsWith('a2_') ? 'Akte II · ' + (d.f.a2_walzen || []).length + '/10 Walzen' : d.f && d.f.prologDone ? 'Prolog abgeschlossen' : RH.ARTS.filter(x => (d.inv || []).includes('siegel_' + x)).length + '/7 Siegel'), W / 2, 128, P.s4, { align: 'center', shadow: P.k0 });
       }
       const ends = ['A', 'B', 'C', 'D', 'E'].map((k, i) => RH.settings['ending' + k] ? ['I', 'II', 'III', 'IV', 'V'][i] : '–');
       const done = ends.some(e => e !== '–');
@@ -184,7 +184,7 @@
   RH.Title = Title;
 
   /* ------------------------------------------------------------- Debug */
-  RH.dbg = {
+  RH.dbg = Object.assign(RH.dbg || {}, {
     state: () => RH.S,
     goto: (room, tx, ty) => { const w = RH.world; if (RH.scenes.indexOf(w) < 0) { RH.scenes.length = 0; RH.push(w); } w.load(room, (tx || 8) * TS + 8, ((ty || 6) + 1) * TS - 2, 0); },
     give: (...ids) => ids.forEach(i => RH.give(i, true)),
@@ -200,7 +200,8 @@
       RH.world = new RH.World(); RH.push(RH.world); RH.world.load(room, sp[0], sp[1], 3);
     },
     start: () => { resetScenes(); RH.S = RH.newState(); RH.S.inv = RH.STARTING_ITEMS.slice(); RH.S.playing = true; RH.S.f.readLetter = RH.S.f.metCorvus = RH.S.f.tutorialShown = true; RH.world = new RH.World(); RH.push(RH.world); RH.world.load('halle', 12 * TS, 14 * TS, 3); }
-  };
+
+  });
 
   /* -------------------------------------------------------------- Start */
   const unlock = () => { try { RH.audio.unlock(); } catch (e) { } };

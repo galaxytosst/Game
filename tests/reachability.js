@@ -20,7 +20,7 @@ const OUT = process.env.OUT || fs.mkdtempSync(path.join(os.tmpdir(), 'rabenhorst
     // Nebenfälle: Fallakte, Fallstart und Lösungsbogen nicht öffnen (eigener Test: tests/cases.js)
     RH.openCaseFile = async () => null; RH.startCase = async () => {}; RH.caseExit = async () => {};
     RH.wait = async () => {};
-    const rooms = Object.keys(RH.ROOMS).filter(r => r !== 'vorplatz');
+    const rooms = Object.keys(RH.ROOMS).filter(r => r !== 'vorplatz' && !r.startsWith('a2_')); // Akte II: tests/akte2.js
     for (const r of rooms) {
       const w = RH.world; w.load(r, 8 * 16, 8 * 16, 0);
       // Startpunkt: erster Ausgang als Referenz, sonst Raumzentrum

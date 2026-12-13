@@ -39,7 +39,9 @@ Auf Touch-Geräten erscheinen ein virtuelles Steuerkreuz und Aktionstasten.
 
 ## Spielprinzip
 
-- **Das Büro:** Das Spiel beginnt in der Detektei Lindner: Empfang und Gemeinschaftsraum, dahinter Voss' Zimmer und Brandts Zimmer. Die Büroräume werden näher herangezoomt und detaillierter gezeichnet als das Kolleg. An der **Pinnwand** hängt alles, was Voss über den Fall weiß. Mit drei Menschen kann man reden: Assistent **Paul Brandt**, Vermieterin **Greta Lindner** und die Reporterin **Ruth Adler**. Was Voss ihnen sagt, wird gespeichert und hat Folgen, schon im Prolog (Finale, Epilog) und später in Akte II. Nach dem Ende kehrt Voss ins Büro zurück (Januar 1932). Dort sieht es je nach Ende anders aus, und an der Pinnwand hängen die nächsten Fälle: die Fortsetzung der Geschichte (noch „in Vorbereitung“) und kleinere Nebenfälle.
+- **Das Büro:** Das Spiel beginnt in der Detektei Lindner: Empfang und Gemeinschaftsraum, dahinter Voss' Zimmer und Brandts Zimmer. Die Büroräume werden näher herangezoomt und detaillierter gezeichnet als das Kolleg. An der **Pinnwand** hängt alles, was Voss über den Fall weiß. Mit drei Menschen kann man reden: Assistent **Paul Brandt**, Vermieterin **Greta Lindner** und die Reporterin **Ruth Adler**. Was Voss ihnen sagt, wird gespeichert und hat Folgen, schon im Prolog (Finale, Epilog) und später in Akte II. Nach dem Ende kehrt Voss ins Büro zurück (Januar 1932). Dort sieht es je nach Ende anders aus, und an der Pinnwand hängen die nächsten Fälle: die Fortsetzung der Geschichte (Akte II) und kleinere Nebenfälle.
+
+- **Akte II: Das Haus in Hamburg (»Ausculta«):** Februar 1932. Ein toter Notar in der Speicherstadt trägt ein achtes Siegel, das zu keiner der sieben Künste gehört. Die Spur führt in die prachtvolle Villa des Phonetikers Professor Thorwald an der Elbchaussee, wo sich zur Lichtmessnacht ein maskierter Kreis trifft: die Hörenden. Erst ein Abend mit sechs Masken, die man befragen und erkennen muss, dann um Mitternacht ein leeres Haus voller Rätsel (Phonograph, Puppenhaus, Morseklopfen, ein Radio auf einer Welle, die es nicht gibt, eine fremde Schrift, ein Weinkeller mit einem tauben Wächter). Zehn Wachswalzen als Sammelobjekte, drei Enden. Hinweise gibt Voss' Notizbuch (Taste **H**). Gezeichnet in derselben doppelten Auflösung wie das Büro. Geschätzte Spieldauer: etwa 2 bis 2,5 Stunden (nicht gemessen).
 
 - **Nebenfälle der Detektei:** Drei kleine, spielbare Mordfälle, unabhängig von der Hauptgeschichte. Es geht weniger um Schlösser als um die Frage, wer es war: Spuren sammeln, Personen befragen, ihnen Beweise vorhalten (Fallakte, Taste **J**), Alibis gegeneinander halten, die Akte des Polizeiarztes mit Fotos vom Fundort und Nahaufnahmen der Befunde auswerten (Wunden, Spuren am Toten), dazu ein, zwei kleine Rätsel je Fall. Am Ende füllt man einen **Lösungsbogen** aus (Wer? Wie? Warum? mit je einem Beleg). Die Anklage ist **endgültig**: Wer den Falschen beschuldigt, liest es in der Zeitung, später auch die Folgen, und die Leute im Büro reden darüber.
   - *Zimmer 14* (Hotel Fortuna gegenüber): Greta am Empfang gibt den Fall weiter; als einziger Fall schon vor dem Prolog spielbar.
@@ -84,6 +86,7 @@ Wer feststeckt und auch die Stimme nicht fragen will, findet in [`LOESUNG.md`](L
 | `js/cutscenes.js` | Prolog, die Stimme, Überfall, Konfrontation, fünf Enden, Abspann |
 | `js/office_art.js` | Büro-Grafiken in doppelter Auflösung (Tapeten, Böden, Fenster, Glühbirnen, Türen, Möbel, sitzende Figuren) |
 | `js/office.js` | Büro: Räume, Figuren und Gespräche, Pinnwand, Fallauswahl, Übergabe an Akte II |
+| `js/act2_*.js` | Akte II: Grafik, Zustand und Hinweise, Rätsel, Räume, Abläufe und Enden |
 | `js/cases.js` | Nebenfälle: Fallakte, Befragung mit Vorhalten, Lösungsbogen, Zeitungsmeldungen, Anbindung ans Büro |
 | `js/case_art.js` | Grafiken der Nebenfall-Schauplätze (Hotel, Bäckerei, Kino) in doppelter Auflösung |
 | `js/case_z14.js`, `js/case_mahlke.js`, `js/case_kino.js` | die drei Nebenfälle: Personen, Spuren, Räume, Rätsel, Folgen |
@@ -97,7 +100,7 @@ Automatische Browser-Tests mit Playwright liegen in `tests/` (Räume, Komplettdu
 
 ## Ideen für Erweiterungen
 
-- **Akte II:** Die Spur führt nach Hamburg, Prag und Wien. Der Prolog legt dafür bereits Fäden: das Kürzel »S.«, die Nadeln im Globus, die Schwesterhäuser im Katalog, das Siegel mit dem Buchstaben S.
+- **Akte II** ist spielbar (Hamburg). **Akte III** (Prag) hängt als Platzhalter an der Pinnwand.
 - Ein Zeitlimit-Modus („Bis zum Morgengrauen“) mit echter Uhr
 - Mehrere Schwierigkeitsgrade, z. B. ohne Notennamen am Flügel oder mit gedrehtem Sternatlas
 - Englische Übersetzung (alle Texte liegen gesammelt in `story.js`, `rooms.js` und `cutscenes.js`)

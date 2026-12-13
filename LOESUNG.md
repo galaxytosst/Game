@@ -245,3 +245,52 @@ Nach dem Prolog, sobald ein anderer Nebenfall abgeschlossen ist, bringt Greta de
 - **Leichenschau (Dr. Kampe):** Strommarke in der rechten Handfläche mit dem Rautenmuster des Drehknopfs am Lampenhaus · Austrittsmarke am Fuß, Schuhnägel angeschmort (Strom durch den Körper zur Erde, also über das Eisenblech) · Taschenuhr beim Sturz stehengeblieben auf **21:38** (Dr. Kampe: mit Vorsicht bewerten). Widerspricht Damms Behauptung, Haberland um 21:45 lebend gesehen zu haben.
 - **Falsche Fährten:** Vera (Streit am Abend), Fritz (von Haberland aus der Kabine geworfen, kennt die Maschinen).
 - **Lösungsbogen:** Damm (Wechselzeiten, Vorführerschein oder Taschenuhr) · Kabel abgeschabt, Erdung gelöst (Kabel, Schmirgelpapier, Strom- oder Austrittsmarke) · Er wollte den geplanten Versicherungsbrand melden (Brief an die Feuerpolizei).
+
+## Akte II: Das Haus in Hamburg (»Ausculta«)
+
+Start an der Pinnwand nach dem Prolog (Karte »Akte II«). Hinweise gibt in Akte II **Voss' Notizbuch** (Taste **H**), gestuft wie im Prolog. Im Journal heißen die Reiter dort **Walzen** (Sammelobjekte) und **Gäste** (Notizen zu den Masken).
+
+**Die Auflösung in Kürze:** Professor Anselm Thorwald, Phonetiker an der Elbchaussee, führt einen Kreis innerhalb des Hamburger Ordens: »die Hörenden«. Er glaubt, dass unter allen Geräuschen etwas liegt, das zuhört, und dass man es hört, wenn acht Menschen gleichzeitig schweigen. Er hat Morgenstern 1919 die Sprachrohre in Rabenhorst bauen lassen, am Ende der Leitung ein Phonograph, und in der Brandnacht um 2:50 Uhr den jungen Voss aufgenommen. Claras »Lektionen« stammen aus Thorwalds Briefen an ihren Vater. Den Notar Lassen hat der Kreis zum Schweigen gebracht und mit dem achten Siegel als Einladung für Voss in den Speicher gesetzt.
+
+### Speicherstadt, Block O
+1. Den **Toten** auf den Kaffeesäcken untersuchen: achtes Siegel (AUSCULTA in Latein und in der Schrift der Hörenden), Kontorschlüssel, Einladung, Wachswalze aus dem Mund.
+2. **Kontor** aufschließen, Walze in den Phonographen: Drehzahl auf **160 U/min** (steht auf der Walzenschachtel). Kennwort: **AUSCULTA**.
+3. Treppe links unten: Fahrt zur Villa.
+
+### Der Abend (vor Mitternacht)
+- Haustür: Kemper fragt nach dem Wort. **Ausculta** (oder Stille, das macht Voss zum Mann des Senators; eine Epilogzeile). Voss bekommt eine weiße Maske.
+- Mit allen sechs Gästen reden (Salon: Eule, Fuchs, Hase; Speisezimmer: Fledermaus, Luchs; Wintergarten: Reh). Die Gespräche verraten Berufe (Journal → Gäste). Die Hasenmaske verrät: Wer seinen Namen hört, kommt zurück.
+- **Garderobe** in der Halle: sechs Mäntel durchsuchen (Etui für Siegelring, Reederei-Fahrplan, Programmzettel Musikhalle, Ohrenspiegel, Planchette, eigener Mantel).
+- Speisezimmer: **Menükarte** lesen (Weine: Sekt 1928, Riesling 1921, Bordeaux 1919, Sauternes 1911) und die Tischkarte »H. Voss«.
+- Nach vier Gästen holt Kemper Voss in die **Bibliothek**: Unterredung mit Thorwald. Danach in den **Salon**: Mitternacht, das Licht geht aus, alle sind fort.
+
+### Das leere Haus (nach Mitternacht)
+| Schritt | Lösung |
+|---|---|
+| Haupttreppe | führt zurück in die Halle; andere Treppe suchen |
+| Garderobenbuch (Pult in der Halle) | jetzt lesbar: Nr. 1 Seelhorst, 2 Dethlefsen, 3 Brix, 4 Lohse, 5 Morell, 6 Voss |
+| Speisekammer (Küche) | **Maske abnehmen** (Inventar oder Gespräch), dann öffnet Frau Mewes → Dienstbotenschlüssel |
+| Zange | am Wandhaken in der Küche |
+| Puppenhaus (Kinderzimmer) | Johannes → Turmzimmer, Mama → Wintergarten, Ilse → Bad, Kemper → Halle, Papa → Speisezimmer. Belohnung: Schlafzimmerschlüssel. Das Namensschild zeigt ILSE in der Schrift der Hörenden |
+| Pfadfinderbuch (Nachttisch Kinderzimmer) | Morsetafel |
+| Klopfen (Schlafzimmer, rechte Wand) | · / ·–·· / –··· / · = **ELBE** → Sekretär öffnen → Turmschlüssel, Briefe |
+| Radio (Turmzimmer) | Zettel »Nicht auf 1919 stellen« → auf **1919 m** stellen → Stimme zählt **2-3-1-2** |
+| Kannenpflanze (Wintergarten) | mit der Zange → Schreibtischschlüssel |
+| Bibliothek (Halle links) | Zahlenschloss **2312** |
+| Schreibtisch | Schlüssel → Briefe von Morgenstern und Clara, Notiz in der fremden Schrift |
+| Schrift der Hörenden | mit Siegel (AUSCULTA) und Puppenhaus (ILSE) entziffern: **STILLE** |
+| Kellertür (Küche) | Buchstabenschloss **STILLE** |
+| Weinregal | Flaschen **1928, 1921, 1919, 1911** ziehen (Reihenfolge der Menükarte) |
+| Kemper vor dem Gang | ist taub, sieht aber Licht: **Lampe aus [L]** und vorbei. Alternativ mit gezogenem Revolver erschießen (Epilogzeile) |
+
+### Die Hörkammer
+Die sechs Schlafenden beim richtigen Namen rufen (Schlafende ansprechen): **Eule – Seelhorst, Fuchs – Dethlefsen, Hase – Henny Brix, Reh – Agathe Thorwald, Fledermaus – Dr. Lohse, Luchs – Vera Morell**. Danach die Entscheidung:
+
+| Ende | Wahl | Folge |
+|---|---|---|
+| I – Stille | Flutventil öffnen, Ilse hinaustragen | Thorwald ertrinkt am Trichter; Ilse lebt |
+| II – Ausculta | sich auf den achten Stuhl setzen | Voss erwacht drei Tage später am Elbstrand; Thorwald und Ilse verschwunden |
+| III – Der Senator | Seelhorst überlassen | der Orden räumt auf; Ilse in ein Ordensinternat, Thorwald ins Sanatorium |
+
+### Wachswalzen (10)
+1 Lassens Mund (Speicher) · 2 und 3 Walzenschrank Bibliothek (nachts) · 4 unter dem Sofa im Salon · 5 Buffet im Speisezimmer · 6 Vogelkäfig im Wintergarten · 7 unter Ilses Kopfkissen · 8 Sekretär im Schlafzimmer · 9 Schiffsmodell im Turmzimmer · 10 am Fuß des Trichters in der Hörkammer (»Rabenhorst, 23.12.1919, 2:50 Uhr«). Die Walzen 2–9 liegen erst nach Mitternacht bereit.

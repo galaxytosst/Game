@@ -292,11 +292,14 @@
         }
       }
       // Siegel
-      F.draw(c, 'Siegel', x + 14, y + 83, P.p2);
-      RH.ARTS.forEach((a, i) => {
-        const has = RH.S.inv.includes('siegel_' + a);
-        RH.drawSeal(c, x + 66 + i * 20, y + 87, a, 1, !has);
-      });
+      if (RH.invRow && RH.invRow(c, x, y)) { /* eigene Zeile (Akte II) */ }
+      else {
+        F.draw(c, 'Siegel', x + 14, y + 83, P.p2);
+        RH.ARTS.forEach((a, i) => {
+          const has = RH.S.inv.includes('siegel_' + a);
+          RH.drawSeal(c, x + 66 + i * 20, y + 87, a, 1, !has);
+        });
+      }
       G.hl(c, x + 10, y + 100, w - 20, P.y0);
       const id = items[this.sel];
       if (id) {
@@ -313,7 +316,8 @@
   RH.openInventory = () => RH.push(new InventoryScene());
 
   /* -------------------------------------------------------------- Journal */
-  const TABS = ['Ziele', 'Dokumente', 'Tagebuch', 'Siegel'];
+  const TABS0 = ['Ziele', 'Dokumente', 'Tagebuch', 'Siegel'];
+  const tabsNow = () => (RH.journalTabs && RH.journalTabs()) || TABS0;
   class JournalScene {
     constructor(tab) {
       this.transparent = true; this.pauseTimers = true;
@@ -322,6 +326,7 @@
     }
     list() {
       if (this.tab === 1) return RH.S.docs.filter(d => RH.DOCS[d] && !RH.DOCS[d].diary).map(d => ({ id: d, label: RH.DOCS[d].title }));
+      if (this.tab === 2 && RH.journalList2) return RH.journalList2();
       if (this.tab === 2) return RH.DIARY_ORDER.map((d, i) => ({ id: d, label: RH.S.diary.includes(d) ? RH.DOCS[d].title : '— Seite ' + (i + 1) + ' (nicht gefunden) —', locked: !RH.S.diary.includes(d) }));
       return [];
     }
@@ -330,6 +335,7 @@
       if (!top) return;
       if (RH.hit('back') || RH.hit('journal') || RH.input.mouse.rclicked) { RH.audio.sfx('back'); RH.pop(this); return; }
       const m = RH.input.mouse;
+      const TABS = tabsNow();
       TABS.forEach((t, i) => { if (UI.mouseIn(this.x + 8 + i * 72, this.y + 6, 68, 14) && m.clicked) { this.tab = i; this.sel = 0; this.scroll = 0; RH.audio.sfx('tick'); } });
       if (RH.hit('right')) { this.tab = (this.tab + 1) % TABS.length; this.sel = 0; this.scroll = 0; RH.audio.sfx('tick'); }
       if (RH.hit('left')) { this.tab = (this.tab + TABS.length - 1) % TABS.length; this.sel = 0; this.scroll = 0; RH.audio.sfx('tick'); }
@@ -355,6 +361,7 @@
       UI.dim(c, 0.55);
       const { x, y, w, h } = this;
       UI.panel(c, x, y, w, h);
+      const TABS = tabsNow();
       TABS.forEach((t, i) => {
         const tx = x + 8 + i * 72;
         G.rect(c, tx, y + 6, 68, 14, i === this.tab ? P.y1 : P.k2);
@@ -371,8 +378,10 @@
         G.hl(c, x + 10, y + h - 50, w - 20, P.y0);
         const clock = RH.clockText();
         F.draw(c, (RH.journalHeader && RH.journalHeader()) || 'Nacht der Wintersonnenwende · ' + clock, x + 12, y + h - 44, P.p2);
-        F.draw(c, 'Spielzeit: ' + U.fmtTime(S.time) + '    Hinweise genutzt: ' + S.hintsUsed + '    Tagebuchseiten: ' + S.diary.length + '/12', x + 12, y + h - 30, P.s4);
-        F.draw(c, RH.hubActive && RH.hubActive() ? '[H] Was steht an?' : '[H] Die Stimme fragen', x + 12, y + h - 18, P.s4);
+        F.draw(c, 'Spielzeit: ' + U.fmtTime(S.time) + '    Hinweise genutzt: ' + S.hintsUsed + (RH.journalStat ? RH.journalStat() : '    Tagebuchseiten: ' + S.diary.length + '/12'), x + 12, y + h - 30, P.s4);
+        F.draw(c, RH.hintLabel ? RH.hintLabel() : RH.hubActive && RH.hubActive() ? '[H] Was steht an?' : '[H] Die Stimme fragen', x + 12, y + h - 18, P.s4);
+      } else if (this.tab === 3 && RH.journalTab3 && RH.journalTab3(c, x, y, w, h)) {
+        /* eigener Reiter (Akte II) */
       } else if (this.tab === 3) {
         F.draw(c, 'Die sieben Siegel des Ordens', x + 12, y + 30, P.y3);
         RH.ARTS.forEach((a, i) => {
@@ -391,7 +400,7 @@
           if (this.scroll + i === this.sel) { G.rect(c, x + 10, yy - 1, w - 20, 12, P.y0); F.draw(c, '►', x + 12, yy, P.y3); }
           F.draw(c, e.label, x + 22, yy, e.locked ? P.s2 : (this.scroll + i === this.sel ? P.wh : P.p3));
         }
-        if (this.tab === 2) F.draw(c, 'Gefunden: ' + S.diary.length + ' / 12', x + w - 12, y + h - 16, P.s4, { align: 'right' });
+        if (this.tab === 2) F.draw(c, RH.journalFound2 ? RH.journalFound2() : 'Gefunden: ' + S.diary.length + ' / 12', x + w - 12, y + h - 16, P.s4, { align: 'right' });
         F.draw(c, '[E] lesen   [Esc] schließen', x + 12, y + h - 16, P.s4);
       }
     }
@@ -530,7 +539,7 @@
       { label: 'Weiterspielen', action: m => RH.pop(m) },
       { label: 'Journal', action: m => { RH.pop(m); RH.openJournal(0); } },
       { label: 'Inventar', action: m => { RH.pop(m); RH.openInventory(); } },
-      { label: 'Die Stimme fragen (Hinweis)', action: m => { RH.pop(m); RH.run(() => RH.openHints()); } },
+      { label: RH.pauseHintLabel ? RH.pauseHintLabel() : 'Die Stimme fragen (Hinweis)', action: m => { RH.pop(m); RH.run(() => RH.openHints()); } },
       { label: 'Einstellungen', action: () => RH.openSettings() },
       { label: 'Steuerung', action: () => RH.openControls() },
       { label: 'Speichern & zum Titel', action: m => { RH.pop(m); RH.saveGame(); RH.toTitle(); } }

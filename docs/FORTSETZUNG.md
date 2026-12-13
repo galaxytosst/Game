@@ -1,6 +1,6 @@
 # Planung: Fortsetzungen nach dem Prolog
 
-> Arbeitsnotiz, noch **nicht** im Spiel umgesetzt. Sie hält die gewünschte Richtung fest, damit spätere Änderungen am Prolog dazu passen.
+> Arbeitsnotiz. **Akte II ist umgesetzt** (siehe `docs/AKTE2.md`); der Rest ist Planung. Sie hält die gewünschte Richtung fest, damit spätere Änderungen am Prolog dazu passen.
 
 ## 1. Ziel: Alle Enden führen zum selben Ausgangspunkt
 
@@ -62,3 +62,8 @@ Der Prolog bleibt bodenständig und mehrdeutig: Spuk oder Wahn. Ab Akte II soll 
 - Nie alles zeigen, eher Lücken, Maßstab und falsche Geometrie: Räume, die innen größer sind als außen, Sterne, die nicht stimmen.
 - Der kosmische Horror kommt **schrittweise** dazu und bleibt an die Ermittlungsarbeit gebunden: Akten, Zeugen, Tatorte.
 - Voss' Erinnerungslücke aus dem Jahr 1919 wird zu einem zentralen Rätsel der Reihe.
+
+## 3. Nach Akte II (Planung)
+- Übergabe `rabenhorst_akte2`: `end` (A Stille | B Ausculta | C Der Senator), `ilse`, `thorwald`, `seelhorst`, `kemper`, `walzen`, `pass`.
+- Pinnwand zeigt bereits **Akte III: Das Haus in Prag** (in Vorbereitung): Postkarte mit acht Kreisen und einem Satz in der Schrift der Hörenden, die Voss lesen kann.
+- Offene Fäden: die Walze »Rabenhorst, 23.12.1919, 2:50 Uhr« (Voss' Erinnerungslücke), der achte Stern neben der Leier, das neunte Zimmer, Ilse (gerettet, verschwunden oder beim Orden).
